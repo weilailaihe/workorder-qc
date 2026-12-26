@@ -1,0 +1,243 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';form-action 'none';base-uri 'none'">
+<title>工单智检 · 工厂试用</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#252830;background:#f6f6f4;border-top:5px solid #ac1725;font:16px/1.65 "Microsoft YaHei",sans-serif}main{margin:28px auto;max-width:1060px;padding:0 20px}header,.row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}b,output{color:#a51624}h1{margin:22px 0 5px;font-size:32px}h2{font-size:21px;margin:0}p{margin:8px 0 18px}small,footer{color:#56606b}section{background:#fff;border:1px solid #dedede;margin:20px 0;padding:22px}button,select,input{max-width:100%;font:inherit;color:inherit;padding:8px;border:1px solid #abb1b6;background:white;border-radius:4px}button{cursor:pointer;padding:9px 18px}button.primary{background:#ae1827;color:white;border-color:#ae1827}button:disabled{opacity:.45;cursor:wait}label{display:block;margin:10px 0}label>input:not([type=checkbox]),select{display:block;width:100%}.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}.scroll{max-height:480px;overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}th,td{padding:8px 10px;border-bottom:1px solid #ddd}th{position:sticky;top:0;background:#f4f5f6}tr:nth-child(even){background:#fafafa}output{display:block;white-space:pre-line}#counter{font:24px monospace;color:#ab1624}#summary{border-left:4px solid #af1925;padding-left:12px}progress{width:100%;accent-color:#ae1827}small{font-size:14px}form{margin:0}button:focus,input:focus,select:focus{outline:2px solid #ab1624} @media(max-width:720px){.pair{grid-template-columns:1fr}main{padding:0 10px}section{padding:14px}h1{font-size:26px}}
+[hidden]{display:none!important}textarea{font:15px/1.6 monospace;width:100%;height:142px;padding:12px;border:1px solid #b5bac3;white-space:pre}h1{font-weight:700}h3{margin:12px 0 6px}p.hint, .note{padding:12px 16px;border-left:3px solid #b41226;background:#faf4f2;margin:14px 0}.steps{display:flex;gap:15px;flex-wrap:wrap;font-size:14px;color:#606872}.steps b{border-bottom:2px solid}summary{cursor:pointer;color:#a51624}code{font-size:15px}#chart{max-height:420px;overflow:auto}.zero{background:linear-gradient(to right,#eee 49.7%,#aaa 49.7%,#aaa 50.3%,#eee 50.3%);height:10px;position:relative;min-width:80px}.zero i{position:absolute;height:100%;background:#295e64}.zero .neg{background:#ae1827}.metrics{display:flex;gap:20px;flex-wrap:wrap;padding-bottom:8px}.metrics div{flex:1;min-width:125px}.metrics b{display:block;font-size:24px}#sign{display:none}.actions{display:flex;flex-wrap:wrap;gap:12px}button:hover{border-color:#ae1827}footer{margin-bottom:32px}.start{padding-bottom:8px}.start h2{margin-bottom:6px}#auditRows{white-space:pre-wrap;line-height:1.9}#stamp{overflow-wrap:anywhere}
+@media print{header,footer,.actions,details,#chart,#hidePrint,.steps,button{display:none!important}#sign{display:block;margin:24px 0}body{background:white;border:none;font-size:14px}main{margin:0;padding:0}section{border:none;margin:0;padding:4px}h1{font-size:24px}.metrics b{font-size:20px}}
+</style><main><header><b>工单智检　 /　 厂内试用</b><small>断网可用　·　无账户　·　无生产放行权限</small></header>
+<h1>尺寸表核对，能省多少时间？</h1>
+<div id=setup>
+<p>一台电脑、一份脱敏表，两位检验员轮流核对。原流程保留日常工具，辅助流程自动预填。复核人最后查看错项和每单时间差。</p>
+<section class=start><div class=row><h2>先练习一张表</h2><div class=actions><button id=manualDemo>练习手填</button><button id=demo>体验自动预填</button></div></div>
+<p><small>两位操作者各练习一次。练习数据只用于熟悉界面，不计时汇总，不提供结果导出。</small></p><output id=demoResult></output></section>
+<section><h2>复核人准备厂内试用</h2>
+<div class=pair><label>试用范围<select id=size><option value=6>6 对 · 先验证流程可用性</option><option value=30>30 对 · 独立取样的正式对照</option></select></label>
+<label>现场日常使用的工具<select id=baseline><option value="">请选择</option><option>纸笔或计算器</option><option>表格软件及既有公式</option><option>现有检验软件</option></select></label></div>
+<p class=hint>先定取样范围，再连续取单。6 对与 30 对不能混算。保留日常工具和公式，关闭含答案的历史结果。记录实际额外整理耗时。不碰在产系统，不改变工厂检验规则。</p>
+<label>直接粘贴电子表格的五列，或导入一份 UTF-8 CSV<textarea id=src autocomplete=off spellcheck=false placeholder="单号,序号,下限mm,上限mm,实测mm&#10;P01,A01,19.95,20.05,20.04&#10;P01,A02,19.95,20.05,20.06&#10;P02,A01,19.95,20.05,20.02"></textarea></label>
+<div class=row><input id=file type=file accept=".csv,.tsv,.txt"><button id=tmpl>下载空表头</button></div>
+<p><small>单号依次为 P01 至 P06 或 P30。每单 1 至 500 行，同一规格，序号使用英文字母、数字、下划线或短横线。支持逗号或制表符分隔、非负数、至多六位小数。不含个人、客户、产品名称或图纸。</small></p>
+<label><input type=checkbox id=permit> 已获厂方及参与人同意，已按连续样本脱敏，并由独立复核人监督。使用模拟数据请选上方练习。</label>
+<button id=load class=primary>检查表格并锁定顺序</button><output id=err></output>
+</section>
+<details><summary>复核已有记录或继续未完成的试用</summary><p>选择原始脱敏表和对应的厂内记录。中断恢复将留下标记。结果摘要无法用于恢复。</p><input id=restore type=file accept=".json"><button id=resume>读取记录</button><output id=resErr></output></details>
+</div>
+<section id=ready hidden><h2 id=stage></h2><progress id=bar max=12 value=0></progress><p id=summary></p><p id=pass class=hint></p>
+<div class=actions><button id=go class=primary>显示本单并计时</button><button id=checkpoint>保存厂内进度</button></div>
+<small>请勿关闭页面。两人独立操作，交接前关闭使用过的表格，不能传递答案。计时包含读表、使用常用工具、修正和填写时间。</small></section>
+<div id=work hidden><section><div class=row><h2 id=mode></h2><span id=counter></span></div><p>严格越界才算超差，等于上下限算边界。超差时选隔离核查，仅有边界时选边界复测，其余选常规复核。最大超差并列时取表中第一项，无超差填 “-” 和 0。</p>
+<div class=pair><div class=scroll id=scroller><table><thead><tr><th>序号</th><th>下限</th><th>上限</th><th>实测</th></tr></thead><tbody id=list></tbody></table></div>
+<form autocomplete=off id=answer>
+<div class=pair><label>测点数<input id=n type=number min=1 max=500 required></label><label>超差数<input id=bad type=number min=0 max=500 required></label></div>
+<label>边界数<input id=edge type=number min=0 max=500 required></label>
+<div class=pair><label>最大超差点<input id=worst required maxlength=24></label><label>超出量（mm）<input id=delta required inputmode=decimal></label></div>
+<label>处置建议<select id=action required><option value="">请选择</option><option>隔离核查</option><option>边界复测</option><option>常规复核</option></select></label>
+<label><input type=checkbox required> 已逐项核对，提交后无法重填</label><output id=warn></output><button class=primary>提交本单</button></form></div></section></div>
+
+<section id=review hidden><h2>请交由独立复核人完成</h2><p>对照原始记录核查下列处置建议与答案，记录任何中断或不适用情形。这里隐藏了人员、方式和耗时，两份提交按随机顺序展示。</p>
+<details open><summary>展开源表与两份提交</summary><small>依次为测点数、超差数、边界数、最大超差点、超出量、处置建议。</small><div class=scroll id=auditRows></div></details>
+<label>辅助流程比原流程额外花费的准备和收尾人工秒数<input id=cost type=number min=0 max=86400 step=1 placeholder="现场另行计时，确实没有额外操作填 0"></label>
+<label>复核情况<select id=quality><option value="">请选择</option><option>已逐单核对，流程可比</option><option>中断或工具差异影响可比性</option><option>判据与现场不一致或存在争议</option></select></label>
+<label><input type=checkbox id=witness> 我是独立于两名操作者的复核人，已根据原表核对全部提交，确认记录包含返工和慢单。</label>
+<button id=finish class=primary>生成厂内对照报告</button> <button id=backup>保存待复核记录</button><output id=rerr></output></section>
+<section id=result hidden><h2 id=heading></h2><p id=scope></p><div class=metrics id=metrics></div><p class=hint id=conclusion></p><p id=qualityLine></p><p id=detail></p><small id=hidePrint>逐单差值为原流程减辅助用时。向左表示辅助较慢，向右表示辅助较快。准备和收尾仅在合计中扣除一次。</small>
+<div id=chart><table><thead><tr><th>单号</th><th>原流程秒</th><th>辅助秒</th><th>差值秒</th><th>较慢　｜　较快</th><th>原错项 / 辅助错项</th></tr></thead><tbody id=pairs></tbody></table></div>
+<p id=stamp></p><p>限本次尺寸核对任务，含等待，不代表完整工单、全年节省或模型效果。软件无法自行认证企业与人员身份。对外使用前需厂方核验原件并书面同意。</p>
+<div id=sign>企业或厂内存档编号 __________________　日期 ____________<br><br>操作者 A __________　操作者 B __________　复核人 __________<br><br>原表及记录已存档 □　允许匿名披露汇总 □　限内部使用 □<br><br>厂方授权代表 __________________　核实方式 __________________</div>
+<div class=actions><button id=raw>保存厂内明细</button><button id=brief>导出匿名摘要</button><button id=print class=primary>打印签认单</button></div><small>明细含提交答案及时间戳，须留在厂内。匿名摘要不含原表、编号、日期、人员和逐单明细。</small></section>
+<footer>本页仅处理尺寸表，不联网、不调用云端模型。计时为任务经过时间，含操作与等待。现场记录须由厂方保管。</footer></main>
+<script>
+'use strict'
+const $=s=>document.getElementById(s),plan='BBBBBBABBAAABBAAAAABABAAABBAAB',keys=['n','bad','edge','worst','delta','action']
+function check(v,msg){if(!v)throw Error(msg)}
+function mm(x){check(/^\d{1,6}(\.\d{1,6})?$/.test(x),'毫米值格式错误');let [i,d='']=x.split('.');return Number(i)*1000000+Number(d.padEnd(6,'0'))}
+function dec(x){return (x/1000000).toFixed(6).replace(/\.?0+$/,'')}
+function parse(text){
+ let [head,...lines]=text.trim().split(/\r?\n/);check(head==='序号,下限mm,上限mm,实测mm','请检查文件编码与表头')
+ let ids=new Set(),spec='',canon=[],rows=[]
+ for(let line of lines.filter(Boolean)){
+ let a=line.split(','),id=a[0];check(a.length===4&&/^[a-zA-Z0-9_-]{1,24}$/.test(id)&&!ids.has(id),'列数或测点编号有误');ids.add(id)
+ let [lo,hi,x]=a.slice(1).map(mm),s=lo+','+hi;check(lo<hi&&(!spec||s===spec),'规格不一致或上限无效');spec=s;canon.push(id+','+s+','+x);rows.push(a)}
+ check(rows.length&&rows.length<=500,'行数须为 1 至 500');return {rows,canon:canon.join('\n')}
+}
+function fill(rows){
+ let bad=0,edge=0,worst='-',delta=0
+ for(let a of rows){let [lo,hi,x]=a.slice(1).map(mm),d=Math.max(lo-x,x-hi,0);if(d)bad++;if(x===lo||x===hi)edge++;if(d>delta){delta=d;worst=a[0]}}
+ return [rows.length,bad,edge,worst,dec(delta),bad?'隔离核查':edge?'边界复测':'常规复核'].map(String)
+}
+async function fingerprint(s){let digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')}
+
+const header='单号,序号,下限mm,上限mm,实测mm',methods=['纸笔或计算器','表格软件及既有公式','现有检验软件'],opinions=['已逐单核对，流程可比','中断或工具差异影响可比性','判据与现场不一致或存在争议']
+const idAt=i=>'P'+String(i+1).padStart(2,'0'),fmt=x=>(x/1000).toFixed(2),median=a=>{let b=a.slice().sort((x,y)=>x-y);return (b[Math.floor((b.length-1)/2)]+b[Math.floor(b.length/2)])/2}
+async function prepare(raw,n){
+ check([6,30].includes(n)&&raw.length<3000000,'请选择 6 或 30 单，表格限 300 万字符')
+ let [h,...data]=raw.trim().split(/\r?\n/),sep=h.includes('\t')?'\t':','
+ check(h.split(sep).join(',')===header,'请保留完整的五列表头。首列为单号。')
+ let slots=Array.from({length:n},()=>[]),last=0
+ for(let row of data.filter(Boolean)){
+  let [id,...fields]=row.split(sep);if(id===idAt(last+1))last++
+  check(last<n&&id===idAt(last)&&fields.length===4,'单号须从 P01 连续分组，且每行有五列')
+  slots[last].push(fields.join(','))
+ }
+ let items=[],seen=new Set()
+ for(let [i,lines] of slots.entries()){
+  let id=idAt(i);check(lines.length,id+' 缺少数据')
+  try{
+   let {rows,canon}=parse(header.slice(3)+'\n'+lines.join('\n'))
+   let sha=await fingerprint(canon);check(!seen.has(sha),'内容与前单完全相同，请复核是否重复取单')
+   seen.add(sha);items.push({id,rows,sha})
+  }catch(e){throw Error(id+' · '+e.message)}
+ }
+ return items
+}
+function task(items,k){
+ let n=items.length,who=k<n?'A':'B',i=k<n?k:2*n-k-1
+ return {...items[i],who,auto:who!==(n===6?'ABBABA':plan)[i]}
+}
+function validate(items,s){
+ let n=items.length
+ check(s.version==='visit-1'&&s.n===n&&methods.includes(s.base)&&Number.isInteger(s.restores)&&s.restores>=0&&Array.isArray(s.logs)&&s.logs.length<=2*n,'记录格式或分组错误')
+ check(JSON.stringify(items.map(t=>t.sha))===JSON.stringify(s.sources),'原表内容或顺序有变化')
+ let end=0
+ for(let [k,l] of s.logs.entries()){
+  let t=task(items,k)
+  check(l.id===t.id&&l.who===t.who&&l.auto===t.auto,'任务顺序或人员有误')
+  check([l.wall,l.end,l.ms,l.switches].every(Number.isSafeInteger)&&l.wall>=end&&l.wall>0&&l.end>l.wall&&l.ms>0&&l.switches>=0&&Math.abs(l.end-l.wall-l.ms)<=500,'检测到计时异常，请保留原记录复盘')
+  check(Array.isArray(l.ans)&&l.ans.length===6&&l.ans.every(x=>typeof x==='string')&&l.ans.slice(0,3).every(x=>/^\d{1,3}$/.test(x)&&Number(x)<=500)&&Number(l.ans[0])>0&&/^[a-zA-Z0-9_-]{1,24}$/.test(l.ans[3])&&dec(mm(l.ans[4]))===l.ans[4]&&['隔离核查','边界复测','常规复核'].includes(l.ans[5]),'记录中的答案不完整')
+  end=l.end
+ }
+ if(s.review!==null)check(s.logs.length===2*n&&opinions.includes(s.review.opinion)&&Number.isInteger(s.review.cost)&&s.review.cost>=0&&s.review.cost<=86400&&s.review.witness===true,'复核信息不全')
+}
+function summarize(items,s){
+ validate(items,s);check(s.review,'请独立复核全部工单')
+ const pairs=items.map((c,i)=>{
+  let truth=fill(c.rows),a=s.logs[i],b=s.logs[s.n*2-i-1]
+  if(a.auto)[a,b]=[b,a]
+  const score=l=>({ms:l.ms,errors:truth.filter((v,j)=>v!==l.ans[j]).length,risk:truth[5]==='隔离核查'&&l.ans[5]!=='隔离核查'})
+  return {id:c.id,before:score(a),after:score(b),delta:a.ms-b.ms,manual:a.who}
+ })
+ let total=fn=>pairs.reduce((v,x)=>v+Number(fn(x)),0),d=pairs.map(x=>x.delta).sort((a,b)=>a-b)
+ let measure=k=>({median:median(pairs.map(x=>x[k].ms)),ms:total(x=>x[k].ms),wrong:total(x=>x[k].errors>0),errors:total(x=>x[k].errors),risk:total(x=>x[k].risk)})
+ let before=measure('before'),after=measure('after'),net=before.ms-after.ms-s.review.cost*1000,added=total(x=>!x.before.errors&&x.after.errors>0)
+ let flags=s.logs.filter(l=>l.ms<1000||l.ms>3600000).length,sw=s.logs.reduce((a,x)=>a+x.switches,0)
+ let floor=Math.min(...['A','B'].map(w=>median(pairs.filter(x=>x.manual===w).map(x=>x.delta))))
+ let issues=[]
+ if(s.n===6)issues.push('仅六对试用')
+ if(s.review.opinion!==opinions[0])issues.push('复核存疑')
+ if(flags||s.restores)issues.push('中断或极端用时')
+ if(added||after.risk||after.errors>before.errors)issues.push('出现质量风险')
+ if(net<=0||floor<=0||s.n===30&&d[9]<=0)issues.push('未显示一致的时间收益')
+ if(!items.some(c=>fill(c.rows)[5]==='隔离核查'))issues.push('样本未覆盖超差')
+ return {pairs,brief:{format:'visit-summary-1',scope:'尺寸核对任务的本机记录，未经本软件认证。不得推算整单人工收益。',count:s.n,base:s.base,before,after,pairedMedianMs:median(d),netMs:net,extraSeconds:s.review.cost,faster:total(x=>x.delta>0),newWrong:added,flags,switches:sw,restores:s.restores,opinion:s.review.opinion,issues,verdict:issues.length?'仅报告观察值，不能据此认定节工':'本批出现提速信号，仍需厂方签认并复测'}}
+}
+let items=[],state,practice=false,busy=false,t0,wall,sw,timer
+function page(id){for(let a of ['setup','ready','work','review','result'])$(a).hidden=a!==id;window.scrollTo(0,0)}
+function download(name,data){
+ let url=URL.createObjectURL(new Blob([typeof data==='string'?data:JSON.stringify(data,null,2)],{type:typeof data==='string'?'text/csv':'application/json'})),a=document.createElement('a')
+ a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+$('tmpl').onclick=()=>download('visit.csv','\ufeff'+header+'\r\n')
+$('file').onchange=async()=>{
+ try{let f=$('file').files[0];check(f&&f.size<5000000,'请选择小于 5 MB 的文件');$('src').value=await f.text();$('err').textContent=''}
+ catch(e){$('err').textContent=e.message}
+}
+async function boot(restore){
+ let out=$(restore?'resErr':'err');out.textContent=''
+ $('manualDemo').disabled=$('demo').disabled=$('load').disabled=$('resume').disabled=true
+ try{
+  check($('permit').checked,'请先确认厂方授权与取样条件')
+  let raw=$('src').value,base=$('baseline').value,n=Number($('size').value)
+  if(!restore)check(methods.includes(base),'请选择现场正在使用的工具')
+  let imported
+  if(restore){let f=$('restore').files[0];check(f&&f.size<500000,'请选择厂内明细或进度文件');imported=JSON.parse(await f.text());n=imported.n}
+  let dataset=await prepare(raw,n)
+  let s=imported||{version:'visit-1',n,base,logs:[],sources:dataset.map(x=>x.sha),review:null,restores:0}
+  validate(dataset,s)
+  if(restore&&!s.review&&s.logs.length<2*n)s.restores++
+  items=dataset;state=s;practice=false;$('src').value='';$('file').value=''
+  if(s.review)showReport();else advance()
+ }catch(e){out.textContent=e.message}
+ finally{$('manualDemo').disabled=$('demo').disabled=$('load').disabled=$('resume').disabled=false}
+}
+$('load').onclick=()=>boot(false);$('resume').onclick=()=>boot(true)
+function advance(){
+ let k=state.logs.length,n=items.length
+ if(k===n*2){reviewPage();return}
+ let t=task(items,k);page('ready')
+ $('stage').textContent='操作者 '+t.who+'　·　第 '+(k%n+1)+' / '+n+' 单'
+ $('bar').max=2*n;$('bar').value=k
+ $('summary').textContent=t.id+'　'+(t.auto?'核对自动预填并修正':'使用日常工具核对后填写')+'　·　'+state.base
+ $('pass').textContent=k===n?'请 A 离开工位，清理临时草稿，交给 B 独立操作。请勿关闭本页。':'确认上一单已收起。点击下方按钮才会显示数据并开始计时。'
+ $('checkpoint').disabled=!k
+}
+function begin(t){
+ if(busy)return
+ page('work');$('answer').reset();$('warn').textContent='';$('mode').textContent=(practice?'练习':t.who+' · '+t.id)+'　'+(t.auto?'核对自动预填并修正':'使用原工具核对后填写')
+ $('list').replaceChildren()
+ for(let row of t.rows){let r=$('list').insertRow();for(let v of row)r.insertCell().textContent=v}
+ $('scroller').scrollTop=0;$('counter').textContent='0.0 s';sw=0;wall=Date.now();t0=performance.now();busy=true
+ if(t.auto)fill(t.rows).forEach((v,i)=>$(keys[i]).value=v)
+ timer=setInterval(()=>{$('counter').textContent=((performance.now()-t0)/1000).toFixed(1)+' s'},150)
+}
+$('go').onclick=()=>begin(task(items,state.logs.length))
+const sample={auto:true,rows:parse('序号,下限mm,上限mm,实测mm\nA01,19.95,20.05,20.00\nA02,19.95,20.05,20.05\nA03,19.95,20.05,20.08').rows}
+$('manualDemo').onclick=()=>{practice=true;begin({...sample,auto:false})}
+$('demo').onclick=()=>{practice=true;begin(sample)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy)sw++})
+$('answer').onsubmit=e=>{
+ e.preventDefault();if(!busy)return
+ let ans=keys.map(k=>$(k).value)
+ try{check(/^[a-zA-Z0-9_-]{1,24}$/.test(ans[3]),'请检查最大超差点');ans[4]=dec(mm(ans[4]));for(let j=0;j<3;j++)ans[j]=String(Number(ans[j]))}
+ catch(err){$('warn').textContent=err.message;return}
+ let ms=Math.round(performance.now()-t0),end=Date.now()
+ clearInterval(timer);busy=false;$('list').replaceChildren();$('answer').reset()
+ if(practice){page('setup');$('demoResult').textContent='练习答案　'+fill(sample.rows).join(' / ')+'\n您的填写　'+ans.join(' / ');practice=false;return}
+ let {who,auto,id}=task(items,state.logs.length)
+ state.logs.push({id,who,auto,wall,end,ms,switches:sw,ans})
+ advance()
+}
+function reviewPage(){
+ page('review')
+ $('auditRows').textContent=items.map((c,i)=>{
+  let u=state.logs[i].ans,v=state.logs[items.length*2-i-1].ans
+  if(crypto.getRandomValues(new Uint8Array(1))[0]%2)[u,v]=[v,u]
+  return c.id+' 　测点 / 下限 / 上限 / 实测\n'+c.rows.map(r=>r.join('   ')).join('\n')+'\n① '+u.join(' / ')+'\n② '+v.join(' / ')+'\n'
+ }).join('\n')
+}
+$('finish').onclick=()=>{
+ try{
+  let cost=$('cost').value
+  check(/^\d{1,5}$/.test(cost)&&Number(cost)<=86400&&$('quality').value&&$('witness').checked,'请核对额外时间、可比性及见证信息')
+  let s={...state,review:{cost:Number(cost),opinion:$('quality').value,witness:true}}
+  validate(items,s);state=s;showReport()
+ }catch(err){$('rerr').textContent=err.message}
+}
+function showReport(){
+ let {pairs,brief:b}=summarize(items,state);page('result')
+ $('heading').textContent=b.count===6?'六对流程试用 · 探索记录':'三十对尺寸核对 · 厂内待签认'
+ $('scope').textContent='原工具为'+b.base+'，'+b.faster+' / '+b.count+' 单辅助更快。'+b.opinion+'。'
+ $('metrics').replaceChildren()
+ for(let [title,value] of [['原流程中位秒',b.before.median],['辅助中位秒',b.after.median],['逐单差值中位秒',b.pairedMedianMs],['合计净差秒',b.netMs]]){
+  let div=document.createElement('div'),num=document.createElement('b');div.textContent=title;num.textContent=fmt(value);div.append(num);$('metrics').append(div)
+ }
+ $('conclusion').textContent=b.verdict+'。'+(b.issues.length?b.issues.join('、')+'。':'')+'合计净差为原流程 '+fmt(b.before.ms)+' 秒减辅助 '+fmt(b.after.ms)+' 秒，再扣额外 '+b.extraSeconds+' 秒。'
+ $('qualityLine').textContent='错单 '+b.before.wrong+' → '+b.after.wrong+'，错项 '+b.before.errors+' → '+b.after.errors+'，新增错单 '+b.newWrong+'，超差未建议隔离 '+b.before.risk+' → '+b.after.risk+'。'
+ $('detail').textContent='合计切页 '+b.switches+' 次，极端用时 '+b.flags+' 条，中断恢复 '+b.restores+' 次。复核人须区分正常工具切换与非工作中断。'
+ $('pairs').replaceChildren();let scale=Math.max(1,...pairs.map(x=>Math.abs(x.delta)))
+ for(let p of pairs){
+  let r=$('pairs').insertRow()
+  for(let v of [p.id,fmt(p.before.ms),fmt(p.after.ms),fmt(p.delta)])r.insertCell().textContent=v
+  let z=document.createElement('div'),bar=document.createElement('i');z.className='zero';bar.className=p.delta<0?'neg':'';bar.style.width=Math.abs(p.delta)*50/scale+'%';bar.style.left=50+Math.min(0,p.delta*50/scale)+'%';z.append(bar);r.insertCell().append(z)
+  r.insertCell().textContent=p.before.errors+' / '+p.after.errors
+ }
+ $('stamp').textContent='核验时请比对厂内明细编号。'
+ fingerprint(JSON.stringify(state)).then(h=>$('stamp').textContent='厂内明细摘要前 20 位　'+h.slice(0,20))
+ $('brief').onclick=()=>download('summary-'+b.count+'.json',b)
+}
+$('checkpoint').onclick=$('backup').onclick=$('raw').onclick=()=>download('private-visit-'+state.logs.length+'.json',state)
+$('print').onclick=()=>window.print()
+window.onbeforeunload=e=>{if(state&&!state.review){e.preventDefault();e.returnValue=true}}
+
+
+</script></html>
