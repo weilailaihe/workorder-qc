@@ -1,0 +1,86 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>工单智检 · 质量工作台</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf2f5;color:#142f45;font:15px/1.7 "Microsoft YaHei",sans-serif}header{background:#102a40;color:white;padding:19px 5%;display:flex;align-items:center;gap:22px}strong{font-size:23px}small{color:#587184}header small{color:#87e7cc;margin-left:auto}main{max-width:1460px;margin:auto;padding:24px 4%}section{background:white;border:1px solid #dce5eb;border-radius:15px;padding:22px;margin-bottom:17px}h2,h3,p{margin:0 0 12px}h3{font-size:17px}button,input,textarea,select{font:inherit;color:inherit;border:1px solid #cedbe3;border-radius:7px;background:white;padding:8px;max-width:100%}button{cursor:pointer;font-weight:bold;padding:8px 14px}button:hover,.sel{background:#e0f6f1;color:#006453}button:disabled{opacity:.5}.primary{background:#007967;color:white;border:none;padding:11px 20px}.primary:hover{background:#005a50;color:white}textarea{width:100%;resize:vertical}label{display:block;margin:12px 0}input:not([type=checkbox]){width:100%}.grid{display:grid;grid-template-columns: minmax(320px,36%) minmax(0,1fr);gap:18px}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.spread{justify-content:space-between}.stats{display:flex;gap:6%;align-items:center;flex-wrap:wrap}.stats b{font-size:28px;display:block}.tag{background:#def6ef;padding:4px 10px;color:#026955;border-radius:6px;font-size:14px}.alert{background:#fff3da;padding:14px;color:#895308;border-radius:7px;margin:12px 0}article,pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}article{line-height:2.15}details{margin:13px 0;border-top:1px solid #dae3e8;padding-top:11px}summary{cursor:pointer;font-weight:bold}img{max-width:100%;max-height:230px}#list button{text-align:left;width:100%;margin:4px 0}#list{max-height:380px;overflow:auto}#dist{flex:1;min-width:220px}meter{accent-color:#007967;width:50%}hr{border:none;border-top:1px solid #dae3e8;margin:18px 0}@media(max-width:840px){.grid{display:block}header{gap:8px}header span{display:none}}@media print{header,.stats,aside,button,form,details{display:none!important}.grid{display:block}section{border:0}}
+a{color:inherit}.hero{background:#122f45;color:white;border:0;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}.hero h2{margin:4px 0;font-size:26px}.hero small{color:#9bdfd0}.hero a{background:#87edd5;color:#0a3e3a;text-decoration:none;font-weight:bold;padding:10px 18px;border-radius:9px}.math{border-left:4px solid #047965;background:#def6ef;padding:12px 15px;margin:12px 0}.error{color:#984006;background:#ffefd8;border-color:#ea932b}#detail article:first-of-type{background:#f4f7fa;padding:13px;border-radius:8px}#detail h2{margin-top:14px}summary{color:#126356}input,textarea{background:#fafcfc}pre{font-size:13px}@media print{.hero{display:none}}
+
+body{background:#f4f5f7;color:#1e2b38}header{background:white;color:#222c37;border-top:4px solid #b11428;border-bottom:1px solid #ddd}header strong,header a,header small{color:#ab1224}header a{text-decoration:none}.hero{background:#2a303d;border-left:6px solid #b4142a}.primary,button.primary{background:#ad1227;border-color:#ad1227;color:white}.sel{border-color:#ac1727!important;background:#fff5f6!important}section,.hero{border-radius:9px}main{max-width:1460px}.ai{border:1px solid #dedfe3;padding:18px;margin:20px 0;background:#fff}.ai h3{color:#a51426}.ai blockquote{border-left:3px solid #ad1326;margin:10px 0;padding:10px;background:#fff4f5}.ai p{line-height:1.65}.ai ol{padding-left:24px}.ai pre{white-space:pre-wrap;word-break:break-word;max-height:230px;overflow:auto}.ai details{margin:12px 0}.ai button{margin:4px 6px 4px 0}.ai textarea{width:100%}.ai small{color:#536174}.ai h4{margin:10px 0}header{display:flex;flex-wrap:wrap;gap:14px}header span{color:#374353}
+@media print{.tools,.hero,aside{display:none}.ai{break-inside:auto}}
+</style>
+<header><strong>工单智检</strong><a href="/transfer">跨工位验证</a><a href="/audit">调用核对</a><a href="/desk">质量看板</a><a href="/replay">案例演示</a><span>品质管理　 /　 异常处理工作台</span><small id=mode></small></header>
+<main><section class=hero><div style="flex:1 1 480px"><small>盐城站　 /　 合成工单 · 真实模型调用</small><h2>模型说尺寸合格，实测却超了 0.03 mm</h2><span>打开测试记录，核对原始读数、模型回答与系统拦截结果。</span></div><a href="/evidence" target="_blank">图文实测 ↗</a><a href="/steel">特征分流 ↗</a><a href="/factory">钢厂实拍 ↗</a><a href="/pairs">双视角检验 ↗</a><a href="/trial">工位验证与计时 ↗</a></section><section class=stats id=stats></section><div class=grid><aside><section>
+<div class="row spread"><h3>新建异常</h3><select id=sample><option value="">自填工单</option><option>铝壳划伤</option><option>支架毛刺</option><option>压铸气孔</option><option>轴套超差</option><option>公差边界</option><option>20 点检测表</option></select></div>
+<form id=create><label>现场记录<textarea name=note id=note rows=4 placeholder="产品：铝壳 批次：YC-042 工序：转运 不良数：8 件，表面划伤"></textarea></label>
+<label>缺陷照片与报告<input type=file multiple name=file accept=".txt,.csv,.jpg,.jpeg,.png,.webp"></label><small>一张照片，可附 UTF-8 TXT 或 <a href="/sample.csv">测量 CSV 模板</a>，合计小于 6 MB。CSV 每行一个测点，模型仅收到汇总。</small>
+<label id=usefile style="display:none"><input type=checkbox name=sample_csv> 附带 20 点示例表 · 轴套外径</label><label><input type=checkbox id=demo name=demo> 模拟数据，启用教学案例库</label>
+<label><input type=checkbox id=online name=online disabled> 允许向已配置模型发送本次文字和图片</label>
+<button class=primary id=go>初筛并建立工单</button></form></section>
+<section><h3>工单记录</h3><input id=search placeholder="搜索批次、类型或责任人"><div id=list></div></section></aside>
+<section id=detail></section></div></main>
+<script>
+const $=id=>document.getElementById(id),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+let items=[],active,ready=false,provider=""
+const samples=['','产品：铝壳 批次：YC-042 工序：转运 抽检200件 不良数：8件 表面划伤','产品：支架 批次：YC-043 工序：冲压 不良数：3件 边缘毛刺','产品：铝壳 批次：YC-044 工序：压铸 不良数：6件 局部气孔','产品：轴套 批次：YC-045 工序：精加工 不良数：2件 外径 20.00±0.05 mm，实测 20.08 mm。','产品：轴套 批次：YC-046 工序：精加工 外径 20.00±0.05 mm，实测 20.05 mm。','产品：轴套 批次：YC-047 工序：精加工']
+$('sample').onchange=()=>{let yes=$('sample').selectedIndex==6;$('usefile').style.display=yes?'block':'none';$('create').elements.sample_csv.checked=yes;$('note').value=samples[$('sample').selectedIndex];$('demo').checked=!!$('sample').selectedIndex;$('create').elements.file.value='';$('online').checked=false}
+$('sample').selectedIndex=location.search==='?case=47'?6:4;$('sample').onchange()
+async function load(id){
+let a=await (await fetch('/api')).json();items=a.items;ready=a.ready;provider=a.gateway;$('mode').textContent=a.ready?a.gateway+' · 按单授权':a.gateway+'未配置 · 仅本机';$('online').disabled=!a.ready;show(items.some(x=>x.id===id)?id:items[0]?.id)}
+function historyList(){$('list').innerHTML=items.filter(d=>[d.batch,d.kind,d.owner,d.part].join(' ').includes($('search').value)).map(d=>'<button class="'+(active===d.id?'sel':'')+'" onclick="show('+d.id+')">#'+d.id+'　'+esc(d.batch)+' · '+d.kind+'<br><small>'+(d.demo?'模拟 · ':'')+esc(d.owner)+' / '+(d.done?'已复检':'待处理')+'</small></button>').join('')||'<p>暂无匹配工单</p>'}
+$('search').oninput=historyList
+async function submit(e){
+e.preventDefault();let f=e.target,b=f.querySelector('button'),old=b.textContent;b.disabled=true;b.textContent='处理中…'
+try{let r=await fetch(f.id=='create'?'/api':'/api/'+active+(f.id=='review'?'/review':''),{method:'POST',headers:{'X-QC':'1'},body:new FormData(f)})
+if(!r.ok)throw Error(f.id=='create'?'请核对文字、图片格式及大小，文字最多6000字':f.id=='review'?'检查复核依据及原始数量，已完成工单需先重新打开':'请填写责任人、日期，待复核不能结案，复检证据必填')
+let d=await r.json();if(f.id=='create'){f.reset();$('sample').selectedIndex=0;$('usefile').style.display='none';$('online').checked=false;$('search').value=''}await load(d.id);$('detail').scrollIntoView({block:'nearest'})}catch(err){alert(err.message)}finally{b.disabled=false;b.textContent=old}}
+$('create').onsubmit=submit
+function chart(b){
+ if(!b)return ''
+ const all=b.points,max=Math.max(1,...all.map(p=>p.height)),min=Math.min(0,...all.map(p=>p.height))
+ let y=v=>148-128*(v-min)/(max-min),x=i=>62+474*i/Math.max(1,all.length-1)
+ let dots=all.map((p,i)=>'<circle cx="'+x(i)+'" cy="'+y(p.height)+'" r="'+(all.length>100?2:4)+'" fill="'+(p.status=='超差'?'#cb412d':p.status=='边界'?'#bc7400':'#08786b')+'"><title>'+esc(p.id)+' · '+esc(p.value)+' mm</title></circle>').join('')
+ return '<div class=math><b>'+b.count+' 个测点　'+b.bad+' 个超差　'+b.edge+' 个边界</b><br>规格区间 '+esc(b.lo)+' 至 '+esc(b.hi)+' mm'+(b.worst?'　最大超差 '+esc(b.worst.id)+' · '+esc(b.worst.delta)+' mm':'')+'</div><svg viewBox="0 0 556 175" style="width:100%;background:#f6f9fa" role="img" aria-label="按表格顺序显示的测量值">'+[0,1].map(v=>'<path d="M55 '+y(v)+' H545" stroke="#718496" stroke-dasharray="5 4"/><text fill="#435567" font-size="12" x="6" y="'+(y(v)+4)+'">'+esc(v?b.hi:b.lo)+'</text>').join('')+'<polyline points="'+all.map((p,i)=>x(i)+','+y(p.height)).join(' ')+'" fill="none" stroke="#9eafbd" stroke-width="1.4"/>'+dots+'</svg><small>按检测顺序排列　绿色为区间内，橙色为边界，红色为超差</small><details><summary>逐点核对</summary><pre>'+all.map(p=>esc(p.id)+'　'+esc(p.value)+' mm　'+p.status).join('\n')+'</pre></details>'
+}
+function show(id){
+active=id;historyList();let d=items.find(x=>x.id===id),arr=items.filter(x=>x.demo===(d?.demo??true)),n=arr.length,closed=arr.filter(x=>x.done).length
+$('stats').innerHTML='<div><small>'+((d?.demo??true)?'模拟':'自填')+'工单</small><b>'+n+'</b></div><div>待处理<b>'+(n-closed)+'</b></div><div>已复检<b>'+closed+'</b></div><div id=dist>'+([...new Set(arr.map(x=>x.kind))].map(k=>{let c=arr.filter(x=>x.kind===k).length;return k+'　<meter max='+n+' value='+c+'></meter>　'+c+' 单'}).join('<br>')||'按工单统计缺陷分布')+'</div>'
+let el=$('detail')
+if(!d){el.innerHTML='<span class=tag>模拟演练　/　YC-042</span><h2 style="margin-top:24px">铝壳上的划痕，来自哪道工序？</h2><p>转运后抽检 200 件，发现 8 件划伤。先对照历史记录，再安排复检。</p><hr><h3>01　分析工单</h3><p>选择左侧样例，点击「初筛并建立工单」。</p><h3>02　查找相似案例</h3><p>比较托盘残屑和滑道擦碰两种线索，查看匹配依据。</p><h3>03　记录整改结果</h3><p>指定责任人和期限，填写复检证据后更新报告。</p>';return}
+let report=['D1　团队　'+d.owner+'　期限 '+(d.due||'待定'),'D2　问题　'+[d.part,d.batch,d.step,d.kind,'不良数 '+d.qty].join(' / '),'D3　遏制　建议标识并隔离可疑批次，核对在制品范围。','D4　原因假设　'+d.cause+'。'+d.verify+'。','D5　拟议整改　'+d.action+'。','D6　验证记录　'+(d.proof||'待复检'),'D7　预防建议　经确认后将检查项写入工序点检表。','D8　总结　'+(d.done?'已登记复检，待主管确认归档。':'待提交验证记录。')].join('\n')
+if(d.station)report='设备过程复核 · 公开数据回放，须单独确认产品质量\n'+d.note+'\n'+report
+if(d.camera)report='影子验证 · 不作为放行依据\n'+d.note+'\n'+(d.evidence||'未采用主站依据')+'\n人工复核　'+(d.reviewer||'待核实')+'　'+(d.reason||'')+'\n'+report
+let facts=chart(d.measures)+(d.rate?'<p class=math>'+esc(d.rate)+'</p>':'')+(d.mm?'<div class="math '+(d.mm.out?'error':'')+'"><b>独立计算</b>　'+esc(d.mm.label)+'</div>':'')
+let flags=d.flags?.length?'<p class=alert>'+ (d.reviewer?'初筛提示':'复核原因')+'　'+esc(d.flags.join(' · '))+'</p>':''
+let review=d.reviewer?'<p class=math>人工复核　'+esc(d.reviewer)+' · '+esc(d.reason)+'</p>':''
+if(!d.done)review+='<details '+(d.kind=='待复核'?'open':'')+'><summary>人工复核与更正</summary><form id=review><label>复核人<input required name=who></label><label>确认类别　<select required name=kind><option value="">请选择已核实的缺陷</option>'+(d.station?'<option>过程振动异常</option><option>未确认过程异常</option>':d.camera?'<option>裂纹</option><option>未确认裂纹</option>':'<option>尺寸偏差</option><option>划伤</option><option>毛刺</option><option>气孔</option><option>裂纹</option>')+'</select></label><textarea name=why required minlength=5 placeholder="填写复测读数与证据编号；无明确缺陷请保留待复核"></textarea><button>确认并更新 8D</button></form></details>'
+el.innerHTML='<div class="row spread"><span class=tag>'+(d.demo?'模拟数据':'自填工单')+'　#'+id+' · '+d.log.mode+'</span><button onclick="print()">打印报告</button></div><h2>'+esc(d.part)+'　/　'+d.kind+'</h2><article>'+esc(d.note)+'</article>'+(d.img?'<img src="'+d.img+'"><p>'+d.visual+'</p>':'')+facts+(d.evidence?'<p><b>模型建议　'+esc(d.log.suggested||d.kind)+'</b>　'+esc(d.evidence)+'</p>':'')+flags+review+'<div class=alert>原因尚待验证　·　'+d.verify+'。请由质量人员确认处置。</div><h3>基础检索　<small>同类缺陷、同产品、同工序各 1 分</small></h3>'+ (d.refs.map(([score,i,s])=>'<p><b>'+score+'/3　'+i+'</b>　'+esc(s)+'</p>').join('')||'暂无同类记录')+'<hr><h3>规则草稿 · 8D</h3><article>'+esc(report)+'</article><hr><form id=task><h3>整改任务</h3><div class=row><label>责任人<input required name=owner value="'+esc(d.owner=='待指派'?'':d.owner)+'"></label><label>截止日期<input required type=date name=due value="'+esc(d.due)+'"></label></div><textarea name=proof maxlength=500 placeholder="复检结果、样本量及证据编号">'+esc(d.proof)+'</textarea><label><input name=done type=checkbox '+(d.kind=='待复核'?'disabled ':'')+(d.done?'checked':'')+'> 已复检并完成任务（待复核不能结案）</label><button class=primary>保存并更新报告</button></form><details><summary>分析记录与用量</summary><pre>'+esc(JSON.stringify(d.log,null,2))+'</pre></details>'
+advisory(d,el);if(d.history?.length)el.insertAdjacentHTML('beforeend','<details><summary>处理历史 · '+d.history.length+' 条</summary><pre>'+esc(JSON.stringify(d.history,null,2))+'</pre></details>')
+if($('review'))$('review').onsubmit=submit
+$('task').onsubmit=submit}
+function advisory(d,el){
+ let box=document.createElement('div');box.className='ai';let h=el.querySelector('h3');if(!h)return;h.before(box)
+ box.innerHTML='<h3>相似工单与原因分析</h3><small>按领域同义词与词组向量检索。数值为相似度。'+(d.demo?'包含模拟案例。':'只查同库已完成的自填工单。')+'</small><div class=tools><input aria-label="检索历史" placeholder="试试：料箱搬运后有擦痕" maxlength=200><button>检索</button></div><div class=matches></div><div class=answer></div><div class=tools id=ask></div>'
+ const find=async()=>{let m=box.querySelector('.matches');try{let a=await(await fetch('/api/'+d.id+'/related?q='+encodeURIComponent(box.querySelector('input').value))).json();m.innerHTML=a.map(x=>'<p><b>'+esc(x.id)+'　'+x.score.toFixed(2)+'</b>　'+esc(x.excerpt)+'<br><small>匹配概念　'+esc(x.matched.join('、')||'相同词组')+'</small></p>').join('')||'<p>没有足够近似的已复检案例。</p>'}catch{m.textContent='检索暂不可用'}}
+ box.querySelector('button').onclick=find;find()
+ let a=box.querySelector('.answer'),t=box.querySelector('#ask')
+ function paint(v){
+ let x=v.data,l=v.trace
+ a.innerHTML='<h3>模型建议 · 需人工确认</h3><small>'+esc(l.gateway)+'　'+esc(l.model)+'　请求尾号 '+esc(l.request_id)+'　'+esc(l.usage.total_tokens||'—')+' tokens</small><p>'+esc(v.question)+'</p><blockquote>'+esc(x.answer)+'</blockquote>'+[1,2].map(i=>'<h4>假设 '+i+'　'+esc(x['cause'+i])+'</h4><p>如何核对　'+esc(x['test'+i])+'</p>').join('')+'<p>参考工单　'+esc(x.refs.join('、')||'无')+'</p><p><b>整改审查　</b>'+esc(x.critique)+'</p><details open><summary>本单 8D 建议稿</summary>'+Array.from({length:8},(_,i)=>'<p><b>D'+(i+1)+'</b>　'+esc(x['D'+(i+1)])+'</p>').join('')+'</details><button class=tools type=button>下载本轮建议与调用摘要</button>'
+ a.querySelector('button').onclick=()=>{let blob=new Blob(['\ufeff'+['8D 建议稿，仅供复核',d.batch,v.question,x.answer,...Array.from({length:8},(_,i)=>'D'+(i+1)+' '+x['D'+(i+1)]),x.critique,JSON.stringify(v.trace)].join('\n')],{type:'text/plain'}),link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download='QC-'+d.id+'-8D.txt';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)}
+ }
+ if(d.advice?.length){paint(d.advice.at(-1));let sel=document.createElement('select');sel.setAttribute('aria-label','分析历史');d.advice.forEach((v,i)=>sel.add(new Option('第 '+(i+1)+' 轮　'+v.question.slice(0,22),i)));a.before(sel);sel.selectedIndex=d.advice.length-1;sel.onchange=()=>paint(d.advice[sel.selectedIndex])}
+ if(d.done||!ready){t.innerHTML=d.done?'已结案，建议已冻结。':'未启用在线模型。<a href="/replay">查看已脱敏的真实调用演示</a>';return}
+ t.innerHTML='<textarea rows=2 maxlength=360 placeholder="输入追问或拟议整改，如只培训操作员够吗？"></textarea><button>预览发给模型的材料</button><div hidden><pre></pre><small>仅发送上述脱敏文字。请确认无敏感内容，调用会消耗额度。</small><br><button class=primary>确认发送</button></div><output></output>'
+ let [preview,send]=t.querySelectorAll('button'),q=t.querySelector('textarea'),area=t.querySelector('div'),msg=t.querySelector('output'),ticket
+ send.textContent='确认发送至'+provider+'并生成 8D 建议'
+ q.oninput=()=>{area.hidden=true;ticket=null}
+ async function run(first){let text=q.value;msg.textContent='处理中…';preview.disabled=send.disabled=q.disabled=true
+ try{let r=await fetch('/api/'+d.id+'/advisor',{method:'POST',headers:{'X-QC':'1'},body:new URLSearchParams(first?{preview:1,question:text}:{question:text,consent:'yes',previewed:ticket})})
+ if(!r.ok)throw Error('材料变更或模型不可用，请重新预览。未更改工单。')
+ let x=await r.json();if(first){ticket=x.ticket;area.hidden=false;area.querySelector('pre').textContent=JSON.stringify(x.material,null,2)}
+ else if(active===d.id)await load(d.id);msg.textContent=''
+ }catch(e){msg.textContent=e.message;area.hidden=true}finally{preview.disabled=send.disabled=q.disabled=false}}
+ preview.onclick=()=>run(true);send.onclick=()=>run(false)
+}
+
+window.addEventListener('hashchange',()=>load(Number(location.hash.slice(1))||undefined));
+load(Number(location.hash.slice(1))||undefined)
+</script></html>

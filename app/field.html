@@ -1,0 +1,87 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none';style-src 'unsafe-inline';script-src 'unsafe-inline';form-action 'none';base-uri 'none'">
+<title>工单智检 · 尺寸核对计时</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#252830;background:#f6f6f4;border-top:5px solid #ac1725;font:16px/1.65 "Microsoft YaHei",sans-serif}main{margin:28px auto;max-width:1060px;padding:0 20px}header,.row{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}b,output{color:#a51624}h1{margin:22px 0 5px;font-size:32px}h2{font-size:21px;margin:0}p{margin:8px 0 18px}small,footer{color:#56606b}section{background:#fff;border:1px solid #dedede;margin:20px 0;padding:22px}button,select,input{max-width:100%;font:inherit;color:inherit;padding:8px;border:1px solid #abb1b6;background:white;border-radius:4px}button{cursor:pointer;padding:9px 18px}button.primary{background:#ae1827;color:white;border-color:#ae1827}button:disabled{opacity:.45;cursor:wait}label{display:block;margin:10px 0}label>input:not([type=checkbox]),select{display:block;width:100%}.pair{display:grid;grid-template-columns:1fr 1fr;gap:20px}.scroll{max-height:480px;overflow:auto}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}th,td{padding:8px 10px;border-bottom:1px solid #ddd}th{position:sticky;top:0;background:#f4f5f6}tr:nth-child(even){background:#fafafa}output{display:block;white-space:pre-line}#counter{font:24px monospace;color:#ab1624}#summary{border-left:4px solid #af1925;padding-left:12px}progress{width:100%;accent-color:#ae1827}small{font-size:14px}form{margin:0}button:focus,input:focus,select:focus{outline:2px solid #ab1624} @media(max-width:720px){.pair{grid-template-columns:1fr}main{padding:0 10px}section{padding:14px}h1{font-size:26px}}
+</style><main>
+<header><b>工单智检　 /　 现场验证</b><small>离线运行　·　原表仅在本机内存处理</small></header>
+<h1>尺寸核对计时</h1>
+<div id=setup>
+<p>两名检验员各核对同一批 30 份检测表，分别完成 15 次手填和 15 次自动预填。计时从显示表格开始，到确认提交为止，包含核对和修正时间。</p>
+<section><div class=row><h2>先练习一张模拟表</h2><button id=demo>开始练习</button></div><small>练习不进入正式记录。请用电脑操作，正式测试期间保持页面打开，切换标签页会留下标记。</small></section>
+<section><h2>开始现场测试</h2><p>复核人准备同一批已授权的脱敏文件，按 P01.csv 至 P30.csv 命名，分别交给两人独立操作。结束后将两份结果交回复核人。导出文件含测点编号、答案和时间，请按内部资料保管。</p>
+<div class=pair><label>试点代号<input id=run maxlength=24 placeholder="两人使用同一代号，如 YC01"></label><label>本机操作者<select id=who><option value="">请选择</option><option>A</option><option>B</option></select></label></div>
+<label>选择全部 30 份 UTF-8 表格<input type=file id=files multiple accept=".csv"></label>
+<p><small>表头为 序号,下限mm,上限mm,实测mm。每份 1 至 500 行，同一规格，非负数，最多 6 位小数。不含引号和空列。序号仅限字母、数字、下划线、短横线，最多 24 字符。</small></p>
+<button class=primary id=load>校验并准备</button><output id=err></output></section></div>
+<section id=ready hidden><h2 id=stage></h2><progress id=bar max=30 value=0></progress><p id=summary></p><button id=go class=primary>显示下一份并计时</button> <button id=save hidden>导出本机记录</button></section>
+<div id=work hidden><section><div class=row><h2 id=mode></h2><span id=counter></span></div><p>严格越界才算超差，等于上下限算边界。超差时选隔离核查，仅有边界时选边界复测，其余选常规复核。最大超差并列时取表中第一项，无超差填 “-” 和 0。</p>
+<div class=pair><div class=scroll id=scroller><table><thead><tr><th>序号</th><th>下限</th><th>上限</th><th>实测</th></tr></thead><tbody id=list></tbody></table></div>
+<form autocomplete=off id=answer>
+<div class=pair><label>测点数<input id=n type=number min=1 max=500 required></label><label>超差数<input id=bad type=number min=0 max=500 required></label></div>
+<label>边界数<input id=edge type=number min=0 max=500 required></label>
+<div class=pair><label>最大超差点<input id=worst required maxlength=24></label><label>超出量（mm）<input id=delta required inputmode=decimal></label></div>
+<label>处置建议<select id=action required><option value="">请选择</option><option>隔离核查</option><option>边界复测</option><option>常规复核</option></select></label>
+<label><input type=checkbox required> 已逐项核对，提交后无法重填</label><output id=warn></output><button class=primary>确认提交并停止计时</button></form></div></section></div>
+<footer>本机自录，仅限核对任务。计时不含导入准备、整单处理与下游处置。无放行功能。独立复核人可使用随包的 field_check_time.py 重算。</footer></main>
+<script>
+'use strict'
+const $=s=>document.getElementById(s),plan='BBBBBBABBAAABBAAAAABABAAABBAAB',keys=['n','bad','edge','worst','delta','action']
+function check(v,msg){if(!v)throw Error(msg)}
+function mm(x){check(/^\d{1,6}(\.\d{1,6})?$/.test(x),'毫米值格式错误');let [i,d='']=x.split('.');return Number(i)*1000000+Number(d.padEnd(6,'0'))}
+function dec(x){return (x/1000000).toFixed(6).replace(/\.?0+$/,'')}
+function parse(text){
+ let [head,...lines]=text.trim().split(/\r?\n/);check(head==='序号,下限mm,上限mm,实测mm','请检查文件编码与表头')
+ let ids=new Set(),spec='',canon=[],rows=[]
+ for(let line of lines.filter(Boolean)){
+ let a=line.split(','),id=a[0];check(a.length===4&&/^[a-zA-Z0-9_-]{1,24}$/.test(id)&&!ids.has(id),'列数或测点编号有误');ids.add(id)
+ let [lo,hi,x]=a.slice(1).map(mm),s=lo+','+hi;check(lo<hi&&(!spec||s===spec),'规格不一致或上限无效');spec=s;canon.push(id+','+s+','+x);rows.push(a)}
+ check(rows.length&&rows.length<=500,'行数须为 1 至 500');return {rows,canon:canon.join('\n')}
+}
+function fill(rows){
+ let bad=0,edge=0,worst='-',delta=0
+ for(let a of rows){let [lo,hi,x]=a.slice(1).map(mm),d=Math.max(lo-x,x-hi,0);if(d)bad++;if(x===lo||x===hi)edge++;if(d>delta){delta=d;worst=a[0]}}
+ return [rows.length,bad,edge,worst,dec(delta),bad?'隔离核查':edge?'边界复测':'常规复核'].map(String)
+}
+async function fingerprint(s){let digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')}
+let cases=[],records=[],who,run,demo=false,start=0,wall,blur,tick,busy=false
+$('load').onclick=async()=>{
+ $('err').textContent='';$('load').disabled=$('demo').disabled=true
+ try{
+ let files=[...$('files').files].sort((a,b)=>a.name.localeCompare(b.name));who=$('who').value;run=$('run').value
+ check(/^[A-Za-z0-9_-]{2,24}$/.test(run)&&who,'请核对试点代号和人员');check(files.length===30,'需同时选中 30 份表格')
+ let seen=new Set();cases=[]
+ for(let [i,f] of files.entries()){let id='P'+String(i+1).padStart(2,'0')
+ check(f.name===id+'.csv'&&f.size<100000,'请核对 '+id+'.csv，单份应小于 100 KB')
+ try{let {rows,canon}=parse(await f.text()),sha=await fingerprint(canon);check(!seen.has(sha),'与已有表格内容重复');seen.add(sha);cases.push({id,rows,sha,auto:who!==plan[i]})}catch(e){throw Error(id+' · '+e.message)}}
+ if(who==='B')cases.reverse();demo=false;records=[];next()
+ }catch(e){$('err').textContent=e.message}finally{$('load').disabled=$('demo').disabled=false}
+}
+$('demo').onclick=()=>{demo=true;who='练习';cases=[{id:'模拟表',auto:false,rows:parse('序号,下限mm,上限mm,实测mm\nA01,19.95,20.05,20\nA02,19.95,20.05,20.05\nA03,19.95,20.05,20.08').rows}];records=[];begin()}
+function next(){
+ $('setup').hidden=$('work').hidden=true;$('ready').hidden=false
+ let n=records.length;$('stage').textContent=run+'　·　'+who+'　已完成 '+n+' / 30';$('bar').value=n
+ $('go').hidden=n===30;$('save').hidden=!n
+ $('summary').textContent=n===30?'已完成，请导出记录并交给复核人。':'下一份 '+cases[n].id+'　'+(cases[n].auto?'自动预填后核对':'手工填写')+'。请勿刷新或关闭页面。'
+}
+function begin(){
+ let c=cases[records.length];$('ready').hidden=$('setup').hidden=true;$('work').hidden=false;$('answer').reset();$('warn').textContent=''
+ $('mode').textContent=c.id+'　'+(c.auto?'自动预填后核对':'手工填写');$('list').replaceChildren()
+ for(let row of c.rows){let r=$('list').insertRow();for(let v of row)r.insertCell().textContent=v}
+ $('scroller').scrollTop=0;window.scrollTo(0,0);$('counter').textContent='0.0 s';blur=0;wall=Date.now();start=performance.now();busy=true
+ if(c.auto)fill(c.rows).forEach((v,i)=>$(keys[i]).value=v)
+ tick=setInterval(()=>{$('counter').textContent=((performance.now()-start)/1000).toFixed(1)+' s'},150)
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&busy)blur++})
+$('go').onclick=begin
+$('answer').onsubmit=e=>{
+ e.preventDefault();if(!busy)return
+ let ans=keys.map(k=>$(k).value),c=cases[records.length]
+ try{check(/^[a-zA-Z0-9_-]{1,24}$/.test(ans[3]),'检查测点编号');ans[4]=dec(mm(ans[4]))}catch(ex){$('warn').textContent=ex.message;return}
+ let ms=Math.round(performance.now()-start),end=Date.now();busy=false;clearInterval(tick)
+ if(demo){$('work').hidden=true;$('setup').hidden=false;$('err').textContent='练习参考答案　'+fill(c.rows).join(' / ')+'\n本次填写　'+ans.join(' / ');return}
+ records.push({id:c.id,sha:c.sha,auto:c.auto,wall,end,ms,blur,ans});next()
+}
+$('save').onclick=()=>{let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({version:1,run,who,records})],{type:'application/json'}));a.download=run+'-'+who+'-'+records.length+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)}
+window.onbeforeunload=e=>{if(!demo&&(records.length||busy)&&records.length<30){e.preventDefault();e.returnValue=true}}
+</script></html>

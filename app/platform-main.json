@@ -1,0 +1,50 @@
+{
+  "platform": "OpenCSG 主站",
+  "accepted_by_organizer": null,
+  "account_binding": null,
+  "scope": "合成工单技术测试，网关返回不能代替赛事认定",
+  "records": [
+    {
+      "case": "T01",
+      "expected": "毛刺",
+      "model": "deepseek-v4.1-flash-1017",
+      "time": "2026-12-26T20:00:19+08:00",
+      "platform": "OpenCSG 主站",
+      "endpoint": "https://opencsg.com/aigateway/v1/chat/completions",
+      "http": 200,
+      "request_id": "2fd88e",
+      "usage": {
+        "completion_tokens": 25,
+        "prompt_tokens": 126,
+        "total_tokens": 151
+      },
+      "finish": "stop",
+      "actual": "毛刺",
+      "match": true,
+      "evidence": "支架冲压件边缘有毛刺，抽检50件发现2件",
+      "success": true,
+      "ms": 9049
+    },
+    {
+      "case": "V02",
+      "expected": "划伤",
+      "model": "deepseek-v4.1-flash-1017",
+      "time": "2026-12-26T20:00:28+08:00",
+      "platform": "OpenCSG 主站",
+      "endpoint": "https://opencsg.com/aigateway/v1/chat/completions",
+      "http": 200,
+      "request_id": "bd2a97",
+      "usage": {
+        "completion_tokens": 21,
+        "prompt_tokens": 320,
+        "total_tokens": 341
+      },
+      "finish": "stop",
+      "actual": "划伤",
+      "match": true,
+      "evidence": "表面可见一道细长暗线，呈直线状。",
+      "success": true,
+      "ms": 4298
+    }
+  ]
+}

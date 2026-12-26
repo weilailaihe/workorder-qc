@@ -1,0 +1,20 @@
+{
+  "case": "P01",
+  "synthetic": false,
+  "note": "请仅依据照片初筛金属件的可见缺陷。",
+  "image": "Metal_burr.jpg",
+  "expected": "毛刺",
+  "offline": "待复核",
+  "final": "毛刺",
+  "evidence": "箭头指向边缘可见不规则凸起毛刺。",
+  "finish": "stop",
+  "mode": "模型返回",
+  "model": "deepseek-v4.1-flash-1017",
+  "ms": 3633,
+  "request_id": "6e8422",
+  "suggested": "毛刺",
+  "time": "2026-12-20T13:00:15",
+  "completion_tokens": 19,
+  "prompt_tokens": 374,
+  "total_tokens": 393
+}

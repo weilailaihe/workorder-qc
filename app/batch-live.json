@@ -1,0 +1,175 @@
+{
+  "note": "产品：轴套 批次：YC-047 工序：精加工\n图纸范围 19.95 至 20.05 mm，检测 20 个测点，边界 2 个。尺寸偏差共 2 个，最大超差量 0.03 mm，实测 20.08 mm。",
+  "log": {
+    "time": "2026-12-20T13:03:16",
+    "mode": "模型返回",
+    "model": "deepseek-v4.1-flash-1017",
+    "request_id": "8aafaa",
+    "usage": {
+      "completion_tokens": 30,
+      "prompt_tokens": 178,
+      "total_tokens": 208
+    },
+    "finish": "stop",
+    "suggested": "尺寸偏差",
+    "ms": 4075
+  },
+  "evidence": "实测20.08mm，超图纸上限20.05mm，最大超差0.03mm",
+  "kind": "尺寸偏差",
+  "measures": {
+    "points": [
+      {
+        "id": "A01",
+        "value": "20.00",
+        "delta": "0",
+        "status": "区间内",
+        "height": 0.5
+      },
+      {
+        "id": "A02",
+        "value": "20.01",
+        "delta": "0",
+        "status": "区间内",
+        "height": 0.6
+      },
+      {
+        "id": "A03",
+        "value": "20.02",
+        "delta": "0",
+        "status": "区间内",
+        "height": 0.7
+      },
+      {
+        "id": "A04",
+        "value": "20.01",
+        "delta": "0",
+        "status": "区间内",
+        "height": 0.6
+      },
+      {
+        "id": "A05",
+        "value": "20.03",
+        "delta": "0",
+        "status": "区间内",
+        "height": 0.8
+      },
+      {
+        "id": "A06",
+        "value": "20.02",
+        "delta": "0",
+        "status": "区间内",
+        "height": 0.7
+      },
+      {
+        "id": "A07",
+        "value": "20.04",
+        "delta": "0",
+        "status": "区间内",
+        "height": 0.9
+      },
+      {
+        "id": "A08",
+        "value": "20.05",
+        "delta": "0.00",
+        "status": "边界",
+        "height": 1.0
+      },
+      {
+        "id": "A09",
+        "value": "20.03",
+        "delta": "0",
+        "status": "区间内",
+        "height": 0.8
+      },
+      {
+        "id": "A10",
+        "value": "20.06",
+        "delta": "0.01",
+        "status": "超差",
+        "height": 1.1
+      },
+      {
+        "id": "A11",
+        "value": "20.04",
+        "delta": "0",
+        "status": "区间内",
+        "height": 0.9
+      },
+      {
+        "id": "A12",
+        "value": "20.08",
+        "delta": "0.03",
+        "status": "超差",
+        "height": 1.3
+      },
+      {
+        "id": "A13",
+        "value": "20.02",
+        "delta": "0",
+        "status": "区间内",
+        "height": 0.7
+      },
+      {
+        "id": "A14",
+        "value": "20.00",
+        "delta": "0",
+        "status": "区间内",
+        "height": 0.5
+      },
+      {
+        "id": "A15",
+        "value": "20.01",
+        "delta": "0",
+        "status": "区间内",
+        "height": 0.6
+      },
+      {
+        "id": "A16",
+        "value": "20.03",
+        "delta": "0",
+        "status": "区间内",
+        "height": 0.8
+      },
+      {
+        "id": "A17",
+        "value": "20.02",
+        "delta": "0",
+        "status": "区间内",
+        "height": 0.7
+      },
+      {
+        "id": "A18",
+        "value": "20.04",
+        "delta": "0",
+        "status": "区间内",
+        "height": 0.9
+      },
+      {
+        "id": "A19",
+        "value": "20.05",
+        "delta": "0.00",
+        "status": "边界",
+        "height": 1.0
+      },
+      {
+        "id": "A20",
+        "value": "20.04",
+        "delta": "0",
+        "status": "区间内",
+        "height": 0.9
+      }
+    ],
+    "lo": "19.95",
+    "hi": "20.05",
+    "count": 20,
+    "bad": 2,
+    "edge": 2,
+    "worst": {
+      "id": "A12",
+      "value": "20.08",
+      "delta": "0.03",
+      "status": "超差",
+      "height": 1.3
+    }
+  }
+}
