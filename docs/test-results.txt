@@ -1,0 +1,94 @@
+PASS synthetic paired analysis and incomplete data checks
+PASS visit page simulation, 6/30 pairs, CSV and TSV, authorization and practice isolation
+PASS all eight reports independently recomputed using Python Decimal
+PASS no benefit for exploratory, time loss, quality risk or interruption
+PASS anonymous reports exclude raw measurements, timestamps and answers
+PASS invalid roles, timing, missing data, edited source, and missing witness rejected
+PASS X-SDD recompute all (96, 38, 107, 1119)
+PASS X-SDD recompute test (68, 13, 55, 678)
+PASS X-SDD recompute refit (80, 1, 7, 726)
+PASS threshold-only calibration 81 TP and 355 FP
+PASS synthetic JS 60 events + independent Python CSV audit
+PASS missing record, wrong source, timestamps, order, role and blanks rejected
+PASS missed isolation blocks speed claim
+PASS offline trial loads no credentials, real requests disabled, local evidence available
+PASS external 1800 and 1070, frozen and refit matrices
+PASS 20 paired timing records and consistent orders
+PASS batch all-or-nothing, duplicate photos and duplicate batch
+PASS blinded metadata matching, no autonomous release or database write
+PASS verified full CSV and caught inconsistent durations, missing rows, repeated cases
+PASS simulated clock only, 60 finishes, quality veto, no overwrite, CSV export
+PASS 312 same-second pairs, 624 distinct images, chronological within each class
+PASS 94 recalculations, 188 misalignments blocked, 1 false positive
+PASS M01 2 0
+PASS C01 16 0
+PASS A01 1 0
+PASS uploads, no network on misalignment, manual review, close
+PASS API failure remains pending
+PASS salt city isolated stream / failure / foreign gateway
+PASS 565 photos, 24 gateway responses, outcomes
+PASS recalculate, review, block, close
+PASS 批次及数量提取
+PASS S01 三项匹配优先于 S05
+PASS 模拟案例隔离
+PASS 文本附件
+PASS 气孔
+PASS 尺寸偏差
+PASS 否定句
+PASS 合成暗纹
+PASS 暗纹与毛刺冲突
+PASS 拒绝空材料
+PASS 无证据不结案
+PASS 复检记录持久化
+PASS 模拟模型响应解析
+PASS 模拟超时回退
+PASS 下偏差
+PASS 边界不超差
+PASS 单位不混算
+PASS 指令性输入
+PASS 检测表汇总
+PASS 模拟表隔离
+PASS 重复编号
+PASS 非数值
+PASS 混合规格
+PASS 冲突阻断结案
+PASS 复核必须有依据
+PASS 复核变更留痕
+PASS 验证后完成
+PASS 完成后不可直接改判
+PASS simulated text + image export, redaction; no network
+PASS 程序生成的公差边界组合 450 组，文本与 CSV 均与整数微米参照一致。未调用模型。
+PASS 公开照片与网页批量演示的结果文件核验
+PASS 模板与错误表头
+PASS 未验证数据来源不参与自动排序
+PASS 分流队列与阈值复算
+PASS 复核工单及输入限制
+PASS ledger, unique trace suffixes, token fees and routing errors
+PASS offline evidence page matches logs
+PASS 8D full structured response ddff90
+PASS 8D full structured response 55a5b3
+PASS 30 fresh API inputs, 29 positives / 1 negative
+PASS 32 external campaigns, 17 / 29
+PASS 177 main responses, 60357 tokens, IDs truncated
+PASS replay + dashboard + offline entry
+PASS synonym search across disjoint expressions
+PASS isolated private library
+PASS review preview required
+PASS reconfirmation after input changes
+PASS reject model release instruction
+PASS two turns; D2 pinned to local measurement
+PASS review invalidates prior suggestions; unknown citation rejected
+PASS missing evidence blocked
+PASS verified demo closed; archived advice frozen
+PASS no network offline
+PASS isolated community credentials; never reuse main key
+PASS 1702 unique signals match pinned Bosch repository manifest
+PASS station.json full retraining from features reproduces sample scores and ranks
+PASS station.json queue budgets, references, missed anomaly counts
+PASS station-extra.json full retraining from features reproduces sample scores and ranks
+PASS station-extra.json queue budgets, references, missed anomaly counts
+PASS CR7 independent threshold and fixed worklist check
+PASS NEU independent threshold and fixed worklist check
+PASS X-SDD independent threshold and fixed worklist check
+PASS main technical proof, six negative checks, no inferred organizer endorsement
+PASS public case to demo order, idempotent creation, mandatory process review
