@@ -1,0 +1,39 @@
+# Local credentials, databases and trial logs
+.env
+.env.*
+*.dpapi
+*.pem
+*.key
+*.pfx
+*.db*
+*.sqlite*
+*.log
+app/local_key.py
+app/live-*.jsonl
+app/platform-community*.json
+app/eval-*.json
+!app/eval-D-20261220-125653.json
+!app/eval-H-20261220-125732.json
+app/现场*.csv
+app/visit-*.json
+app/trial-*.json
+# Interpreter, editor, and generated files
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+# Full upstream datasets and local caches
+app/CR7-DET.zip
+app/NEU-CLS/
+app/recall-source.zip
+app/xsdd-original.zip
+app/cnc-raw/
+app/cnc-source.zip
+app/local-visual-cache.npz
+*.parquet
+*.h5
