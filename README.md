@@ -4,9 +4,13 @@
 
 工单智检把照片、检测表和整改记录放在同一张工单里。模型提取可见缺陷，程序独立复算尺寸。上例中，尺寸上限是 20.05 mm，实测超出 **0.03 mm**。检验员能看到判据，工艺工程师能查阅相似案例，质量主管可以在结案前复核整改证据。
 
-[观看或下载 90 秒演示](media/demo.mp4) · [主站调用样例](app/platform-main.json) · [跨工位验证](docs/validation.md) · [自动检查记录](docs/test-results.txt) · [数据与署名](NOTICE.md)
+[在线播放](#90-秒演示) · [下载 MP4](media/demo.mp4) · [主站调用样例](app/platform-main.json) · [跨工位验证](docs/validation.md) · [自动检查记录](docs/test-results.txt) · [数据与署名](NOTICE.md)
 
-[![工单智检演示画面，点击打开 MP4](app/frames/frame02.png)](media/demo.mp4)
+
+## 90 秒演示
+
+https://github.com/user-attachments/assets/be8ed258-d405-47e0-9e78-94f240b83db1
+
 
 > 本项目为本地演示原型。数据来自公开工业数据集、合成工单和脱敏技术测试。系统只辅助复核，产品放行与根因确认由质量人员负责。
 
