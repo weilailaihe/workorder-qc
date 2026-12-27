@@ -1,0 +1,53 @@
+{
+  "groups": 217,
+  "folds": [
+    {
+      "fold": 0,
+      "n": 42,
+      "defects": 10,
+      "budget": 9,
+      "original": 5,
+      "residual": 3
+    },
+    {
+      "fold": 1,
+      "n": 42,
+      "defects": 13,
+      "budget": 9,
+      "original": 6,
+      "residual": 6
+    },
+    {
+      "fold": 2,
+      "n": 44,
+      "defects": 11,
+      "budget": 9,
+      "original": 5,
+      "residual": 5
+    },
+    {
+      "fold": 3,
+      "n": 50,
+      "defects": 16,
+      "budget": 10,
+      "original": 5,
+      "residual": 5
+    },
+    {
+      "fold": 4,
+      "n": 43,
+      "defects": 14,
+      "budget": 9,
+      "original": 7,
+      "residual": 6
+    }
+  ],
+  "total": {
+    "n": 221,
+    "defects": 64,
+    "budget": 46,
+    "original": 28,
+    "residual": 25,
+    "random_expected": 13.31
+  }
+}
