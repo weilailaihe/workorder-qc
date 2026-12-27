@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
-<title>工单智检 · 质量复核台</title>
+<link rel="preload" href="station.js" as="script"><link rel="preload" href="desk.js" as="script"><title>工单智检 · 质量复核台</title>
 <link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="reader.css"><link rel="stylesheet" href="station.css"><body>
 <header><div class="bar"><b class="brand"><i>✓</i> 工单智检</b><nav id="tabs"><button data-tab="reader" class="on">一微米案例</button><button data-tab="order">工单复核</button><button data-tab="photo">图像检查</button><button data-tab="close">8D 整改</button><button data-tab="test">验证记录</button><button data-tab="value">试用测算</button><button data-tab="capture">识别新表</button></nav><small id="mode">浏览器本地运行</small></div></header>
 <main>
@@ -93,9 +93,9 @@
 <label>识别区域<select id="cut"><option>示例格式，六行定宽表格（包含表头和编号）</option><option>自备图片，只保留四列数字（1–12 行，无表头）</option></select></label>
 <small>仅支持正数，毫米保留三位小数，微米为整数。请先裁去无关内容。不得上传涉密资料。</small></div></article>
 <article><div class="chTitle"><b>现场识别</b><small>本地神经网络 OCR</small></div><div class="inside">
-<button id="recognize" class="primary block">在本机识别图片</button>
+<button id="recognize" disabled class="primary block">正在准备识别程序…</button>
 <p role="status" id="scanInfo">首次加载约 7 MB 模型和程序。图片保留在浏览器中，不消耗主站额度。</p>
-<div id="smartPanel" hidden><label>本机检验员口令<input id="smartPassword" type="password" autocomplete="off"></label>
+<p id="engineInfo" role="status">准备本机引擎…</p><progress id="loadingBar" aria-label="识别组件加载进度" max="100" value="1" style="width:100%;accent-color:#ae1427"></progress><div id="smartPanel" hidden><label>本机检验员口令<input id="smartPassword" type="password" autocomplete="off"></label>
 <label class="tick"><input id="cloudYes" type="checkbox">授权本次将脱敏六行样表发至 OpenCSG，先调用 Qwen，读数缺失或冲突再调用 DeepSeek。</label><button id="cloudScan">按需复核 · 最多两次</button></div>
 <div id="readout"></div><details><summary>逐字核对识别结果</summary><pre id="transcript"></pre></details>
 <div id="reviewForm" hidden><h3 id="rowName">核对原始读数</h3>

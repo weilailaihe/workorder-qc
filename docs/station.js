@@ -44,15 +44,38 @@ if(typeof document!=='undefined')(()=>{
    let k=ids.indexOf(f.name.split('.')[0]);if(k!==-1){$('layout').selectedIndex=k%3;$('variant').selectedIndex=k}
    put('scanInfo','已读取本机图片。确认四列顺序和识别区域后开始。切换样张可还原示例。');
  });
- async function engine(){
+ let pendingEngine;
+ function state(msg,percent){
+    put('engineInfo',msg);$('loadingBar').hidden=percent>=100;$('loadingBar').value=percent;
+ }
+ function progress({status,progress:p}){
+   if(status==='loading tesseract core')state('载入本机识别程序…',10+Math.round(20*p));
+   if(status==='initializing tesseract')state('初始化识别程序…',32+Math.round(8*p));
+   if(status==='loading language traineddata')state('载入数字字库…',42+Math.round(42*p));
+   if(status==='initializing api')state('准备识别…',85+Math.round(11*p));
+   if(status==='recognizing text')state('正在读取图中数字…',Math.round(99*p));
+ }
+ function engine(){
+   if(worker)return Promise.resolve(worker);
+   if(!pendingEngine){
+     state('首次下载约 7 MB，图片仍留在本机。',4);
+     pendingEngine=initialize().catch(e=>{pendingEngine=null;state('模型加载失败，点击识别可重试。',100);throw e})
+   }
+   return pendingEngine;
+ }
+ async function initialize(){
    if(worker)return worker;
+   // Download independent static files in parallel with the engine. No image data is sent.
+   for(const f of ['eng.traineddata.gz','tesseract-core-lstm.wasm.js','worker.min.js']){
+     fetch(f,{cache:'force-cache'}).then(r=>r.arrayBuffer()).catch(()=>{});
+   }
    if(!window.Tesseract)await new Promise((yes,no)=>{
       const s=document.createElement('script');s.src='tesseract.min.js';s.onload=yes;s.onerror=no;document.head.append(s)
    });
    const abs=s=>new URL(s,location.href).href;
-   const w=await Tesseract.createWorker('eng',1,{langPath:abs('.').replace(/\/$/,''),workerPath:abs('worker.min.js'),corePath:abs('tesseract-core-lstm.wasm.js'),workerBlobURL:false,cacheMethod:'none',errorHandler:()=>put('scanInfo','模型载入失败，请刷新重试。')});
+   const w=await Tesseract.createWorker('eng',1,{logger:progress,langPath:abs('.').replace(/\/$/,''),workerPath:abs('worker.min.js'),corePath:abs('tesseract-core-lstm.wasm.js'),workerBlobURL:false,cacheMethod:'none',errorHandler:()=>put('scanInfo','模型载入失败，请刷新重试。')});
    await w.setParameters({tessedit_char_whitelist:'0123456789.? ',tessedit_pageseg_mode:'6',preserve_interword_spaces:'1'});
-   return worker=w;
+   state('识别程序已就绪 · 图片仅在本机处理',100);return worker=w;
  }
  function preview(){
    const x=parseMeasure([...$('cells').querySelectorAll('input')].map(e=>e.value.trim()),layout());
@@ -77,10 +100,16 @@ if(typeof document!=='undefined')(()=>{
  }
  $('cells').oninput=()=>{$('agreeRow').checked=false;preview()};
  $('agreeRow').onchange=preview;
+ $('recognize').disabled=false;put('recognize','在本机识别图片');
+ const warm=()=>engine().catch(()=>{});
+ for(const el of document.querySelectorAll('[data-tab="capture"],#goLive'))el.addEventListener('click',warm);
+ if(!$('capture').hidden)warm();
  $('recognize').onclick=guard(async()=>{
    invalidate();const v=serial;
-   await pic.decode();
-   if(pic.naturalWidth*pic.naturalHeight>16000000)throw Error('请裁剪原图');
+   put('scanInfo','读取图片中，请稍候…');
+   try{await pic.decode()}catch{put('scanInfo','原图加载失败，请重新选择样张或上传图片。');return}
+   if(serial!==v)return;
+   if(pic.naturalWidth*pic.naturalHeight>16000000){put('scanInfo','请先裁剪大图。');return}
    const free=$('cut').selectedIndex===1,c=document.createElement('canvas');
    c.width=free?Math.min(1700,pic.naturalWidth):960;
    c.height=free?Math.max(1,Math.min(2200,Math.round(pic.naturalHeight*c.width/pic.naturalWidth))):432;
@@ -91,7 +120,7 @@ if(typeof document!=='undefined')(()=>{
      ctx.drawImage(pic,(152+j*240)*sx,(149+i*72)*sy,208*sx,62*sy,j*240+16,i*72+5,208,62);
    }
    const t=performance.now();$('recognize').disabled=true;
-   put('scanInfo','正在本机识别，首次加载约 7 MB，请稍候…');
+   put('scanInfo',worker?'正在本机识别…':'已收到识别请求，模型就绪后会自动处理。');
    try{
      const deadline=new Promise((_,no)=>setTimeout(()=>no(Error('识别超时')),45000));const a=await Promise.race([engine().then(w=>w.recognize(c)).then(r=>r.data),deadline]);
      if(serial!==v)return;
@@ -102,7 +131,7 @@ if(typeof document!=='undefined')(()=>{
      put('scanInfo','本机实读 '+raw.length+' 行 · '+((performance.now()-t)/1000).toFixed(2)+' 秒。行号按识别顺序，须对照原图确认。');
      $('smartPanel').hidden=!host||free;draw();
    }catch{put('scanInfo','识别未完成。请检查模型资源、图片格式或重新加载。')}
-   finally{$('recognize').disabled=false}
+   finally{$('recognize').disabled=false;if(worker)state('识别程序已就绪 · 图片仅在本机处理',100)}
  });
  $('cloudScan').onclick=guard(async()=>{
    if(!host||!$('cloudYes').checked||!$('smartPassword').value||$('cut').selectedIndex||raw.length!==6)throw Error('需检验员确认单次上传并提供口令');
