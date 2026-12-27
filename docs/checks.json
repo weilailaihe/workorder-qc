@@ -1,0 +1,86 @@
+{
+  "platform": "OpenCSG 主站",
+  "accepted_by_organizer": null,
+  "account_binding": null,
+  "scope": "合成工单技术测试，网关返回不能代替赛事认定",
+  "records": [
+    {
+      "case": "T01",
+      "expected": "毛刺",
+      "model": "deepseek-v4.1-flash-1017",
+      "time": "2026-12-27T09:36:15+08:00",
+      "platform": "OpenCSG 主站",
+      "endpoint": "https://opencsg.com/aigateway/v1/chat/completions",
+      "http": 200,
+      "request_id": "ea0fc5",
+      "usage": {
+        "completion_tokens": 25,
+        "prompt_tokens": 126,
+        "total_tokens": 151
+      },
+      "finish": "stop",
+      "actual": "毛刺",
+      "match": true,
+      "evidence": "支架冲压件边缘有毛刺，抽检50件发现2件",
+      "success": true,
+      "ms": 2376
+    },
+    {
+      "case": "V02",
+      "expected": "划伤",
+      "model": "deepseek-v4.1-flash-1017",
+      "time": "2026-12-27T09:36:18+08:00",
+      "platform": "OpenCSG 主站",
+      "endpoint": "https://opencsg.com/aigateway/v1/chat/completions",
+      "http": 200,
+      "request_id": "83ab7c",
+      "usage": {
+        "completion_tokens": 24,
+        "prompt_tokens": 320,
+        "total_tokens": 344
+      },
+      "finish": "stop",
+      "actual": "划伤",
+      "match": true,
+      "evidence": "铝壳表面可见一道细长暗线，呈线状痕迹。",
+      "success": true,
+      "ms": 2238
+    }
+  ],
+  "report": {
+    "case": "R03",
+    "trace": {
+      "time": "2026-12-27T09:36:24+08:00",
+      "gateway": "OpenCSG 主站",
+      "model": "deepseek-v4.1-flash-1017",
+      "http": 200,
+      "request_id": "73c942",
+      "usage": {
+        "completion_tokens": 315,
+        "prompt_tokens": 537,
+        "total_tokens": 852
+      },
+      "ms": 4068
+    },
+    "data": {
+      "cause1": "加工偏差：刀具磨损或定位面异常致外径偏大",
+      "test1": "同件多方位复测并核查定位面与刀具状态",
+      "cause2": "测量误差：量具失准或温度未回温致读数偏大",
+      "test2": "换校准量具复测并记录温升后回温再测",
+      "D1": "质量工程师牵头，工艺与计量配合，待核",
+      "D2": "轴套外径 20.00±0.05 mm，实测 20.08 mm。　图纸区间 [19.95, 20.05] mm · 实测 20.08 mm · 超出 0.03 mm",
+      "D3": "隔离该批并标识，暂停流转，待核范围",
+      "D4": "加工偏差与测量误差两假设并存，证据不足待核",
+      "D5": "拟议复测、量具校准核查与定位面检查，待批准",
+      "D6": "以校准量具复测结果与图纸区间比对为验收依据",
+      "D7": "拟议量具周期校准与首件复测机制，待评审",
+      "D8": "待归档复测记录、量具校准证书与处置结论",
+      "critique": "当前方案缺量具校准状态、温度记录与抽样范围证据",
+      "answer": "先核查量具校准状态并换校准量具同件复测，同时记录温度与定位面状态，以区分测量误差与加工偏差",
+      "refs": [
+        "S04",
+        "S07"
+      ]
+    }
+  }
+}
