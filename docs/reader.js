@@ -34,7 +34,7 @@ if(typeof document!=='undefined')(()=>{
   current=r?QC.check(d[0],d[1],mm(shift)):null;
   const h=current,original=!delta,conflict=d[3]===q[3]&&r&&d[3]!==result;
   put('tag',c.live?'本机服务　/　授权图片　·　主站实时识别':'精加工首检　/　模拟检测表 YC-'+pad(c.n)+'　·　'+k);
-  put('title',!original?'试改读数后，判定会怎么变？':!r?'这一行先交给检验员核对':conflict&&d[3]==='内'&&r.out?'两家模型都判区间内，实测却超差 '+Number((+r.delta*1000).toFixed(3))+' 微米':conflict?'两个模型答案相同，仍要核对公差':d[3]!==q[3]?'两个模型意见不同，回到原始测点':'对照原始检测表，逐行核验读数');
+  put('title',!original?'试改读数后，判定会怎么变？':!r?'这一行先交给检验员核对':conflict&&d[3]==='内'&&r.out?'两家模型都判区间内，读数却超限 '+Number((+r.delta*1000).toFixed(3))+' 微米':conflict?'两个模型答案相同，仍要核对公差':d[3]!==q[3]?'两个模型意见不同，回到原始测点':'对照原始检测表，逐行核验读数');
   put('readingTitle',k+'　模型判定');
   put('sourceKind',c.live?'OpenCSG · 本机调用':'OpenCSG · 回执回放');
   for(const el of document.querySelectorAll('[data-row]')){
@@ -48,7 +48,7 @@ if(typeof document!=='undefined')(()=>{
    html('ruling','<b class="call">暂停计算，转人工</b><p>'+(d[1]!==q[1]?'两份公差不同。请调取清晰原图，核对图纸版本和限值。':'读数不一致、缺项或格式异常。保留两份原答，补测前不自动填值。')+'</p>');
   }else{
    const v=h.out?h.kind+' '+Number((+h.delta*1000).toFixed(3))+' 微米':h.kind;
-   const note=h.out?'建议隔离并复测，先核查量具零点与测量条件。':h.border?'读数恰在限值上，标记复测。':'保留读数，仍由检验员决定处置。';
+   const note=h.out?'先隔离复测。请查量具分辨力与校准状态，仅凭读数无法确认零件不合格。':h.border?'读数恰在限值上，标记复测。':'保留读数，仍由检验员决定处置。';
    html('ruling','<small>'+(original?'独立复算':'本地试算')+'　·　'+d[0]+' ± '+d[1]+' mm</small><b class="call '+(!h.out?'insideOk':'')+'">'+v+'</b><span class="calcline">'+mm(shift)+' mm　'+(h.out?(shift<Number(h.lo)?'&lt; 下限 '+mm(h.lo):'&gt; 上限 '+mm(h.hi)):'∈ ['+mm(h.lo)+', '+mm(h.hi)+']')+'</span><p>'+note+'</p>');
    put('tryValue',mm(shift));$('minus').disabled=shift<=0;
    put('changeHint',original?'每次调整 1 微米，原始记录保持不变。':'仅本地试算。上方模型回执和原始工单均未改变。');

@@ -65,14 +65,14 @@ with tempfile.TemporaryDirectory() as td:
  url='http://127.0.0.1:5191'
  def run(v,i,op='step',doc=d,origin=url,key=None,measure=None):
     with s.app.test_client() as c:
-        return c.post('/studio-api/'+op,base_url=url,json=dict(ticket='TEST',version=v,data=doc,measure=measure),headers={'Origin':origin,'X-Role-Key':key or s.keys[i]})
+        return c.post('/studio-api/'+op,base_url=url,json=dict(ticket='TEST',version=v,data=doc,measure=measure,gauge=dict(type="测长仪",res="1",u="2",cal="有效")),headers={'Origin':origin,'X-Role-Key':key or s.keys[i]})
  ok(run(0,0,key='bad').status_code==403 and run(0,0,origin='https://example.com').status_code==403,'anonymous and cross-site updates rejected')
  ok(run(0,1).status_code==403,'wrong role rejected')
  ok(run(0,0,doc={**d,'rows':[dict(row,delta='0.00')]}).status_code==400,'changed measurements rejected')
  with ThreadPoolExecutor(5) as pool:codes=list(pool.map(lambda _:run(0,0).status_code,range(5)))
  ok(sorted(codes)==[200,409,409,409,409],'concurrent writes result in one owner of the version')
  ok(run(1,1).status_code==400,'missing evidence rejected')
- d['proof']='模拟第三方复检单 008'
+ d['proof']='量具 C-01 / 复测 20.000 mm，复测在区间内，待主管确认。模拟第三方复检单 008'
  ok(run(1,1).status_code==200 and run(2,2,doc={**d,'owner':'unauthorized'}).status_code==409,'reviewer cannot rewrite the record')
  ok(run(2,2).status_code==200 and run(3,2).status_code==409 and len(run(3,0,'read').json['trail'])==3,'immutable final state and audit trail')
  m=['19.95','20.05','20.08']
@@ -82,5 +82,6 @@ with tempfile.TemporaryDirectory() as td:
 
 if __name__=='__main__':
     subprocess.run([sys.executable,'-B','-X','utf8',str(root/'scripts/check_readings.py')],check=True)
+    subprocess.run([sys.executable,'-B','-X','utf8',str(root/'scripts/check_v3.py')],check=True)
 
 

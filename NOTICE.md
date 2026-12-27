@@ -13,3 +13,9 @@
 其他对照研究使用 [NEU-CLS](https://faculty.neu.edu.cn/songkechen/zh_CN/zdylm/263270/list/index.htm)、[Feng 等的 X-SDD](https://www.mdpi.com/2073-8994/13/4/706) 与 [NHTSA 召回记录](https://www.nhtsa.gov/recalls)。仅提供相应测试结果、标识或统计信息。获取完整数据时请遵循各自来源的使用条件。
 
 上述许可仅适用于对应第三方材料。项目自有代码尚未另行授予开源许可。
+
+## v3.0 本地读表
+
+- [Tesseract.js 6.0.1](https://github.com/naptha/tesseract.js)、[tesseract.js-core 6.1.2](https://github.com/naptha/tesseract.js-core) 和 [eng 语言数据](https://github.com/tesseract-ocr/tessdata_best) 随网页提供，用于浏览器本机识别。数据打包来源为 @tesseract.js-data/eng 1.0.0 的 4.0.0_best_int。[Apache 2.0 许可](docs/ocr-license.txt)。
+- 生成器中手写数字来自 [mnist 1.1.0](https://www.npmjs.com/package/mnist) 的分类样本，MNIST 由 Yann LeCun、Corinna Cortes、Christopher J.C. Burges 整理。使用小量数字拼接并缩放，非真实工厂手写单。[包装库 MIT 许可](docs/mnist-license.txt)。
+- 轴套、减速器轴、定位销等名称及测点、工时和报价均为模拟示例。脱敏结果只含结构化模型回复、请求尾号和统计字段。

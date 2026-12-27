@@ -63,7 +63,7 @@ with tempfile.TemporaryDirectory() as td,patch.dict(os.environ,QC_ALLOW_AI='1',O
     row=dict(name='模拟表 YC-009 / M02 · 原答 区间内、区间内',lo='20.005',hi='20.045',value='20.004',out=True,border=False,delta='0.001',kind='低于下限')
     def submit(code,phase,note):
         d=dict(owner='test',rows=[row],focus=row,photo=None,kb=[],sample=False,proof=note)
-        return req('step',phase,dict(ticket=code,version=phase,data=d)).status_code
+        return req('step',phase,dict(ticket=code,version=phase,data=d,gauge=dict(type="外径千分尺",res="1",u="2",cal="有效"))).status_code
     for i,(x,msg) in enumerate([('20.004','仍然超差，继续隔离'),('20.005','触及边界，继续复测'),('20.020','复测在区间内，待主管确认')]):
         t='T'+str(i)
         note='量具 G-12 / 复测 '+x+' mm，'+msg+'。模拟记录已核对量具和检验批次'

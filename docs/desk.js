@@ -4,19 +4,22 @@ const host=['localhost','127.0.0.1'].includes(location.hostname)&&location.pathn
 const labels=['外径超差，模型为什么没发现？','换个工位，还能相信同一个阈值吗？','每一项处置，都要能追溯到证据','先看失败样本，再看汇总结果','每月能省多少时间？'];
 const roles=['检验员','工艺工程师','质量主管'],phases=['草稿','待工艺复核','待主管审核','已归档 · 演示'];
 const steps=['责任团队','问题描述','临时遏制','原因假设','纠正措施','复检验证','预防再发','结案条件'];
-let rows=[],focus,photo=null,pic=null,stage=0,historyLog=[],kb=[],events=[],proof='',localAdvice='',stamp='',study=[],logs=[],active=null,cal=null,sample=false,liveTrace;
+let seq=0,met=null;let rows=[],focus,photo=null,pic=null,stage=0,historyLog=[],kb=[],events=[],proof='',localAdvice='',stamp='',study=[],logs=[],active=null,cal=null,sample=false,liveTrace;
 const tell=t=>{put('tip',t);if(t){$('tip').scrollIntoView({block:'nearest'})}},guard=f=>async e=>{try{tell('');await f(e)}catch(err){tell('操作未完成。'+err.message)}};
 function tab(id){
- if(id==='order'&&photo){photo=null;preset('sample');return}if(id==='close'&&!rows.length&&!photo){calculate();if(!rows.length)return}
+ if(id==='order'&&photo){if(stage&&!confirm('切换将替换当前图像工单，已导出记录吗？'))return;photo=null;preset('sample');return}if(id==='close'&&!rows.length&&!photo){calculate();if(!rows.length)return}
  document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);
  document.querySelectorAll('nav button').forEach((b,i)=>{b.classList.toggle('on',id===b.dataset.tab);if(b.classList.contains('on'))put('title',i?labels[i-1]:'两家模型都说在范围内，为什么还要复测？')});
  put('tag',id==='order'?'YC-045　/　轴套精加工　·　模拟工单':id==='photo'?'GX433724　/　背光钣金　·　局部复核':id==='close'?(photo?'图像异常':'尺寸异常')+'　/　模拟处置':id==='test'?'验证中心　/　公开数据与合成工单':'试用设计　/　未计入实测收益');
+ $('goLive').hidden=id==='capture';if(id==='capture'){put('tag','盐城汽配　/　首件检验　·　图片仅在本机处理');put('title','上传一张新表，现场核对读数')}
+ if(id==='test')put('title','两家都读错时，怎么发现问题？');
  if(id==='reader'){put('tag','精加工首检　/　检测表图像复核');window.showReading?.()}
  if(id==='close')renderReport();
  if(id==='photo'&&!pic)loadPic('P003').catch(e=>tell(e.message));
  window.scrollTo(0,0);
 }
 function clearCase(){
+ resetRound();
  $('instrument').value='';$('repeatValue').value='';put('repeatResult','');
  stage=0;historyLog=[];proof='';localAdvice='';photo=null;stamp='';$('proof').value='';$('role').selectedIndex=0;put('advice','');$('owner').value='精加工工艺组';
 }
@@ -86,11 +89,11 @@ $('addpic').onclick=guard(()=>{if(!pic)throw Error('请先选择图片');clearCa
 function facts(){return photo?photo.name+' · '+photo.state+'。预览图候选位置 ('+photo.x+', '+photo.y+')，需对照原件。':rows.length+' 个测点，超差 '+rows.filter(r=>r.out).length+' 个，边界 '+rows.filter(r=>r.border).length+' 个。'+focus.name+' 实测 '+focus.value+' mm，允许 '+focus.lo+' 至 '+focus.hi+' mm，'+focus.kind+(focus.out?' '+focus.delta+' mm':'')+'。'}
 function lines(){
  let problem=photo?'核查光照、表面反射与真实缺陷，原因待定。':'核查量具零点、工件温度与刀具磨损，原因待定。';
- return [$('owner').value+'牵头，质量人员复核。',facts(),'标识并暂缓流转，确认同批范围。',problem,photo?'改变照明角度复拍，检查同一部位。':'换校准量具复测，核对定位面和加工记录。',proof||'待补充复测记录、方法及依据。',photo?'固化工位参考样张和光照检查。':'建立首件和换刀后的复测清单。',stage===3?'模拟归档，保留证据。无生产放行效力。':'主管核对证据与效果后才可归档。'];
+ return [$('owner').value+'牵头，质量人员复核。',facts(),'标识并暂缓流转，确认同批范围。',problem,photo?'改变照明角度复拍，检查同一部位。':'换校准量具复测，核对定位面和加工记录。',proof?(proof+(met?gaugeNote(met):'')):'待补充复测记录、方法及依据。',photo?'固化工位参考样张和光照检查。':'建立首件和换刀后的复测清单。',stage===3?'模拟归档，保留证据。无生产放行效力。':'主管核对证据与效果后才可归档。'];
 }
 const built=['S04 · 轴套外径超差，换量具复测并核对零点。','S07 · 轴套温升，回温后复测，记录温度。','S06 · 冲压钣金透光裂纹，复测加强筋与材料批次。'];
 function refs(){return QC.reference((photo?'冲压钣金表面裂纹 ':'轴套精加工外径尺寸偏差 ')+facts(),built.concat(kb)).map(x=>(x[0]<3?'模拟 ':'导入 L'+(x[0]-2)+' ')+x[1])}
-function isReadOrder(){return !photo&&rows.length===1&&!!focus?.name?.includes(' · 原答 ')}
+function isReadOrder(){return !photo&&rows.length===1&&!!focus}
 function repeatResult(){
  const v=$('repeatValue').value.trim();
  if(!/^\d{1,6}(\.\d{1,6})?$/.test(v))return '';
@@ -100,13 +103,14 @@ function repeatResult(){
 $('repeatValue').oninput=()=>put('repeatResult',repeatResult()||'请输入有效的复测值');
 function renderReport(){
  $('repeatCheck').hidden=!(isReadOrder()&&stage===1);
- const extended=stage===2&&isReadOrder()&&/^量具 .*?，(仍然超差|触及边界)/.test(proof);
+ const extended=stage===2&&isReadOrder()&&blocked();$('rework').hidden=stage!==2;
  put('phase',phases[stage]);html('report',lines().map((l,i)=>'<div class="line"><b>D'+(i+1)+' '+steps[i]+'</b><span>'+esc(l)+'</span></div>').join('')+'<p class="tiny">'+esc(sourceNote())+'</p>');
  html('matches',refs().map(x=>'<div class="line">'+esc(x)+'</div>').join('')+'<small>相似材料供核查，不能证明根因。</small>');
  $('owner').disabled=stage>=2;$('proof').disabled=stage!==1;
  put('transition',['提交异常','送主管审核','确认模拟归档','已归档'][stage]);$('transition').disabled=stage===3;
+ if(stage===2&&isReadOrder())put('phase',extended?'待退回 · '+risk(proof.match(/复测 ([0-9.]+) mm/)?.[1],met):'待主管审核');
  if(extended){put('transition','保留隔离记录，禁止结案');$('transition').disabled=true}
- put('trail',historyLog.map(x=>x.role+' · '+x.text).join(' → '));
+ html('trail',historyLog.map((x,i)=>'<p><b>'+String(i+1).padStart(2,'0')+'　'+esc(x.role)+'</b><br>'+esc(x.text)+'</p>').join(''));
  $('localAuth').hidden=!host;
 }
 function sourceNote(){return (photo?'图像候选定位，原图未上传。':sample?'D02 尾号 92c8fd。R03 主站 8D 回执 73c942 可在验证页核对。':'输入来自当前尺寸记录。')+'本页由规则起草，须人工复核。'}
@@ -121,7 +125,7 @@ async function rpc(verb,data={}){
  let body=await res.json();if(!res.ok)throw Error(body.error||'请求失败');return body;
 }
 function useState(b){
- if(b.data){let v=b.data;rows=v.rows;focus=v.focus;sample=v.sample;photo=v.photo;proof=v.proof;stage=b.version;historyLog=b.trail;stamp=b.ticket;$('owner').value=v.owner;$('proof').value=proof;kb=v.kb||[];renderReport()}
+ if(b.data){let v=b.data;rows=v.rows;focus=v.focus;sample=v.sample;photo=v.photo;proof=v.proof;stage=b.phase??b.version;seq=b.version;met=b.gauge||null;historyLog=b.trail;stamp=b.ticket;clearGauge();if(stage<3)$('role').selectedIndex=stage;$('owner').value=v.owner;$('proof').value=proof;kb=v.kb||[];renderReport()}
 }
 $('load').onclick=guard(async()=>{useState(await rpc('read'));tell('已读取本机工单。')});
 $('ask').onclick=guard(async()=>{if(photo||rows.length!==1||stage===3)throw Error('仅支持未归档的单条尺寸复核。');let b=await rpc('assist',{measure:[focus.lo,focus.hi,focus.value]});localAdvice='主站建议（待核） '+b.hint+' · '+b.tail;put('advice',localAdvice)});
@@ -134,14 +138,15 @@ $('transition').onclick=guard(async()=>{
  if(stage===1&&isReadOrder()){
    const code=$('instrument').value.trim(),r=repeatResult();
    if(!/^[A-Za-z0-9][A-Za-z0-9._-]{1,23}$/.test(code)||!r)throw Error('请填写量具编号及复测值');
+   met=getGauge();
    note='量具 '+code+' / 复测 '+$('repeatValue').value.trim()+' mm，'+r+'。'+note;
  }
- if(stage===2&&isReadOrder()&&!/^量具 .*?，复测在区间内/.test(proof))throw Error('仍需隔离或复测，不能结案');
- let action={time:new Date().toISOString(),role,text:phases[stage+1]};
+ if(stage===2&&isReadOrder()&&blocked())throw Error('仍需隔离或复测，不能结案');
+ let action={time:new Date().toISOString(),role,text:stage===1?'补充证据 · '+note+(isReadOrder()?gaugeNote(met):''):phases[stage+1]};
  if(host&&($('secret').value||stamp)){
   if(stamp&&stamp!==$('ticket').value)throw Error('协作编号变更，请重新载入');
-  let b=await rpc('step',{version:stage,data:{owner,rows,focus:photo?null:focus,photo,sample,kb,proof:stage===1?note:proof}});useState(b)
- }else{if(stage===1)proof=note;stage++;historyLog.push(action);renderReport()}
+  let b=await rpc('step',{version:seq,gauge:met,data:{owner,rows,focus:photo?null:focus,photo,sample,kb,proof:stage===1?note:proof}});useState(b)
+ }else{if(stage===1)proof=note;stage++;seq++;historyLog.push(action);renderReport()}
  if(stage<3)$('role').selectedIndex=stage;tell('已进入「'+phases[stage]+'」。'+(stamp?'进度已写入本机协作库。':'网页角色仅作流程模拟。'))
 });
 function chart(){
@@ -149,12 +154,59 @@ function chart(){
  html('bars',[a,b].map((v,i)=>'<div>'+(i?'模型排序':'振幅基线')+'　<b>'+v+' / 35</b><div class="barplot"><div style="width:'+v*100/35+'%;background:'+(i?'#b41428':'#60758a')+'"></div></div></div>').join('')+'<small>优先查看 '+t+' 条。模型队列内正常 '+(t-b)+' 条，队列外仍有 '+(35-b)+' 条异常。</small>')
 }
 $('station').onchange=chart;chart();
+function clearGauge(){
+ for(let k of ['resolution','uncert','instrument','repeatValue','why'])$(k).value='';
+ $('calStatus').selectedIndex=0;$('gType').selectedIndex=0;put('repeatResult','');
+}
+function resetRound(){seq=0;met=null;clearGauge()}
+function getGauge(){
+ let g={type:$('gType').value,cal:$('calStatus').value,res:$('resolution').value.trim(),u:$('uncert').value.trim()};
+ if(![g.res,g.u].every(x=>/^[0-9]{1,4}([.][0-9]{1,3})?$/.test(x)&&+x>0))throw Error('请核对分辨力和扩展不确定度，单位 μm');
+ return g;
+}
+function gaugeNote(g){return ' · '+g.type+'，分辨力 '+g.res+' μm，U '+g.u+' μm，校准'+g.cal}
+function risk(v,g){
+ if(!g||g.cal!=='有效')return '校准未确认';
+ const scaled=x=>Math.round(Number(x)*1e6),r=Math.round(g.res*1000),u=Math.round(g.u*1000);
+ const x=scaled(v),l=scaled(focus.lo),h=scaled(focus.hi);
+ if(x%r!==0||r>h-l)return '分辨力与读数不匹配';
+ if(x<=l||x>=h)return '在限值上或超出限值';
+ return Math.min(x-l,h-x)<=u?'不确定度区间触及限值':'';
+}
+function blocked(){
+ const m=proof.match(/复测 ([0-9.]+) mm/);return !m||!!risk(m[1],met);
+}
+function previewGauge(){
+ try{if(!repeatResult())throw Error();const issue=risk($('repeatValue').value,getGauge());put('repeatResult',issue?issue+'，保持隔离，请再测。':'复测在保护带内侧，待主管核对。')}
+ catch{put('repeatResult','请补全量具信息和读数。')}
+}
+$('repeatCheck').oninput=previewGauge;
+$('exampleGauge').onclick=()=>{
+ $('instrument').value='G-012';$('resolution').value='1';$('uncert').value='2';$('calStatus').value='有效';$('gType').selectedIndex=0;
+ const second=historyLog.some(x=>x.text.includes('退回复测'));
+ $('repeatValue').value=second?((+focus.lo + +focus.hi)/2).toFixed(3):focus.value;
+ $('proof').value=second?'模拟 · 调整后复测，已核对同批隔离状态':'模拟 · 换用千分尺复测，原批次继续隔离';previewGauge()
+};
+$('backTo').onclick=guard(async()=>{
+ const reason=$('why').value.trim();
+ if(stage!==2||$('role').selectedIndex!==2||reason.length<4)throw Error('请主管输入至少四个字的退回原因');
+ if(host&&stamp){
+  if(stamp!==$('ticket').value)throw Error('先重新读取协作进度');
+  useState(await rpc('return',{version:seq,reason}));
+ }else{historyLog.push({time:new Date().toISOString(),role:roles[2],text:'退回复测 · '+reason});stage=1;seq++;met=null;proof='';clearGauge();$('proof').value='';renderReport()}
+ $('role').selectedIndex=1;tell('已退回工艺工程师，前次复测和退回理由保留在工单中。')
+});
 function economy(){
- let result=QC.roi(...Array.from($('inputs').querySelectorAll('input'),i=>i.valueAsNumber));
+ const a=Array.from($('inputs').querySelectorAll('input'),i=>i.valueAsNumber);
+ const fee=a[0]*a[3]/100*0.1977434/72;
+ const [qty,minutes,wage,rate,fixed,setup]=a;
+ let result=QC.roi(qty,minutes,wage,rate,fixed+fee,setup);
+ const need=wage*qty*rate?((fixed+fee+setup/12)*6000/(wage*qty*rate)).toFixed(2):null;
+ put('balance','每月模型费估计 '+fee.toFixed(2)+' 元。'+(need?'若要 12 个月收回部署费，每张采用的工单约需净省 '+need+' 分钟。':'当前输入无法回本。'));
  html('economy','<b>每月净值 ¥ '+result.net.toFixed(2)+'</b>假设节约 '+result.hours.toFixed(1)+' 小时。'+(result.months===null?'当前情景无法回本。':'静态回收期 '+result.months.toFixed(1)+' 个月。'));
 }
 html('inputs',['月工单量','节省分钟 / 单','时薪（元）','采用率 %','月成本（元）','部署费（元）'].map((n,i)=>'<label>'+n+'<input type="number" min="0" step="any" value="'+[300,4,60,70,300,3000][i]+'"></label>').join(''));
-$('inputs').oninput=guard(()=>{put('economy','');economy()});economy();
+$('inputs').oninput=guard(()=>{put('economy','');put('balance','');economy()});economy();
 function record(v){
  if(!active)return;
  const e=active,ms=Math.round(performance.now()-e.start);active=null;
