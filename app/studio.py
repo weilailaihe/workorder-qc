@@ -1,0 +1,94 @@
+"""Run from the checkout only. No personal keys are required for the static tour."""
+from pathlib import Path
+import os,time,sqlite3,json,secrets,sys,re,threading
+from datetime import datetime,timezone
+from flask import Flask,request,jsonify,send_from_directory
+from gateways import MAIN
+ROOT=Path(__file__).resolve().parent.parent
+sys.path.insert(0,str(ROOT/'app'))
+from engineer import call
+from decimal import Decimal
+app=Flask(__name__,static_folder=None)
+roles=['检验员','工艺工程师','质量主管']
+keys=[os.environ.get('QC_ROLE_'+str(i)) or secrets.token_urlsafe(18) for i in range(3)]
+if len(set(keys))!=3 or min(map(len,keys))<14:raise RuntimeError('请为三种角色分别设置至少14字符的不同口令')
+app.config.update(DB=str(ROOT/'app'/'team.db'),MAX_CONTENT_LENGTH=550000)
+lock=threading.Lock()
+calls=[]
+def fail(msg,n=400):return jsonify(error=msg),n
+def now():return datetime.now(timezone.utc).isoformat(timespec='seconds')
+@app.before_request
+def local_only():
+    if request.host not in {'127.0.0.1:5191','localhost:5191'}:return fail('只允许本机',403)
+    if request.method=='POST' and (not request.is_json or request.headers.get('Origin')!=request.host_url[:-1]):
+        return fail('同源请求必需',403)
+@app.get('/studio/')
+@app.get('/studio/<name>')
+def page(name='index.html'):
+    if name not in ['index.html','desk.js','files.js','ui.css','qc.js','edge.js','checks.json','measure.csv','study.json']:return fail('无资源',404)
+    return send_from_directory(ROOT/'docs',name)
+def assist(data):
+    if os.getenv('QC_ALLOW_AI')!='1' or os.environ.get('OPC_URL',MAIN)!=MAIN or not os.getenv('OPC_KEY'):return fail('主站服务未启用，保留本地复算',503)
+    a=data.get('measure')
+    if not isinstance(a,list) or len(a)!=3 or not all(isinstance(x,str) and re.fullmatch(r'[0-9]{1,7}\.[0-9]{2,6}',x) for x in a) or Decimal(a[0])>=Decimal(a[1]):return fail('读数不合法')
+    with lock:
+        t=time.monotonic()
+        if len(calls)>=12 or sum(t-x<60 for x in calls)>=3:return fail('达到调用上限，请使用本地草稿',429)
+        calls.append(t)
+    os.environ.setdefault('OPC_URL',MAIN);os.environ.setdefault('OPC_MODEL','deepseek-v4.1-flash-1017')
+    try:
+        answer,trace=call('仅返回 JSON，包含两个非空字符串 test1 和 test2，分别写计量与加工的检查建议，每条不超过40字。无权放行。外径下限、上限、实测，单位毫米：'+','.join(a),220)
+        msg='；'.join(str(answer[k]).strip()[:70] for k in ['test1','test2'])
+        if not trace['request_id'] or re.search('放行|结案|合格|已验证|无需复核',msg) or len(msg)<8:raise ValueError()
+        return jsonify(hint=msg,tail=trace['request_id'])
+    except Exception:return fail('在线建议暂不可用，保留本地复算',503)
+def valid(d):
+    if not isinstance(d,dict) or set(d)!=set('owner rows focus photo sample kb proof'.split()):return False
+    if not all(isinstance(d[k],str) for k in ('owner','proof')) or not 0<len(d['owner'].strip())<=45 or len(d['proof'])>600:return False
+    if not isinstance(d['kb'],list) or not all(isinstance(t,str) and len(t)<=200 for t in d['kb']) or len(d['kb'])>500:return False
+    if not isinstance(d['rows'],list) or len(d['rows'])>1000:return False
+    if d['photo']:return not d['rows'] and isinstance(d['photo'],dict) and all(isinstance(d['photo'].get(k),str) for k in ('state','name'))
+    if not d['rows'] or d['focus'] not in d['rows']:return False
+    for r in d['rows']:
+        if not isinstance(r,dict) or not all(isinstance(r.get(k),str) and re.fullmatch(r'\d{1,7}\.\d{2,6}',r[k]) for k in ['lo','hi','delta','value']):return False
+        l,h,v,e=[Decimal(r[k]) for k in ('lo','hi','value','delta')]
+        if l>=h or max(0,l-v,v-h)!=e or r.get('out')!=(e>0) or r.get('border')!=(v in [l,h]):return False
+        if r.get('kind')!=('超上限' if v>h else '低于下限' if v<l else '边界复测' if v in [l,h] else '区间内'):return False
+    return True
+@app.post('/studio-api/<action>')
+def team(action):
+    secret=request.headers.get('X-Role-Key','').encode()
+    role=next((i for i,k in enumerate(keys) if secrets.compare_digest(k.encode(),secret)),None)
+    if role is None:return fail('角色口令错误',403)
+    args=request.get_json(silent=True)
+    if not isinstance(args,dict):return fail('格式错误')
+    if action=='assist':return assist(args)
+    ticket=args.get('ticket','')
+    if not isinstance(ticket,str) or not re.fullmatch('[A-Za-z0-9_-]{2,32}',ticket):return fail('协作编号格式无效')
+    c=sqlite3.connect(app.config['DB'],timeout=4)
+    try:
+        c.execute('CREATE TABLE IF NOT EXISTS journal(ticket TEXT,version INTEGER,record TEXT,PRIMARY KEY(ticket,version))')
+        c.execute('BEGIN IMMEDIATE')
+        found=c.execute('SELECT record FROM journal WHERE ticket=? ORDER BY version DESC LIMIT 1',(ticket,)).fetchone()
+        prev=json.loads(found[0]) if found else dict(ticket=ticket,version=0,trail=[])
+        if action=='read':return jsonify(prev) if found else fail('未找到记录',404)
+        if action!='step':return fail('无此操作',404)
+        version=prev['version'];d=args.get('data')
+        if version!=args.get('version') or version>=3:return fail('记录已变动或已归档，请重新读取',409)
+        if role!=version:return fail('当前角色无权执行此步骤',403)
+        if not valid(d):return fail('原始证据格式或复算结果异常')
+        if version==0 and d['proof']:return fail('首次登记不能代填复检')
+        if version and any(prev['data'][k]!=d[k] for k in ('rows','focus','photo','sample')):return fail('原始证据变更',409)
+        if version and len(d['proof'].strip())<8:return fail('缺复检证据')
+        if version==2 and d!=prev['data']:return fail('主管须审核原版记录',409)
+        prev['trail'].append(dict(time=now(),role=roles[role],text=['提交异常','补充证据','模拟归档'][role]))
+        prev.update(version=version+1,data=d)
+        c.execute('INSERT INTO journal VALUES (?,?,?)',(ticket,version+1,json.dumps(prev,ensure_ascii=False)))
+        c.commit();return jsonify(prev)
+    finally:c.close()
+if __name__=='__main__':
+    print('http://127.0.0.1:5191/studio/  临时角色口令仅供本机演示，勿截图或公布。')
+    for i,r in enumerate(roles):
+        if not os.environ.get('QC_ROLE_'+str(i)):print(r,keys[i])
+    app.run(host='127.0.0.1',port=5191)
+

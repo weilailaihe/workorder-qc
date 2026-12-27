@@ -1,0 +1,85 @@
+{
+  "prior": {
+    "CR7": {
+      "n": 565,
+      "distance_flag": 150,
+      "before": {
+        "n": 565,
+        "tp": 72,
+        "fn": 26,
+        "fp": 47,
+        "tn": 420
+      },
+      "after": {
+        "train": 2468,
+        "cal": 578,
+        "threshold": 0.63,
+        "n": 565,
+        "tp": 86,
+        "fn": 12,
+        "fp": 5,
+        "tn": 462
+      }
+    },
+    "NEU": {
+      "n": 1070,
+      "distance_flag": 568,
+      "before": {
+        "n": 1070,
+        "tp": 0,
+        "fn": 180,
+        "fp": 0,
+        "tn": 890
+      },
+      "after": {
+        "train": 360,
+        "cal": 355,
+        "threshold": 0.45,
+        "n": 1070,
+        "tp": 180,
+        "fn": 0,
+        "fp": 1,
+        "tn": 889
+      }
+    },
+    "X-SDD": {
+      "n": 814,
+      "distance_flag": 13,
+      "before": {
+        "n": 814,
+        "tp": 81,
+        "fn": 0,
+        "fp": 26,
+        "tn": 707
+      },
+      "after": {
+        "train": 268,
+        "cal": 269,
+        "threshold": 0.4,
+        "n": 814,
+        "tp": 80,
+        "fn": 1,
+        "fp": 7,
+        "tn": 726
+      }
+    }
+  },
+  "magnetic": {
+    "n": 221,
+    "distinct": 221,
+    "groups": 217,
+    "distance_flag": 94,
+    "unregistered_human_review": 221,
+    "positive": 64,
+    "calibrated": {
+      "train": 88,
+      "cal": 45,
+      "threshold": 0.04,
+      "n": 88,
+      "tp": 27,
+      "fn": 0,
+      "fp": 60,
+      "tn": 1
+    }
+  }
+}
