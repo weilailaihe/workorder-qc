@@ -43,6 +43,14 @@
 <p>OpenCSG 主站技术测试。盐城社区认定和主账号绑定以主办方核验为准。</p></div></article>
 <article><h2>换一台机床，还能找出异常吗？</h2><div class="inside"><p>轮流留出一台机床，其余两台训练。每道工序优先检查约 20%，余下样本仍须检查。</p><div id="bars"></div><label>选择验证范围<select id="station"><option>五道同类工序 · 684 条</option><option>十道未参与训练的工序 · 1,018 条</option></select></label>
 <h3>新图像来源，先验证再启用</h3><p>跨来源模型在 NEU 的 180 张划伤图上全部漏检。独立磁瓦挑战中，阈值校准后检出 27 / 27 张缺陷，也误报了 60 / 61 张正常件。因此新来源全部转人工。</p>
+<details><summary>磁瓦复核顺序能改善吗？查看五折结果</summary>
+<p>回顾性复测将 221 张图按相似性合为 217 组，轮流留出约五分之一。各折先复核得分最高的 20%，共 46 张。</p>
+<table><thead><tr><th>优先顺序</th><th>先发现</th><th>其余待查缺陷</th></tr></thead><tbody>
+<tr><td>随机抽取的期望</td><td>约 13 张</td><td>约 51 张</td></tr>
+<tr><td>局部亮暗差</td><td>25 张</td><td>39 张</td></tr>
+<tr><td>原特征排序</td><td>28 张</td><td>36 张</td></tr></tbody></table>
+<p>共 64 张缺陷。排序只能帮助安排顺序，余下的 175 张图也要复核。该复测与上方的 88 张留出验证共用数据，不能相加。</p>
+<a href="https://github.com/weilailaihe/workorder-qc/blob/main/app/queue-results.json">查看各折统计 ↗</a></details>
 <a href="https://github.com/weilailaihe/workorder-qc/blob/main/docs/field.md">查阅完整方法和失效条件 ↗</a></div></article></div></section>
 <section id="value" hidden><div class="grid"><article><h2>试用收益计算器　/　假设情景</h2><div class="inside"><p>请用自己的计时数据替换示例参数。未取得实际工厂节省记录。</p><div class="cols" id="inputs"></div><div id="economy"></div><small>有效采用量 × 每单节省时间 × 综合时薪，减去月度成本。未计额外返工、折旧和培训。</small></div></article>
 <article><h2>人工对照实验</h2><div class="inside"><p>100 份模拟尺寸工单。三位参与者使用不同顺序，每人每单只看一次。提交答案后才显示当单真值。页面刷新会清空本次结果。</p>
