@@ -14,6 +14,7 @@ function tab(id){
  $('goLive').hidden=id==='capture';if(id==='capture'){put('tag','盐城汽配　/　首件检验　·　图片仅在本机处理');put('title','上传一张新表，现场核对读数')}
  if(id==='test')put('title','两家都读错时，怎么发现问题？');
  if(id==='reader'){put('tag','精加工首检　/　检测表图像复核');window.showReading?.()}
+ if(id==='lab')window.caseOpen();
  if(id==='close')renderReport();
  if(id==='photo'&&!pic)loadPic('P003').catch(e=>tell(e.message));
  window.scrollTo(0,0);

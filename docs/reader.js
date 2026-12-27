@@ -32,6 +32,7 @@ if(typeof document!=='undefined')(()=>{
   const c=selected,{d,q,r,k,result,t}=compare(c,index);
   const shift=r?(Number(d[2])*1000+delta)/1000:0;
   current=r?QC.check(d[0],d[1],mm(shift)):null;
+  $('goLab').hidden=!!c.live||c.n!==9||index!==1||!!delta;
   const h=current,original=!delta,conflict=d[3]===q[3]&&r&&d[3]!==result;
   put('tag',c.live?'本机服务　/　授权图片　·　主站实时识别':'精加工首检　/　模拟检测表 YC-'+pad(c.n)+'　·　'+k);
   put('title',!original?'试改读数后，判定会怎么变？':!r?'这一行先交给检验员核对':conflict&&d[3]==='内'&&r.out?'两家模型都判区间内，读数却超限 '+Number((+r.delta*1000).toFixed(3))+' 微米':conflict?'两个模型答案相同，仍要核对公差':d[3]!==q[3]?'两个模型意见不同，回到原始测点':'对照原始检测表，逐行核验读数');

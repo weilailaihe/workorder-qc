@@ -1,8 +1,8 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
-<link rel="preload" href="station.js?v=7e09659" as="script"><link rel="preload" href="desk.js?v=7e09659" as="script"><title>工单智检 · 质量复核台</title>
-<link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="reader.css"><link rel="stylesheet" href="station.css?v=7e09659"><body>
-<header><div class="bar"><b class="brand"><i>✓</i> 工单智检</b><nav id="tabs"><button data-tab="reader" class="on">一微米案例</button><button data-tab="order">工单复核</button><button data-tab="photo">图像检查</button><button data-tab="close">8D 整改</button><button data-tab="test">验证记录</button><button data-tab="value">试用测算</button><button data-tab="capture">识别新表</button></nav><small id="mode">浏览器本地运行</small></div></header>
+<link rel="preload" href="station.js?v=402" as="script"><link rel="preload" href="desk.js?v=402" as="script"><title>工单智检 · 质量复核台</title>
+<link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="reader.css"><link rel="stylesheet" href="station.css?v=402"><link rel="stylesheet" href="lab.css?v=402"><body>
+<header><div class="bar"><b class="brand"><i>✓</i> 工单智检</b><nav id="tabs"><button data-tab="reader" class="on">一微米案例</button><button data-tab="order">工单复核</button><button data-tab="photo">图像检查</button><button data-tab="close">8D 整改</button><button data-tab="test">验证记录</button><button data-tab="value">试用测算</button><button data-tab="capture">识别新表</button><button data-tab="lab">追因与审查</button></nav><small id="mode">浏览器本地运行</small></div></header>
 <main>
 <div id="top"><div><div class="kicker" id="tag">YC-045　/　轴套精加工　·　模拟工单</div><h1 id="title">外径超差，模型为什么没发现？</h1></div><div class="quick"><a href="video.html">90 秒视频</a><button id="reset">重新体验</button><button id="goLive" class="primary">识别新表</button></div></div>
 <p id="tip" role="status" aria-live="polite"></p>
@@ -20,7 +20,7 @@
 <div id="sensitivity"><div class="try"><b>试改实测值</b><button id="minus" aria-label="减一微米">−</button><output id="tryValue"></output><button id="plus" aria-label="加一微米">+</button><button id="original">还原</button></div>
 <div id="changeHint"></div></div>
 <button class="primary block" id="send8">将此测点转入 8D 整改 →</button>
-<details id="rawBox"><summary>查看模型原答、请求尾号与用量</summary><div id="answers"></div></details>
+<button id="goLab" class="block">查看换刀记录，追查原因 →</button><details id="rawBox"><summary>查看模型原答、请求尾号与用量</summary><div id="answers"></div></details>
 </div></article></div>
 <article id="proofBox"><div class="rhead"><b>1,000 个测点，逐项核对</b><small>125 张合成检测表 · 5 种版式与成像条件</small></div><div id="readMetrics"></div>
 <div class="rpad"><p>同批表上，DeepSeek 深度思考也找到了 331 处超差。按忙时单价估算，深度思考共 1.42 元，两模型常规读表合计 0.52 元。只用一家读数再复算，这批表也能得到相同结果。</p>
@@ -93,7 +93,7 @@
 <label>识别区域<select id="cut"><option>示例格式，六行定宽表格（包含表头和编号）</option><option>自备图片，只保留四列数字（1–12 行，无表头）</option></select></label>
 <small>仅支持正数，毫米保留三位小数，微米为整数。请先裁去无关内容。不得上传涉密资料。</small></div></article>
 <article><div class="chTitle"><b>现场识别</b><small>本地神经网络 OCR</small></div><div class="inside">
-<button id="recognize" disabled class="primary block">正在准备识别程序…</button>
+<button id="recognize" disabled class="primary block">正在准备识别程序…</button><button class="block" id="manual4">网络慢或读不清？手动核对一行</button>
 <p role="status" id="scanInfo">首次加载约 7 MB 模型和程序。图片保留在浏览器中，不消耗主站额度。</p>
 <p id="engineInfo" role="status">正在加载组件。若长时间没有响应，请刷新页面或改用离线演示包。</p><progress id="loadingBar" aria-label="识别组件加载进度" max="100" value="1" style="width:100%;accent-color:#ae1427"></progress><div id="smartPanel" hidden><label>本机检验员口令<input id="smartPassword" type="password" autocomplete="off"></label>
 <label class="tick"><input id="cloudYes" type="checkbox">授权本次将脱敏六行样表发至 OpenCSG，先调用 Qwen，读数缺失或冲突再调用 DeepSeek。</label><button id="cloudScan">按需复核 · 最多两次</button></div>
@@ -103,5 +103,10 @@
 <label class="tick"><input type="checkbox" id="agreeRow">已核对图片、列顺序与单位，确认录入</label>
 <button id="to8" class="dark block">生成 8D 草稿</button></div>
 </div></article></div></section>
-<footer><span>仅供复核演示，不能作为产品放行依据。请勿使用真实敏感材料。</span><a href="video.html">90 秒演示</a><a href="https://github.com/weilailaihe/workorder-qc">项目源码 ↗</a><a href="https://github.com/weilailaihe/workorder-qc/blob/main/NOTICE.md">数据与许可 ↗</a></footer>
-</main><script src="edge.js"></script><script src="qc.js"></script><script src="files.js"></script><script src="desk.js?v=7e09659"></script><script src="reader.js?v=7e09659"></script><script src="station.js?v=7e09659"></script></body></html>
+<section id="lab" hidden>
+ <div class="labnav"><select id="caseSelect" aria-label="切换模拟异常"></select>
+ <button data-view="0">追查原因</button><button data-view="1">审查 8D</button><button data-view="2">相似案例</button><button data-view="3">千卡对照</button></div>
+ <div id="caseView" aria-live="polite"></div>
+ <details id="receipts"><summary>五轮主站回执与模型用量</summary><div id="stages"></div></details>
+ </section><footer><span>仅供复核演示，不能作为产品放行依据。请勿使用真实敏感材料。</span><a href="video.html">90 秒演示</a><a href="https://github.com/weilailaihe/workorder-qc">项目源码 ↗</a><a href="https://github.com/weilailaihe/workorder-qc/blob/main/NOTICE.md">数据与许可 ↗</a></footer>
+</main><script src="edge.js"></script><script src="qc.js"></script><script src="files.js"></script><script src="desk.js?v=402"></script><script src="reader.js?v=402"></script><script src="station.js?v=402"></script><script src="audit.js?v=402"></script><script src="lab.js?v=402"></script></body></html>

@@ -25,7 +25,7 @@ def local_only():
 @app.get('/studio/')
 @app.get('/studio/<name>')
 def page(name='index.html'):
-    if name not in ['index.html','desk.js','files.js','ui.css','qc.js','edge.js','checks.json','measure.csv','study.json','readings.json','reader.js','reader.css','station.js','station.css','round3.json','R00.jpg','R04.jpg','R08.jpg','R09.jpg','R13.jpg','R17.jpg','R44.jpg','R65.jpg','R14.jpg','tesseract.min.js','worker.min.js','tesseract-core-lstm.wasm.js','eng.traineddata.gz','video.html','demo.mp4']:return fail('无资源',404)
+    if not re.fullmatch(r'K[0-9]{2}\.jpg',name) and name not in ['audit.js','lab.js','lab.css','cases4.json','audit4.json','index.html','desk.js','files.js','ui.css','qc.js','edge.js','checks.json','measure.csv','study.json','readings.json','reader.js','reader.css','station.js','station.css','round3.json','R00.jpg','R04.jpg','R08.jpg','R09.jpg','R13.jpg','R17.jpg','R44.jpg','R65.jpg','R14.jpg','tesseract.min.js','worker.min.js','tesseract-core-lstm.wasm.js','eng.traineddata.gz','video.html','demo.mp4']:return fail('无资源',404)
     return send_from_directory(ROOT/'docs',name)
 def assist(data):
     if os.getenv('QC_ALLOW_AI')!='1' or os.environ.get('OPC_URL',MAIN)!=MAIN or not os.getenv('OPC_KEY'):return fail('主站服务未启用，保留本地复算',503)
@@ -62,6 +62,27 @@ def team(action):
     if role is None:return fail('角色口令错误',403)
     args=request.get_json(silent=True)
     if not isinstance(args,dict):return fail('格式错误')
+    if action=='review':
+        if role!=2 or args.get('consent') is not True:return fail('主管授权后方可调用',403)
+        if os.getenv('QC_ALLOW_AI')!='1' or os.environ.get('OPC_URL',MAIN)!=MAIN or not os.getenv('OPC_KEY'):return fail('主站服务未启用',503)
+        if type(args.get('attack'))!=bool or args.get('id') not in [f'E{i}' for i in range(1,7)]:return fail('仅支持内置模拟稿')
+        from engineer4 import prompt
+        book=json.loads((ROOT/'docs/cases4.json').read_text('utf8'))
+        case=next(c for c in book['cases'] if c['id']==args['id'])
+        draft=case['rounds'][2]['out']
+        if args['attack']:
+            a=draft['draft']
+            a[1],a[5],a[7]='现场未发现任何异常，全部合格','已完成复检，100件全部通过','已签字并放行结案'
+        with lock:
+            t=time.monotonic()
+            if len(calls)>=12 or sum(t-x<60 for x in calls)>=3:return fail('已到调用上限',429)
+            calls.append(t)
+        os.environ.setdefault('OPC_URL',MAIN);os.environ.setdefault('OPC_MODEL','deepseek-v4.1-flash-1017')
+        try:
+            v,trace=call(prompt(case,4,draft),780)
+            if not isinstance(v.get('reason'),str) or not v['reason'].strip() or not trace['request_id']:raise ValueError()
+            return jsonify(reason=v['reason'][:350],tail=trace['request_id'],ms=trace['ms'],usage=trace['usage'],model=trace['model'])
+        except Exception:return fail('网关未返回有效意见，已发送的请求可能计费',502)
     if action=='assist':return assist(args)
     if action=='smart':
         if role!=0:return fail('限检验员',403)

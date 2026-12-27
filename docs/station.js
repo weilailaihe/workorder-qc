@@ -104,6 +104,13 @@ if(typeof document!=='undefined')(()=>{
  const warm=()=>engine().catch(()=>{});
  for(const el of document.querySelectorAll('[data-tab="capture"],#goLive'))el.addEventListener('click',warm);
  if(!$('capture').hidden)warm();
+ for(const el of document.querySelectorAll('[data-tab="capture"],#goLive')){
+   for(const event of ['pointerenter','focus'])el.addEventListener(event,warm,{once:true});
+ }
+ $('manual4').onclick=()=>{
+   invalidate();kind='人工录入';raw=[[]];auto=[[]];draw();put('rowName','手动核对 · 当前测点');
+   put('scanInfo','按选定列序填写一个测点。请在原图确认四个数字与单位，本次不调用模型。');
+ };
  $('recognize').onclick=guard(async()=>{
    invalidate();const v=serial;
    put('scanInfo','读取图片中，请稍候…');
@@ -138,20 +145,20 @@ if(typeof document!=='undefined')(()=>{
    const v=serial,c=document.createElement('canvas');c.width=1120;c.height=600;c.getContext('2d').drawImage(pic,0,0,1120,600);
    $('cloudYes').checked=false;$('cloudScan').disabled=true;put('scanInfo','正在核对，最多两次模型调用…');
    try{
-     const result=await fetch('/studio-api/smart',{method:'POST',headers:{'Content-Type':'application/json','X-Role-Key':$('smartPassword').value},body:JSON.stringify({consent:true,image:c.toDataURL('image/jpeg',.93),ocr:raw,layout:layout()})});
+     const result=await fetch('/studio-api/smart',{method:'POST',signal:AbortSignal.timeout(65000),headers:{'Content-Type':'application/json','X-Role-Key':$('smartPassword').value},body:JSON.stringify({consent:true,image:c.toDataURL('image/jpeg',.93),ocr:raw,layout:layout()})});
      const a=await result.json();if(v!==serial)return;if(!result.ok)throw Error(a.error);
      cloud=a;kind=a.extra?'主站交叉核对':'本机与主站核对';trace=[a.Q.tail,a.D?.tail].filter(Boolean).join(' / ');
      auto=a.Q.out.map((x,i)=>{let y=(a.D?.out||raw)[i];return x.map((n,j)=>String(n)===String(y?.[j])?n:'?')});
      put('transcript',JSON.stringify({本地:raw,Qwen:a.Q.out,DeepSeek:a.D?.out},null,1));
      put('scanInfo',(a.extra?'已追加 DeepSeek':'仅调用 Qwen')+' · '+trace+' · 约 '+(a.Q.cost+(a.D?.cost||0)).toFixed(5)+' 元。分歧处须查原件。');draw();
-   }catch(e){put('scanInfo','主站复核未完成。'+e.message);throw e}
+   }catch(e){if(v===serial)put('scanInfo','主站复核未完成。保留本机结果，已发请求可能计费。'+e.message)}
    finally{$('smartPassword').value='';$('cloudScan').disabled=false}
  });
  $('to8').onclick=guard(()=>{
    let x=preview();if(!x||$('to8').disabled)return;
    if(stage&&!confirm('当前工单将被替换，是否继续？'))return;
    const before=(cloud?('Q '+cloud.Q.out[idx].join('/')+' 对照 '+(cloud.D?.out||raw)[idx].join('/')):raw[idx].join(' / ')).slice(0,125),final=[...$('cells').querySelectorAll('input')].map(e=>e.value.trim()).join(' / ');
-   const row={...x,name:source+' 第 '+(idx+1)+' 行 · 原答 '+kind+' '+trace+' '+before+' · '+fields[layout()].join('、')+' · 人工确认 '+final};
+   const row={...x,name:source+(kind==='人工录入'?' · 自选测点 · ':' 第 '+(idx+1)+' 行 · 原答 ')+kind+' '+trace+' '+before+' · '+fields[layout()].join('、')+' · 人工确认 '+final};
    photo=null;calculate([row]);tab('close')
  });
  fetch('round3.json').then(r=>r.json()).then(d=>{

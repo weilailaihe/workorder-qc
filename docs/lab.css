@@ -1,0 +1,19 @@
+#lab{max-width:1180px;margin:auto}.labnav{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:17px}.labnav select{margin:0 auto 0 0;width:auto;font-weight:700}.labnav .sel{background:#192f45;color:white;border-color:#192f45}
+#caseView{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.23fr);gap:18px}
+#caseView article{padding:22px;min-width:0;overflow-wrap:anywhere}#caseView h2{padding:0 0 13px;background:none;font-size:19px;margin:0 0 10px;border-bottom:1px solid #dce3ea}
+#caseView h3{font-size:16px;margin:16px 0 6px}#caseView p{margin:6px 0 11px;line-height:1.65}
+#caseView .fact{display:flex;align-items:baseline;gap:15px;padding:11px 0;border-bottom:1px solid #edf0f2}
+#caseView .fact b{color:#b3182a;font:700 15px Consolas,monospace;white-space:nowrap}
+#caseView .hold4{padding:12px 16px;background:#fff2ee;color:#982233;border-left:4px solid #ba192a;margin:12px 0}
+#caseView .focus4{padding:15px;background:#edf4f7;margin:15px 0 12px}
+#caseView .muted,#receipts{color:#536477;font-size:14px}#caseView button{margin:4px 6px 4px 0}
+#caseView .reason{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+#caseView .reason button{margin:0}#caseView select{max-width:100%}
+#caseView .answer{font-weight:700;color:#b3182a;font-size:24px;line-height:1.45}
+#caseView .fault{background:#fff0ee}#caseView .paper4{width:100%;display:block;margin:10px 0}
+#caseView table{border-collapse:collapse;width:100%;font-size:14px}#caseView th,#caseView td{text-align:right;padding:10px 5px;border-bottom:1px solid #e2e5e7}#caseView th:first-child,#caseView td:first-child{text-align:left}
+#caseView input[type=text]{width:100%}#caseView textarea{width:100%;min-height:90px}
+#receipts pre{white-space:pre-wrap;overflow-wrap:anywhere}#receipts{padding:15px 0}
+#goLab{margin:9px 0 0;color:#9c1022}#lab[hidden],#goLab[hidden]{display:none!important}
+@media(max-width:1170px){.bar nav button{padding-left:6px;padding-right:6px;font-size:14px}}
+@media(max-width:920px){#caseView{grid-template-columns:1fr}.labnav{gap:4px}.labnav select{width:100%}.labnav button{font-size:13px;padding:9px 6px}#caseView article{padding:16px}#caseView .answer{font-size:20px}}
