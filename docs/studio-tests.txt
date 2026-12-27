@@ -1,0 +1,19 @@
+PASS 103 distinct abbreviated successful traces
+PASS daily usage reconciled without inferring recognition
+PASS two classifications and eight report sections
+PASS all 100 planned orders present
+PASS web playback matches receipts and independent calculations
+PASS 17 model positives and 4 false positives
+PASS cross-source failures retained
+PASS four browser scripts parsed
+PASS browser parity on 100 orders, invalid input, batch, cost, retrieval, three image scores
+PASS Word package checksum, XML and escaping
+PASS anonymous and cross-site updates rejected
+PASS wrong role rejected
+PASS changed measurements rejected
+PASS concurrent writes result in one owner of the version
+PASS missing evidence rejected
+PASS reviewer cannot rewrite the record
+PASS immutable final state and audit trail
+PASS cloud opt-in disabled by default
+PASS three requests per minute with mock model

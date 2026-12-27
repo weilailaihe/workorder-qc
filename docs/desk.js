@@ -5,9 +5,9 @@ const labels=['外径超差，模型为什么没发现？','换个工位，还�
 const roles=['检验员','工艺工程师','质量主管'],phases=['草稿','待工艺复核','待主管审核','已归档 · 演示'];
 const steps=['责任团队','问题描述','临时遏制','原因假设','纠正措施','复检验证','预防再发','结案条件'];
 let rows=[],focus,photo=null,pic=null,stage=0,historyLog=[],kb=[],events=[],proof='',localAdvice='',stamp='',study=[],logs=[],active=null,cal=null,sample=false,liveTrace;
-const tell=t=>put('tip',t),guard=f=>async e=>{try{tell('');await f(e)}catch(err){tell('操作未完成。'+err.message)}};
+const tell=t=>{put('tip',t);if(t){$('tip').scrollIntoView({block:'nearest'})}},guard=f=>async e=>{try{tell('');await f(e)}catch(err){tell('操作未完成。'+err.message)}};
 function tab(id){
- if(id==='order'&&photo){preset('sample');return}if(id==='close'&&!rows.length&&!photo){calculate();if(!rows.length)return}
+ if(id==='order'&&photo){photo=null;preset('sample');return}if(id==='close'&&!rows.length&&!photo){calculate();if(!rows.length)return}
  document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);
  document.querySelectorAll('nav button').forEach((b,i)=>{b.classList.toggle('on',id===b.dataset.tab);if(b.classList.contains('on'))put('title',labels[i])});
  put('tag',id==='order'?'YC-045　/　轴套精加工　·　模拟工单':id==='photo'?'GX433724　/　背光钣金　·　局部复核':id==='close'?(photo?'图像异常':'尺寸异常')+'　/　模拟处置':id==='test'?'验证中心　/　公开数据与合成工单':'试用设计　/　未计入实测收益');
@@ -19,14 +19,14 @@ function clearCase(){
  stage=0;historyLog=[];proof='';localAdvice='';photo=null;stamp='';$('proof').value='';$('role').selectedIndex=0;put('advice','');$('owner').value='精加工工艺组';
 }
 function inputReset(){
- clearCase();rows=[];put('pill','待复算');html('decision','<b>先核对上限与实测值</b>点击「独立复算」查看两种判断的差异。');
+ clearCase();$('dims').hidden=false;rows=[];put('pill','待复算');html('decision','<b>先核对上限与实测值</b>点击「独立复算」查看两种判断的差异。');
  $('meter').hidden=true;put('range','');put('rows','');put('explain','复算按百万分之一毫米的整数进行。严格超界标为超差，边界值转复测。系统不自动放行。');
  sample=$('nom').value==='20.00'&&$('tol').value==='0.05'&&$('actual').value==='20.08';$('initial').hidden=!sample;
 }
 function calculate(list){
- clearCase();rows=list||[{name:'外径',...QC.check($('nom').value,$('tol').value,$('actual').value)}];if(list)sample=false;
+ clearCase();rows=list||[{name:'外径',...QC.check($('nom').value,$('tol').value,$('actual').value)}];if(list)sample=false;$('dims').hidden=!!list;
  $('initial').hidden=!sample;focus=rows.slice().sort((a,b)=>Number(b.delta)-Number(a.delta)||Number(b.border)-Number(a.border))[0];
- let f=focus;put('pill',QC.review(rows,false));$('meter').hidden=false;
+ let f=focus;if(list){document.querySelectorAll('#order .choices button').forEach(b=>b.classList.remove('sel'))}put('pill',QC.review(rows,false));$('meter').hidden=false;
  html('decision','<b>'+esc(f.kind)+(f.out?' '+f.delta+' mm':'')+'</b>'+esc(f.name)+'　实测 '+f.value+' mm　·　允许区间 '+f.lo+' 至 '+f.hi+' mm');
  const pos=50+25*f.ratio;$('needle').style.left=Math.max(6,Math.min(94,pos))+'%';
  $('needle').firstElementChild.textContent=(pos<6?'← ':'')+f.value+(pos>94?' →':'');html('range','<span>'+f.lo+'</span><span>'+f.hi+'</span>');
@@ -38,7 +38,7 @@ function preset(id){photo=null;tab('order');['nom','tol','actual'].forEach((k,i)
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=guard(()=>tab(b.dataset.tab)));
 for(const id of ['sample','boundary','within'])$(id).onclick=guard(()=>preset(id));
 $('dims').oninput=()=>{inputReset();document.querySelectorAll('#order .choices button').forEach(b=>b.classList.remove('sel'))};
-$('reset').onclick=()=>location.reload();$('calc').onclick=guard(()=>calculate());$('draft').onclick=guard(()=>{if(!rows.length)calculate();tab('close')});
+$('reset').onclick=()=>location.reload();$('calc').onclick=guard(()=>calculate());$('draft').onclick=guard(()=>{if(!rows.length||photo)calculate();tab('close')});
 $('sheet').onchange=guard(async e=>{let f=e.target.files[0];e.target.value='';if(f){inputReset();calculate(QC.batch(await readTable(f)))}});
 let pending=0;
 async function analyse(src,name,known){
@@ -159,5 +159,6 @@ async function loadData(){
 }
 if(host)put('mode','本机版 · 支持口令协作');
 preset('sample');loadData().catch(()=>tell('验证记录加载失败。请从在线页或本机服务打开，尺寸复算仍可用。'));
+
 
 
