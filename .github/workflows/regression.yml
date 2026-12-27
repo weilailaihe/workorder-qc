@@ -1,0 +1,41 @@
+name: Offline regression
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      PYTHONUTF8: '1'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python -m pip install -r app/requirements.txt
+      - name: Original 94 checks
+        run: python -B -X utf8 scripts/verify.py
+      - name: Workbench and usage checks
+        run: python -B -X utf8 scripts/check_studio.py
+      - name: Verify five-fold counts
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path('app/queue-results.json').read_text())
+          rows = data['folds']
+          assert sorted(r['fold'] for r in rows) == list(range(5))
+          for key, expected in dict(n=221, defects=64, budget=46, original=28, residual=25).items():
+              assert sum(r[key] for r in rows) == data['total'][key] == expected
+          PY
