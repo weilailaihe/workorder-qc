@@ -11,9 +11,9 @@ h1{font-size:clamp(22px,3.2vw,34px);line-height:1.3;margin:22px 0 6px}p{margin:0
 <header><b>工单智检　/　90 秒演示</b><a href="./">打开交互复核台</a></header>
 <h1>两个模型都说在公差内，你会签字吗？</h1>
 <p>实测 20.004 mm，尺寸下限 20.005 mm。跟随一张工单，看检验员如何发现这一微米的偏差。</p>
-<video src="demo.mp4" controls playsinline preload="metadata" aria-label="工单智检演示，含中文旁白和字幕"></video>
+<video src="demo.mp4?v=7e09659" controls playsinline preload="metadata" aria-label="工单智检演示，含中文旁白和字幕"></video>
 <nav aria-label="视频章节"><button data-s="0">00:00　读表复算</button><button data-s="18">00:18　现场识别</button><button data-s="36">00:36　反光错读</button><button data-s="45">00:45　两轮复测</button><button data-s="81">01:21　试点测算</button></nav>
-<footer><span>原型操作画面配合成旁白。模拟检测表，本地 OCR 实读，主站回执回放。</span><a href="demo.mp4" download>下载 MP4</a><a href="https://github.com/weilailaihe/workorder-qc/blob/main/docs/bench.md">核对测试记录</a></footer>
+<footer><span>原型操作画面配合成旁白。模拟检测表，本地 OCR 实读，主站回执回放。</span><a href="demo.mp4?v=7e09659" download>下载 MP4</a><a href="https://github.com/weilailaihe/workorder-qc/blob/main/docs/bench.md">核对测试记录</a></footer>
 <script>
 const v=document.querySelector('video');
 for(const b of document.querySelectorAll('button'))b.onclick=()=>{v.currentTime=Number(b.dataset.s);v.play().catch(()=>v.focus())};

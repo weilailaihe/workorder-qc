@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
-<link rel="preload" href="station.js" as="script"><link rel="preload" href="desk.js" as="script"><title>工单智检 · 质量复核台</title>
-<link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="reader.css"><link rel="stylesheet" href="station.css"><body>
+<link rel="preload" href="station.js?v=7e09659" as="script"><link rel="preload" href="desk.js?v=7e09659" as="script"><title>工单智检 · 质量复核台</title>
+<link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="reader.css"><link rel="stylesheet" href="station.css?v=7e09659"><body>
 <header><div class="bar"><b class="brand"><i>✓</i> 工单智检</b><nav id="tabs"><button data-tab="reader" class="on">一微米案例</button><button data-tab="order">工单复核</button><button data-tab="photo">图像检查</button><button data-tab="close">8D 整改</button><button data-tab="test">验证记录</button><button data-tab="value">试用测算</button><button data-tab="capture">识别新表</button></nav><small id="mode">浏览器本地运行</small></div></header>
 <main>
 <div id="top"><div><div class="kicker" id="tag">YC-045　/　轴套精加工　·　模拟工单</div><h1 id="title">外径超差，模型为什么没发现？</h1></div><div class="quick"><a href="video.html">90 秒视频</a><button id="reset">重新体验</button><button id="goLive" class="primary">识别新表</button></div></div>
@@ -95,7 +95,7 @@
 <article><div class="chTitle"><b>现场识别</b><small>本地神经网络 OCR</small></div><div class="inside">
 <button id="recognize" disabled class="primary block">正在准备识别程序…</button>
 <p role="status" id="scanInfo">首次加载约 7 MB 模型和程序。图片保留在浏览器中，不消耗主站额度。</p>
-<p id="engineInfo" role="status">准备本机引擎…</p><progress id="loadingBar" aria-label="识别组件加载进度" max="100" value="1" style="width:100%;accent-color:#ae1427"></progress><div id="smartPanel" hidden><label>本机检验员口令<input id="smartPassword" type="password" autocomplete="off"></label>
+<p id="engineInfo" role="status">正在加载组件。若长时间没有响应，请刷新页面或改用离线演示包。</p><progress id="loadingBar" aria-label="识别组件加载进度" max="100" value="1" style="width:100%;accent-color:#ae1427"></progress><div id="smartPanel" hidden><label>本机检验员口令<input id="smartPassword" type="password" autocomplete="off"></label>
 <label class="tick"><input id="cloudYes" type="checkbox">授权本次将脱敏六行样表发至 OpenCSG，先调用 Qwen，读数缺失或冲突再调用 DeepSeek。</label><button id="cloudScan">按需复核 · 最多两次</button></div>
 <div id="readout"></div><details><summary>逐字核对识别结果</summary><pre id="transcript"></pre></details>
 <div id="reviewForm" hidden><h3 id="rowName">核对原始读数</h3>
@@ -104,4 +104,4 @@
 <button id="to8" class="dark block">生成 8D 草稿</button></div>
 </div></article></div></section>
 <footer><span>仅供复核演示，不能作为产品放行依据。请勿使用真实敏感材料。</span><a href="video.html">90 秒演示</a><a href="https://github.com/weilailaihe/workorder-qc">项目源码 ↗</a><a href="https://github.com/weilailaihe/workorder-qc/blob/main/NOTICE.md">数据与许可 ↗</a></footer>
-</main><script src="edge.js"></script><script src="qc.js"></script><script src="files.js"></script><script src="desk.js"></script><script src="reader.js"></script><script src="station.js"></script></body></html>
+</main><script src="edge.js"></script><script src="qc.js"></script><script src="files.js"></script><script src="desk.js?v=7e09659"></script><script src="reader.js?v=7e09659"></script><script src="station.js?v=7e09659"></script></body></html>
