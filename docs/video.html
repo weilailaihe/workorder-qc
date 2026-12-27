@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工单智检 · 90 秒演示</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:24px 4%;max-width:1090px;background:#f5f6f8;color:#14283d;font:16px/1.55 "Microsoft Yahei",sans-serif}
+header,nav,footer{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header,footer{justify-content:space-between}header b{font-size:20px;color:#af1323}
+a,button{color:#a81223;font:inherit}button{padding:8px 12px;border-radius:6px;border:1px solid #dee2e7;background:#fff;cursor:pointer}button:hover,button:focus-visible{border-color:#af1323}
+h1{font-size:clamp(22px,3.2vw,34px);line-height:1.3;margin:22px 0 6px}p{margin:0 0 18px;color:#46596c}video{width:100%;aspect-ratio:16/9;background:#14283d;display:block;border-radius:8px}nav{margin:16px 0}footer{border-top:1px solid #d2d9df;padding-top:14px;font-size:14px}
+</style>
+<header><b>工单智检　/　90 秒演示</b><a href="./">打开交互复核台</a></header>
+<h1>两个模型都说在公差内，你会签字吗？</h1>
+<p>实测 20.004 mm，尺寸下限 20.005 mm。跟随一张工单，看检验员如何发现这一微米的偏差。</p>
+<video src="demo.mp4" controls playsinline preload="metadata" aria-label="工单智检演示，含中文旁白和字幕"></video>
+<nav aria-label="视频章节"><button data-s="0">00:00　读表复算</button><button data-s="27">00:27　金属件误报</button><button data-s="45">00:45　8D 整改</button><button data-s="72">01:12　千点对照</button></nav>
+<footer><span>模拟检测表与公开工业图像，画面取自原型。模型回执为实测回放。</span><a href="demo.mp4" download>下载 MP4</a><a href="https://github.com/weilailaihe/workorder-qc/blob/main/docs/reader.md">核对测试记录</a></footer>
+<script>
+const v=document.querySelector('video');
+for(const b of document.querySelectorAll('button'))b.onclick=()=>{v.currentTime=Number(b.dataset.s);v.play().catch(()=>v.focus())};
+</script></html>

@@ -1,26 +1,26 @@
 # 工单智检 · 制造业质量异常分析助手
 
-**[打开免登录在线复核台](https://weilailaihe.github.io/workorder-qc/)** · [评测方法与本机部署](docs/field.md) · [三分钟路演与答辩](docs/release-2.md) · [视频字幕](media/demo.srt)
+**[打开一微米案例](https://weilailaihe.github.io/workorder-qc/)**　·　[观看 90 秒演示](https://weilailaihe.github.io/workorder-qc/video.html)　·　[复核数据与部署说明](docs/reader.md)　·　[视频字幕](media/demo.srt)
 
-先试一次。打开复核台，把实测值从 20.08 改到 20.05，观察超差如何变为边界提示。也可[下载四行测点表](docs/measure.csv)试用批量导入，核对两处超差和一处边界。
+**两个模型都说在公差内，你会签字吗？** 在 YC-009 的第二行，DeepSeek 和 Qwen 都读出了 20.004 mm，也都判为区间内。实际下限为 20.005 mm。工单智检把毫米换算成整数微米，发现这 1 微米的偏差，提示隔离复测。
 
-网页在浏览器内处理测点和照片，展示脱敏模型回执，模拟三岗交接。本机协作版运行 `python -X utf8 app/studio.py`，提供分岗口令、SQLite 历史与可选模型建议。下方另有原版全流程试用说明。
+1. 在复核台点一次 **＋**，观察读数从超差变为触及下限。还原后将原测点带入 8D 报告，核对复检证据。
+2. 切换到 **YC-125**。同一处公差被读成 0.005 和 0.035 mm，程序暂停计算，等待人工核对。
+3. 打开 **图像检查**，查看公开金属件照片的误报和漏判。也可下载[示例表](docs/measure.csv)，在工单复核中试用批量导入。
 
-**v2.0 验证**　[三类任务](docs/checks.json)和[100 单对照](docs/study.json)合计 17,057 tokens，主站账单约 0.058 元。赛区认定待核。下文 177 条为历史批次。原有 94 项检查外，运行 `python -B -X utf8 scripts/check_studio.py` 可复验[新增 19 项](docs/studio-tests.txt)。
+| v2.1 验证 | 结果 | 适用范围 |
+|---|---|---|
+| 125 张模拟表 | 两家常规模型同时漏判 16 处超差。核对读数后复算检出 331/331，72 处缺值转人工 | 同模板 1,000 行。深度思考也检出 331 处，单模型读数加复算也能做到 |
+| 25 张低清表 | 17 处缺值、3 处读数分歧转人工，其余 180 行均符合预设 | 独立追加的模拟样张 |
+| 94 张公开工业图 | 两模型分别标出 60/61、56/61 张缺陷图 | 同一右机位固定裁剪，不能外推至新产线 |
 
-**外径要求 20.00 ± 0.05 mm，实测 20.08 mm。如果模型说合格，谁能发现错误？**
+[613 次主站评测回执](docs/readings.json)共 517,829 tokens，按单价估算约 2.134 元。网页回放脱敏结果，在浏览器内复算。运行 `python -X utf8 app/studio.py` 可启用分岗口令、SQLite 工单历史及需用户授权的双模型读表服务。
 
-工单智检把照片、检测表和整改记录放在同一张工单里。模型提取可见缺陷，程序独立复算尺寸。上例中，尺寸上限是 20.05 mm，实测超出 **0.03 mm**。检验员能看到判据，工艺工程师能查阅相似案例，质量主管可以在结案前复核整改证据。
-
-[在线播放](#90-秒演示) · [下载 MP4](media/demo.mp4) · [主站调用样例](app/platform-main.json) · [跨工位验证](docs/validation.md) · [自动检查记录](docs/test-results.txt) · [数据与署名](NOTICE.md)
-
+[跨工位验证](docs/validation.md) · [数据与署名](NOTICE.md) · [原型测试](docs/test-results.txt) · [复核台与读表检查](scripts/check_studio.py) · [此前版本的对照方法](docs/field.md)
 
 ## 90 秒演示
 
-
-https://github.com/user-attachments/assets/3c33463a-9188-44bb-b794-747b8c65018f
-
-
+[在线播放与章节跳转](https://weilailaihe.github.io/workorder-qc/video.html) · [下载 MP4](media/demo.mp4)
 
 > 本项目提供在线体验和本地原型。数据来自公开工业数据集、合成工单和脱敏技术测试。系统只辅助复核，产品放行与根因确认由质量人员负责。
 

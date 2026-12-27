@@ -1,0 +1,43 @@
+#reader{font-variant-numeric:tabular-nums;--ink:#142b43;--accent:#b21329}
+.pair{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.rhead,.rpad{padding:18px 24px}.rhead{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #e2e7ec;min-height:65px;font-size:17px}
+.rhead select{margin:0;padding:6px 10px;width:auto;font-size:14px;font-weight:600}
+.paper .rhead{padding-block:12px}
+#sheetFrame{position:relative;margin:15px 22px 10px;background:#edeff1;box-shadow:0 4px 14px #23345112}
+#scan{width:100%;display:block;border:1px solid #cfd6dd}
+#guides button{position:absolute;left:4.6%;width:90.8%;height:7.4%;background:transparent;border:2px solid transparent;border-radius:3px;padding:0}
+#guides .hot,#guides button:hover{background:#ffc43d21;border-color:#bd1426;box-shadow:0 0 0 1px #fff8}
+#guides .hot:after{content:'';position:absolute;left:-8px;width:7px;background:#bd1426;top:-2px;bottom:-2px}
+#rowPick{display:flex;gap:4px;margin:14px 22px 4px}#rowPick button{font:600 13px/1.4 Consolas,monospace;flex:1;padding:5px 0;border-radius:5px}#rowPick button.hot{background:var(--ink);border-color:var(--ink);color:white}
+.rnote{color:#647589;margin:9px 22px 16px;font-size:13px}
+.modelrow,.rec{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.readOpinion{border:1px solid #dbe1e7;border-radius:9px;padding:12px 15px;background:#fbfcfd}
+.readOpinion b,.readOpinion small{display:block}
+.readOpinion div{font-size:20px;font-weight:bold;margin:4px 0;color:var(--ink)}
+#ruling{padding:15px 0 9px}#ruling .call{font-size:clamp(23px,2.1vw,31px);font-weight:700;color:#af1425;line-height:1.4;display:block}
+#ruling .calcline{font:600 16px/1.65 Consolas,monospace;color:#30465a;display:block;margin-top:5px}
+#ruling p{margin:4px 0 0;color:#526374;font-size:14px}
+#ruling .insideOk{color:#145f54}
+.try{display:flex;align-items:center;gap:9px}.try b{font-size:14px;margin-right:auto}.try button{padding:3px 10px;font-size:17px}.try output{font-size:19px;font-weight:650}.try #original{font-size:13px;border:none;background:none;color:#6b7683}
+#sensitivity{border-top:1px solid #e5e9ef;padding-top:13px}
+#changeHint{color:#5d697b;font-size:13px;margin-top:5px}
+#reader .primary{margin-top:15px;padding-block:11px}
+#answers{margin-top:10px;overflow-wrap:anywhere}
+#answers p{padding:10px;border-left:3px solid #bcc9d5;background:#f4f6f9;font-size:13px}
+#proofBox{margin-top:22px}#proofBox .rpad{padding:0 24px 20px}#proofBox details{margin-top:12px}
+#readMetrics{display:grid;grid-template-columns:repeat(4,1fr);margin:18px 0 15px}
+#readMetrics>div{padding:0 24px;border-right:1px solid #e1e6ec}
+#readMetrics b{display:block;font-size:25px}
+#readMetrics b span{font-size:15px;color:#617180;font-weight:400}
+#readMetrics>div:nth-child(3) b{color:var(--accent)}
+#proofBox label{margin:5px 0}#proofBox select{margin:0}
+#proofBox .choices{flex-wrap:wrap}#proofBox .choices button{font-size:13px;padding:6px 10px}
+.scrollTable{overflow-x:auto}.scrollTable td,.scrollTable th{white-space:nowrap}
+#reader details summary{color:#314f6b}
+#scanKey{width:260px}#authorise{display:inline;width:auto}
+#surfaceVotes{border-bottom:1px solid #dfe6ec;padding-bottom:12px;margin-bottom:15px}#surfaceVotes .readOpinion{padding:8px 12px;margin-top:6px}#surfaceVotes details{margin-top:6px}
+#repeatCheck{padding:10px 12px;background:#f5f7fa;border-radius:8px}#repeatCheck label{margin:0}#repeatCheck input{font-size:15px;padding:7px}#repeatCheck .cols{grid-template-columns:1fr 1fr}
+#reader [hidden]{display:none!important}
+@media(max-width:960px){.pair{grid-template-columns:1fr;gap:12px}#readMetrics{grid-template-columns:1fr 1fr;row-gap:14px}.bar{flex-wrap:wrap;height:auto}.bar nav{overflow-x:auto}#reader .rhead{min-height:0;font-size:16px}.rpad,.rhead{padding:14px 16px}.rhead select{max-width:62%;font-size:13px}.rhead small{font-size:11px}.rnote{margin:8px 14px 12px}#sheetFrame{margin:10px 12px}#rowPick{margin:10px 12px}#readMetrics>div{padding:0 14px}#readMetrics b{font-size:22px}.readOpinion{padding:9px}.readOpinion div{font-size:17px}.readOpinion small{font-size:11px}.try{gap:6px}.try button{padding:3px 8px}#ruling .calcline{font-size:14px}#top{flex-wrap:wrap}#top:has(+ #tip + #reader:not([hidden])) #reset{display:none}}
+@media(max-width:540px){#proofBox .rhead{display:block}#proofBox small{display:block}#reader .rhead b{font-size:15px}#rowPick button{font-size:12px}#ruling p{font-size:13px}#mode{margin-left:auto}#tabs{justify-content:flex-start;gap:10px}#tabs button{flex-shrink:0;font-size:14px;padding:10px 3px}.rpanel .rhead{padding:10px 15px}}
+

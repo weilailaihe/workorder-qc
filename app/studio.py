@@ -25,7 +25,7 @@ def local_only():
 @app.get('/studio/')
 @app.get('/studio/<name>')
 def page(name='index.html'):
-    if name not in ['index.html','desk.js','files.js','ui.css','qc.js','edge.js','checks.json','measure.csv','study.json']:return fail('无资源',404)
+    if name not in ['index.html','desk.js','files.js','ui.css','qc.js','edge.js','checks.json','measure.csv','study.json','readings.json','reader.js','reader.css']:return fail('无资源',404)
     return send_from_directory(ROOT/'docs',name)
 def assist(data):
     if os.getenv('QC_ALLOW_AI')!='1' or os.environ.get('OPC_URL',MAIN)!=MAIN or not os.getenv('OPC_KEY'):return fail('主站服务未启用，保留本地复算',503)
@@ -63,6 +63,18 @@ def team(action):
     args=request.get_json(silent=True)
     if not isinstance(args,dict):return fail('格式错误')
     if action=='assist':return assist(args)
+    if action=='scan':
+        if role!=0:return fail('请由检验员录入',403)
+        if os.getenv('QC_ALLOW_AI')!='1' or os.environ.get('OPC_URL',MAIN)!=MAIN or not os.getenv('OPC_KEY'):return fail('本机尚未启用主站模型',503)
+        from sheet_service import prepare,read_sheet
+        try:image=prepare(args)
+        except Exception:return fail('需要明确授权并使用单张 JPEG 或 PNG 图片')
+        with lock:
+            t=time.monotonic()
+            if len(calls)+2>12 or sum(t-x<60 for x in calls)+2>3:return fail('双模型需要两个调用名额，已达限额',429)
+            calls.extend([t,t])
+        try:return jsonify(read_sheet(image))
+        except Exception:return fail('网关或读数格式异常，请人工复核，已发出的请求可能计费',502)
     ticket=args.get('ticket','')
     if not isinstance(ticket,str) or not re.fullmatch('[A-Za-z0-9_-]{2,32}',ticket):return fail('协作编号格式无效')
     c=sqlite3.connect(app.config['DB'],timeout=4)
@@ -80,6 +92,13 @@ def team(action):
         if version==0 and d['proof']:return fail('首次登记不能代填复检')
         if version and any(prev['data'][k]!=d[k] for k in ('rows','focus','photo','sample')):return fail('原始证据变更',409)
         if version and len(d['proof'].strip())<8:return fail('缺复检证据')
+        if version and not d['photo'] and len(d['rows'])==1 and ' · 原答 ' in str(d['focus'].get('name','')):
+            m=re.fullmatch(r'量具 [A-Za-z0-9][A-Za-z0-9._-]{1,23} / 复测 ([0-9]{1,6}(?:\.[0-9]{1,6})?) mm，([^。]+)。(.*)',d['proof'],re.S)
+            if not m or len(m[3].strip())<8:return fail('缺少量具编号、复测值或依据')
+            x=Decimal(m[1]);l=Decimal(d['focus']['lo']);h=Decimal(d['focus']['hi'])
+            result='仍然超差，继续隔离' if x<l or x>h else '触及边界，继续复测' if x in (l,h) else '复测在区间内，待主管确认'
+            if m[2]!=result:return fail('复测判据不一致')
+            if version==2 and not l<x<h:return fail('超差或边界测点不得归档',409)
         if version==2 and d!=prev['data']:return fail('主管须审核原版记录',409)
         prev['trail'].append(dict(time=now(),role=roles[role],text=['提交异常','补充证据','模拟归档'][role]))
         prev.update(version=version+1,data=d)

@@ -80,4 +80,7 @@ with tempfile.TemporaryDirectory() as td:
  with patch.dict(os.environ,QC_ALLOW_AI='1',OPC_KEY='dummy',OPC_URL=s.MAIN),patch.object(s,'call',return_value=({'test1':'核查模拟量具','test2':'复测模拟工件'},{'request_id':'demo01'})):
     ok([run(3,0,'assist',measure=m).status_code for _ in range(4)]==[200,200,200,429],'three requests per minute with mock model')
 
+if __name__=='__main__':
+    subprocess.run([sys.executable,'-B','-X','utf8',str(root/'scripts/check_readings.py')],check=True)
+
 

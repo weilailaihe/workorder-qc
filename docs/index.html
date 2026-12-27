@@ -1,11 +1,36 @@
 <!doctype html>
 <html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer">
 <title>工单智检 · 质量复核台</title>
-<link rel="stylesheet" href="ui.css"><body>
-<header><div class="bar"><b class="brand"><i>✓</i> 工单智检</b><nav id="tabs"><button data-tab="order" class="on">工单复核</button><button data-tab="photo">图像检查</button><button data-tab="close">8D 整改</button><button data-tab="test">验证记录</button><button data-tab="value">试用测算</button></nav><small id="mode">本页独立运行</small></div></header>
+<link rel="stylesheet" href="ui.css"><link rel="stylesheet" href="reader.css"><body>
+<header><div class="bar"><b class="brand"><i>✓</i> 工单智检</b><nav id="tabs"><button data-tab="reader" class="on">双模型读表</button><button data-tab="order">工单复核</button><button data-tab="photo">图像检查</button><button data-tab="close">8D 整改</button><button data-tab="test">验证记录</button><button data-tab="value">试用测算</button></nav><small id="mode">本页独立运行</small></div></header>
 <main>
 <div id="top"><div><div class="kicker" id="tag">YC-045　/　轴套精加工　·　模拟工单</div><h1 id="title">外径超差，模型为什么没发现？</h1></div><button id="reset">重新体验 ↻</button></div>
 <p id="tip" role="status" aria-live="polite"></p>
+<section id="reader" hidden>
+<div id="readingStatus" role="status">正在加载脱敏回执…</div>
+<div id="readPanel" hidden>
+<div class="pair">
+<article class="paper"><div class="rhead"><b>原始检测表</b><select aria-label="切换检测表" id="book"></select></div>
+<div id="sheetFrame"><img id="scan" alt="当前检测表原图"><div id="guides"></div></div>
+<div id="rowPick"></div><p class="rnote" id="scanNote"></p></article>
+<article class="rpanel"><div class="rhead"><b id="readingTitle"></b><small id="sourceKind">OpenCSG · 真实回执回放</small></div>
+<div class="rpad">
+<div class="modelrow" id="opinions"></div>
+<div id="ruling" aria-live="polite"></div>
+<div id="sensitivity"><div class="try"><b>试改实测值</b><button id="minus" aria-label="减一微米">−</button><output id="tryValue"></output><button id="plus" aria-label="加一微米">+</button><button id="original">还原</button></div>
+<div id="changeHint"></div></div>
+<button class="primary block" id="send8">将此测点转入 8D 整改 →</button>
+<details id="rawBox"><summary>查看模型原答、请求尾号与用量</summary><div id="answers"></div></details>
+</div></article></div>
+<article id="proofBox"><div class="rhead"><b>1,000 个测点，逐项核对</b><small>125 张合成检测表 · 5 种版式与成像条件</small></div><div id="readMetrics"></div>
+<div class="rpad"><p>同批表上，DeepSeek 深度思考也找到了 331 处超差。按忙时单价估算，深度思考共 1.42 元，两模型常规读表合计 0.52 元。只用一家读数再复算，这批表也能得到相同结果。</p>
+<details id="bench"><summary>对照方法、深度思考与逐行明细</summary><p id="method"></p>
+<div class="choices"><label>筛选结果<select id="filter"><option>所有测点</option><option>两模型都错</option><option>超差</option><option>边界</option><option>转人工</option><option>复算错误</option></select></label><button id="prevPage">上一页</button><button id="nextPage">下一页</button><button id="readCsv">导出 CSV</button></div>
+<small id="count"></small><div class="scrollTable" id="matrix"></div></details>
+<details id="surfaceStudy" hidden><summary>真实工业照片上的模型表现</summary><div id="surfaceText"></div></details>
+<details id="newScan"><summary>如何用自己的检测表？</summary><p>公开页使用合成样表和模型回执，文件不会上传。可在「工单复核」导入自己的 CSV 或 Excel 表。要识别新图片，请启动<a href="https://github.com/weilailaihe/workorder-qc/blob/main/docs/reader.md">本机双模型服务 ↗</a>。</p>
+<div id="imageService" hidden><p>仅接受 M01–M08 八行检测表，字段为测点、公称值、对称公差、实测值，单位 mm。仅限授权脱敏资料。</p><label>检测表照片<input type="file" id="scanFile" accept="image/jpeg,image/png"></label><label>检验员口令<input type="password" id="scanKey" autocomplete="off"></label><label><input type="checkbox" id="authorise"> 同意把此图片发送至 OpenCSG 主站两个模型，并使用本人额度</label><button id="runScan">识别本张表</button><p id="scanResult" role="status"></p></div></details>
+</div></article></div></section>
 <section id="order">
 <div class="grid"><article><h2>01　录入检测数据</h2>
 <div class="inside">
@@ -24,17 +49,20 @@
 </section>
 <section id="photo" hidden><div class="grid photo"><article><h2>对照观察　<span>浏览器本地推理</span></h2><div class="inside">
 <div class="choices"><button data-pic="P003">裂纹 P003</button><button data-pic="P127">正常 P127</button><button data-pic="P252">误报 P252</button></div>
+<div class="choices" id="challengers" hidden><button data-pic="P044">存疑 P044</button><button data-pic="P153">漏判 P153</button></div>
 <canvas id="canvas" width="1100" height="250"></canvas><div id="zoomwrap"><canvas id="zoom" width="680" height="155"></canvas></div><small>右侧加强筋局部放大。框线标出最强亮带的位置，不能确定裂纹边界。</small>
 <label>导入本地 JPG / PNG，最多 8 张<input id="pictures" type="file" multiple accept="image/jpeg,image/png"></label>
 <div id="piclist"></div></div></article>
-<article><h2>工位适用范围</h2><div class="inside"><div id="visual"></div>
+<article><h2>工位适用范围</h2><div class="inside"><div id="surfaceVotes" hidden></div><div id="visual"></div>
 <details><summary>新工位校准与拒判</summary><p>演示样例使用固定双机位拼图。其他来源默认转人工。可用 3 至 8 张同尺寸已知正常拼图估算观察阈值，仅作参考，不解锁自动判定。</p><input type="file" id="refs" multiple accept="image/png,image/jpeg"><p id="adapt"></p></details>
 <button class="primary block" id="addpic">单独生成图像工单 →</button><small>会替换当前演示工单，图像不会混入轴套案例。</small></div></article></div>
 </section>
 <section id="close" hidden><div class="grid report">
 <article><h2>8D 纠正措施报告 <span id="phase">草稿</span></h2><div class="inside"><div id="report"></div><div class="buttons"><button id="word">下载 Word</button><button id="print">打印 / PDF</button><button id="export">导出记录</button></div></div></article>
 <aside><article><h2>历史案例与作业标准</h2><div class="inside"><div id="matches"></div><label>导入本地知识库，TXT / CSV 每行一条<input type="file" id="knowledge" accept=".txt,.csv"></label><small>仅用于检索，不会当作本单证据。</small></div></article>
-<article><h2>分派与复检</h2><div class="inside"><label>当前角色（网页模拟）<select id="role"><option>检验员</option><option>工艺工程师</option><option>质量主管</option></select></label><label>责任岗位<input id="owner" value="精加工工艺组" maxlength="45"></label><label>复检证据或记录编号<textarea id="proof" maxlength="600" placeholder="填写复测记录、量具编号与处置依据"></textarea></label><button class="dark block" id="transition">提交异常</button><div id="trail"></div>
+<article><h2>分派与复检</h2><div class="inside"><label>当前角色（网页模拟）<select id="role"><option>检验员</option><option>工艺工程师</option><option>质量主管</option></select></label><label>责任岗位<input id="owner" value="精加工工艺组" maxlength="45"></label>
+<div id="repeatCheck" hidden><div class="cols"><label>量具编号<input id="instrument" maxlength="24" placeholder="如 G-012"></label><label>复测值 mm<input id="repeatValue" inputmode="decimal" placeholder="保留原始精度"></label></div><strong id="repeatResult" aria-live="polite"></strong></div>
+<label>复检证据或记录编号<textarea id="proof" maxlength="490" placeholder="填写复测记录、量具编号与处置依据"></textarea></label><button class="dark block" id="transition">提交异常</button><div id="trail"></div>
 <details id="localAuth" hidden><summary>本机协作与在线模型</summary><label>本机角色口令<input type="password" id="secret" autocomplete="off"></label><label>协作编号<input id="ticket" value="YC-045"></label><button id="load">读取协作进度</button><button id="ask">授权发送脱敏尺寸并生成模型建议</button><p id="advice"></p></details></div></article></aside></div>
 </section>
 <section id="test" hidden><div class="grid"><article><h2>尺寸核对　/　100 条合成工单</h2><div class="inside"><p>使用同一提示词，将图纸尺寸与实测值发给主站。按整数微米独立生成真值。未明确识别包含转复核，不能当作错误放行。</p>
@@ -55,5 +83,5 @@
 <section id="value" hidden><div class="grid"><article><h2>试用收益计算器　/　假设情景</h2><div class="inside"><p>请用自己的计时数据替换示例参数。未取得实际工厂节省记录。</p><div class="cols" id="inputs"></div><div id="economy"></div><small>有效采用量 × 每单节省时间 × 综合时薪，减去月度成本。未计额外返工、折旧和培训。</small></div></article>
 <article><h2>人工对照实验</h2><div class="inside"><p>100 份模拟尺寸工单。三位参与者使用不同顺序，每人每单只看一次。提交答案后才显示当单真值。页面刷新会清空本次结果。</p>
 <label>匿名参与者<select id="operator"><option>A</option><option>B</option><option>C</option></select></label><div id="exercise"></div><div class="buttons"><button id="start">开始计时</button><button id="log">下载本次记录</button></div><div id="timing"></div></div></article></div></section>
-<footer><span>仅供复核演示，不能作为产品放行依据。请勿使用真实敏感材料。</span><a href="https://github.com/weilailaihe/workorder-qc">项目源码 ↗</a><a href="https://github.com/weilailaihe/workorder-qc/blob/main/NOTICE.md">数据与许可 ↗</a></footer>
-</main><script src="edge.js"></script><script src="qc.js"></script><script src="files.js"></script><script src="desk.js"></script></body></html>
+<footer><span>仅供复核演示，不能作为产品放行依据。请勿使用真实敏感材料。</span><a href="video.html">90 秒演示</a><a href="https://github.com/weilailaihe/workorder-qc">项目源码 ↗</a><a href="https://github.com/weilailaihe/workorder-qc/blob/main/NOTICE.md">数据与许可 ↗</a></footer>
+</main><script src="edge.js"></script><script src="qc.js"></script><script src="files.js"></script><script src="desk.js"></script><script src="reader.js"></script></body></html>

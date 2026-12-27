@@ -9,13 +9,15 @@ const tell=t=>{put('tip',t);if(t){$('tip').scrollIntoView({block:'nearest'})}},g
 function tab(id){
  if(id==='order'&&photo){photo=null;preset('sample');return}if(id==='close'&&!rows.length&&!photo){calculate();if(!rows.length)return}
  document.querySelectorAll('section').forEach(s=>s.hidden=s.id!==id);
- document.querySelectorAll('nav button').forEach((b,i)=>{b.classList.toggle('on',id===b.dataset.tab);if(b.classList.contains('on'))put('title',labels[i])});
+ document.querySelectorAll('nav button').forEach((b,i)=>{b.classList.toggle('on',id===b.dataset.tab);if(b.classList.contains('on'))put('title',i?labels[i-1]:'两家模型都说在范围内，为什么还要复测？')});
  put('tag',id==='order'?'YC-045　/　轴套精加工　·　模拟工单':id==='photo'?'GX433724　/　背光钣金　·　局部复核':id==='close'?(photo?'图像异常':'尺寸异常')+'　/　模拟处置':id==='test'?'验证中心　/　公开数据与合成工单':'试用设计　/　未计入实测收益');
+ if(id==='reader'){put('tag','精加工首检　/　检测表图像复核');window.showReading?.()}
  if(id==='close')renderReport();
  if(id==='photo'&&!pic)loadPic('P003').catch(e=>tell(e.message));
  window.scrollTo(0,0);
 }
 function clearCase(){
+ $('instrument').value='';$('repeatValue').value='';put('repeatResult','');
  stage=0;historyLog=[];proof='';localAdvice='';photo=null;stamp='';$('proof').value='';$('role').selectedIndex=0;put('advice','');$('owner').value='精加工工艺组';
 }
 function inputReset(){
@@ -65,8 +67,9 @@ function showPic(o){
  z.fillStyle='#0d1520';z.fillRect(0,0,680,155);z.drawImage(o.canvas,Math.min(760,Math.max(0,x-170)),Math.min(172,Math.max(0,y-39)),340,78,0,0,680,155);
  let state=!o.known?'新工位 · 转人工':o.warn?'分布偏移 · 转人工':o.signal?'疑似裂纹 · 复核':o.disagree?'信号分歧 · 复核':'未见强亮带 · 复核';
  o.state=state;
+ if(window.renderSurface)window.renderSurface(o);
  html('visual','<b>'+state+'</b><p>'+esc(o.name)+'</p>'+(o.ok?'<div class="line">亮带强度　'+o.light.toFixed(4)+'　/　参考线 0.0640</div><div class="line">树模型排序分　'+o.score.toFixed(3)+'　/　'+edge.threshold+'<br>分布距离　'+o.drift.toFixed(2)+'　/　'+edge.limit.toFixed(2)+'</div>':'<p>画幅不匹配。仅标出局部高对比位置，停用专用阈值。</p>')+
- '<p>'+(o.known?(o.name==='P252'?'已知正常件触发亮带误报，请保留人工复核。':o.name==='P003'?'主站回放 32c1b4 同样提示疑似裂纹。':'正常对照。树模型与局部亮带可能给出相反提示。'):'输入来自未知工位，即使尺寸相同也不作自动分类。')+'</p>'+(cal!==null&&o.ok?'<p>试算校准线 '+cal.toFixed(4)+'，当前亮带'+(o.light>=cal?'达到':'低于')+'该值。</p>':'')+'<small>树模型只作对照，非缺陷概率。亮带法含看过测试样本后的改进。仅适用固定视角。</small>');
+ '<p>'+(o.known?({P252:'已知正常件触发亮带误报，请保留人工复核。',P003:'公开标注为裂纹。两份主站记录可展开核对。',P044:'公开标注为裂纹。DeepSeek 存疑，Qwen 提示裂纹。',P153:'公开标注为裂纹。Qwen 漏判，DeepSeek 提示裂纹。'}[o.name]||'正常对照。树模型与局部亮带可能给出相反提示。'):'输入来自未知工位，即使尺寸相同也不作自动分类。')+'</p>'+(cal!==null&&o.ok?'<p>试算校准线 '+cal.toFixed(4)+'，当前亮带'+(o.light>=cal?'达到':'低于')+'该值。</p>':'')+'<small>树模型只作对照，非缺陷概率。亮带法含看过测试样本后的改进。仅适用固定视角。</small>');
 }
 async function loadPic(id){let turn=++pending;let v=await analyse('data:image/png;base64,'+edge.examples[id].data,id,true);if(turn===pending)showPic(v)}
 document.querySelectorAll('[data-pic]').forEach(b=>b.onclick=guard(()=>loadPic(b.dataset.pic)));
@@ -87,11 +90,22 @@ function lines(){
 }
 const built=['S04 · 轴套外径超差，换量具复测并核对零点。','S07 · 轴套温升，回温后复测，记录温度。','S06 · 冲压钣金透光裂纹，复测加强筋与材料批次。'];
 function refs(){return QC.reference((photo?'冲压钣金表面裂纹 ':'轴套精加工外径尺寸偏差 ')+facts(),built.concat(kb)).map(x=>(x[0]<3?'模拟 ':'导入 L'+(x[0]-2)+' ')+x[1])}
+function isReadOrder(){return !photo&&rows.length===1&&!!focus?.name?.includes(' · 原答 ')}
+function repeatResult(){
+ const v=$('repeatValue').value.trim();
+ if(!/^\d{1,6}(\.\d{1,6})?$/.test(v))return '';
+ const x=Number(v);
+ return x<+focus.lo||x>+focus.hi?'仍然超差，继续隔离':x===+focus.lo||x===+focus.hi?'触及边界，继续复测':'复测在区间内，待主管确认';
+}
+$('repeatValue').oninput=()=>put('repeatResult',repeatResult()||'请输入有效的复测值');
 function renderReport(){
+ $('repeatCheck').hidden=!(isReadOrder()&&stage===1);
+ const extended=stage===2&&isReadOrder()&&/^量具 .*?，(仍然超差|触及边界)/.test(proof);
  put('phase',phases[stage]);html('report',lines().map((l,i)=>'<div class="line"><b>D'+(i+1)+' '+steps[i]+'</b><span>'+esc(l)+'</span></div>').join('')+'<p class="tiny">'+esc(sourceNote())+'</p>');
  html('matches',refs().map(x=>'<div class="line">'+esc(x)+'</div>').join('')+'<small>相似材料供核查，不能证明根因。</small>');
  $('owner').disabled=stage>=2;$('proof').disabled=stage!==1;
  put('transition',['提交异常','送主管审核','确认模拟归档','已归档'][stage]);$('transition').disabled=stage===3;
+ if(extended){put('transition','保留隔离记录，禁止结案');$('transition').disabled=true}
  put('trail',historyLog.map(x=>x.role+' · '+x.text).join(' → '));
  $('localAuth').hidden=!host;
 }
@@ -117,6 +131,12 @@ $('transition').onclick=guard(async()=>{
  if(role!==roles[stage])throw Error('请由'+roles[stage]+'处理本步骤');
  if(!owner)throw Error('请填写责任岗位');
  if(stage===1&&note.length<8)throw Error('缺少有效复检记录，请至少填写 8 个字符');
+ if(stage===1&&isReadOrder()){
+   const code=$('instrument').value.trim(),r=repeatResult();
+   if(!/^[A-Za-z0-9][A-Za-z0-9._-]{1,23}$/.test(code)||!r)throw Error('请填写量具编号及复测值');
+   note='量具 '+code+' / 复测 '+$('repeatValue').value.trim()+' mm，'+r+'。'+note;
+ }
+ if(stage===2&&isReadOrder()&&!/^量具 .*?，复测在区间内/.test(proof))throw Error('仍需隔离或复测，不能结案');
  let action={time:new Date().toISOString(),role,text:phases[stage+1]};
  if(host&&($('secret').value||stamp)){
   if(stamp&&stamp!==$('ticket').value)throw Error('协作编号变更，请重新载入');
@@ -158,7 +178,7 @@ async function loadData(){
  study=await (await fetch('study.json')).json();
 }
 if(host)put('mode','本机版 · 支持口令协作');
-preset('sample');loadData().catch(()=>tell('验证记录加载失败。请从在线页或本机服务打开，尺寸复算仍可用。'));
+preset('sample');tab('reader');loadData().catch(()=>tell('验证记录加载失败。请从在线页或本机服务打开，尺寸复算仍可用。'));
 
 
 
