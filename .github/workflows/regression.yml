@@ -29,6 +29,7 @@ jobs:
           node --check docs/desk7.js
           node --check docs/trace71.js
           python -B -X utf8 scripts/check71.py
+          python -B -X utf8 scripts/replay_batch71.py
           node --check docs/texture7.js
           python -B -X utf8 scripts/check7.py
           python -B -X utf8 scripts/replay7.py

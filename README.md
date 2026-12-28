@@ -4,7 +4,11 @@
 
 模型把 20.004 mm 判在公差内，图纸下限却是 20.005 mm。工单智检把这 1 微米的差异追溯到原表，再记录同一张工单上的两次复测。
 
-## 7.0　第一次复测仍然触限，主管能直接归档吗？
+## 7.1　第一次复测仍然触限，主管能直接归档吗？
+
+[评审指南和架构图](docs/acceptance71.md) · [两笔主站调用凭证](https://weilailaihe.github.io/workorder-qc/desk7.html#trace) · [图像筛查阈值实验](https://weilailaihe.github.io/workorder-qc/evidence7.html#vision71)
+
+在本机实时流程中，检验员可以核对读数、继续或中止。已提交的请求 ID 用于防止重复建单，同一份模型记录只能创建一张工单。新增 8D 首检事实核查，历史模型回复单次加规则为 192/200，缺失时按另一顺序补查一次后为 196/200。属于同批回放，未对新增规则进行独立盲测。
 
 [操作工作台](https://weilailaihe.github.io/workorder-qc/desk7.html) · [逐单看失败记录](https://weilailaihe.github.io/workorder-qc/evidence7.html) · [安装、模型接入与复核方法](docs/workflow7.md)
 

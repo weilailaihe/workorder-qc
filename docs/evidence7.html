@@ -22,13 +22,18 @@
 <tr><td>同批抽取，单独审核</td><td>34 / 40</td><td>34 / 40（85%）</td><td>0</td></tr>
 <tr><td>旧版不同措辞，独立回归</td><td>309 / 320</td><td>311 / 320（97.19%）</td><td>0</td></tr></tbody></table></div>
 <p>两种顺序差距从 4.5 个百分点缩小至 2 个百分点。首组仍低于 97% 目标。规则按已知模板改进，本轮属于开发集复盘。历史审核实验使用 DeepSeek，在线工作流的千问审核未计入这张表。</p>
-<a href="audit71.json" download>下载分段命中和遗漏</a></article>
+<div class="notice"><b>缺失时补查一次，能恢复多少？</b><p>只对无有效返回的批次，回放同组另一顺序的历史答复。有效答复即使答错也不替换。正序起步需补查两组，倒序起步需补查一组，两条路径最终都完全匹配 196 / 200（98%）。同一组 4 份两次均无有效结果，全部转人工。</p>
+这是按已知材料改进规则后的回放实验，使用同一批报告和原先的回复。尚无新盲测证明线上达到 98%。</div>
+<a href="audit71.json" download>下载分段命中和遗漏</a>　<a href="retry71.json" download>下载补查明细</a></article>
 <article id="vision71"><h2>看清误判去了哪一类</h2>
 <p>每行是实际类别，每列是预测类别。对角线是分类正确的样本。召回率的分母包含筛查时需要人工复核的图片。</p>
 <h3>冷轧钢板 · 634 张留出图</h3><div class="scroll" id="plate71"></div>
 <h3>剥线端子 · 300 张历史图像重测</h3><div class="scroll" id="wire71"></div>
 <p>仅用导体轮廓突变和纹理做分层五折评估。同类按文件名时间段分块，每折排除相邻两张，未按工厂隔离。旧图参与过算法设计，不能视为新增独立样本。</p>
 <p>若优先复核预测异常或最高得分低于 0.70 的图片，需要先看 238 / 300 张，其中含正常件 77 张。剩下的 62 张中仍有 5 张断股和 1 张散股。所有图片都要人工确认。</p>
+<label>优先复核阈值 <b id="pct71">70%</b>　调高阈值，观察漏排与工作量如何变化
+<input id="risk71" type="range" min="35" max="100" step="5" value="70"></label>
+<div class="notice" id="riskSummary">正在读取逐图记录…</div>
 <a href="wire71.json" download>下载线束逐图记录</a>　<a href="vision7.json" download>下载钢板逐图记录</a></article>
 <div class="two"><article><h2>钢板留出图　560 / 634</h2><p>按文件编号划分，排除上一版测试集，重新训练。相同划分的基础特征判对 559 张。浅坑多判对 3 张，油斑少判对 7 张。126 张触发复核提示，分母仍包括它们。</p><p>另用 150 张不同来源的 NEU 图，137 张触发提示。这些图不能代替正常良品对照。</p><a href="vision7.json" download>下载混淆矩阵与图片摘要</a></article>
 <article><h2>直接让云模型看困难图</h2><p>线束困难子集及对照共 150 张，可解析 134 张，其中判对 88 张。钢板 36 张，可解析 33 张，判对 5 张。</p><p>定向选样、类别和输入方式都有差别，不能与本地留出集直接比较。云模型只作排查参考，不能负责放行。</p><a href="desk7.html#eye">打开图像复核</a></article></div>
@@ -56,6 +61,16 @@ async function matrix71(id,url,names){
  cm.forEach((row,i)=>{r=t.insertRow();r.insertCell().textContent=names[i];row.slice(0,names.length).forEach((n,j)=>{let c=r.insertCell();c.textContent=n;if(i===j)c.style.cssText='color:#13634c;background:#e5f6ef;font-weight:700';else if(n>=5)c.style.cssText='color:#a51c29;background:#fff1ef'});r.insertCell().textContent=(100*row[i]/row.reduce((x,y)=>x+y,0)).toFixed(1)+'%'});
  area.append(t)}catch{area.textContent='请通过 HTTP 打开或下载原始数据。'}
 }
+fetch('wire71.json').then(r=>r.json()).then(({records})=>{
+ const control=el('risk71')
+ function update(){
+  const priority=records.filter(x=>x.guess!==0||x.confidence<control.value/100)
+  const missed=records.filter(x=>x.guess===0&&x.y!==0&&x.confidence>=control.value/100)
+  el('pct71').textContent=control.value+'%'
+  el('riskSummary').textContent='先看 '+priority.length+' / 300 张，其中正常 '+priority.filter(x=>x.y===0).length+' 张。后看 '+(300-priority.length)+' 张，其中仍有 '+missed.length+' 张异常。排序不代表放行。'
+ }
+ control.oninput=update;update()
+}).catch(()=>el('riskSummary').textContent='无法加载记录，请下载逐图明细。')
 matrix71('plate71','vision7.json',['夹杂','凹痕','油斑','浅坑','冲孔','线性划痕','花斑']);
 matrix71('wire71','wire71.json',['正常','断股','散股'])
 </script></body></html>
