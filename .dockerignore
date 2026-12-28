@@ -1,0 +1,15 @@
+**
+!app/
+!app/*.py
+!app/requirements.txt
+!app/*.json
+!docs/
+!docs/**
+app/local_key.py
+app/platform*.json
+app/eval*.json
+app/trial*.json
+app/visit*.json
+**/*.key
+**/*.db*
+**/.env*

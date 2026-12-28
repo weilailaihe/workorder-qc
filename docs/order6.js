@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id),put=(id,v)=>$(id).textContent=v,html=(id
 const box=v=>'<div class="note6">'+e(v)+'</div>',unit=(k,v)=>'<div class="unit"><b>'+e(k)+'</b><div>'+e(v)+'</div></div>';
 const kpis=items=>'<div class="kpis">'+items.map(([k,v])=>'<div>'+e(k)+'<b>'+e(v)+'</b></div>').join('')+'</div>';
 const status=s=>put('notice6',s),err=x=>status(x.message||'请检查输入');
-const local=['localhost','127.0.0.1'].includes(location.hostname)&&location.pathname.startsWith('/studio/');
+const local=['localhost','127.0.0.1'].includes(location.hostname)&&location.port==='5191'&&location.pathname.startsWith('/studio/');
 const get=async f=>{let r=await fetch(f,{signal:AbortSignal.timeout(25000)});if(!r.ok)throw Error('未能加载 '+f);return r.json()};
 const labels={H:'超上限',L:'低于下限',B:'边界复测',N:'区间内','?':'待补拍'};
 const names=['检验','追因','8D 草稿','审核','复测'];

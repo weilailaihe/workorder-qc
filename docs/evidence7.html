@@ -1,0 +1,34 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工单智检 · 实测与失败记录</title><link rel="stylesheet" href="desk7.css"></head>
+<body><header><div class="wrap nav"><a class="brand" href="desk7.html">工单智检</a><nav><a href="desk7.html">工作台</a><a href="video.html">90 秒演示</a><a href="summary7.json" download>下载摘要</a><a href="results7.json" download>脱敏记录</a></nav></div></header>
+<main class="wrap">
+<p class="red">07　/　测试与证据</p><h1>先看失败的工单</h1>
+<p>10 个新工位，240 张程序生成的工单。逐单核对偏差、取证行号和 8D 八段是否齐全。检查无法判定根因是否正确。</p>
+<div class="three"><article><small>首批　·　160 张</small><div class="metric">140 / 160</div>首次通过 87.50%。20 张另行重跑后恢复 18 张，首批成绩不变。</article>
+<article><small>新批　·　同工位换题</small><div class="metric">77 / 80</div>分模型排队并限制重试次数。3 张因格式、校验或超时中止。</article>
+<article><small>本机服务　·　流式接口</small><div class="metric">32 / 32</div>首批 18 / 32。调整后另测 31 张文字单和同一张图片单，完成耗时中位数 34.85 秒。</article></div>
+<article><div class="row"><h2>按工位复核</h2><select id="stations" aria-label="选择工位"><option value="">全部工位</option></select><select id="kind" aria-label="选择结果"><option value="failed">首次未通过</option><option value="all">全部记录</option></select></div>
+<p id="count" aria-live="polite">正在读取脱敏记录…</p><div class="scroll"><table><thead><tr><th>工单</th><th>工位</th><th>预期判定</th><th>首次结果</th><th>单独重试</th></tr></thead><tbody id="rows"></tbody></table></div>
+<small>H 超上限，L 低于下限，B 恰好触限，N 在区间内部。new 为首批，frozen 为调整后新批。内部重试计入该次任务。</small></article>
+<div class="two"><article><h2>24 张同题对照</h2><table><thead><tr><th>处理方式</th><th>数字</th><th>取证</th><th>结构</th><th>同时通过</th></tr></thead><tbody id="compare"></tbody></table>
+<p>来自首批前 24 张。单次请求有解析与连接失败。后两组共享前序输出，未观察到新增排查卡或审核的独立增益。</p></article>
+<article><h2>报告排序会改变结果吗？</h2><p>另生成 200 份模拟报告，注入改写尺寸、虚构隔离、提前签批等错误。审核需完整指出所有问题段落，不能多报。</p><p>每组四份时答对 181 份，8 份无有效结果。组内倒序再测答对 190 份，4 份无有效结果。相同报告不会重复计作新样本。抽取其中 40 份单独送审，34 份完全匹配。</p><a href="desk7.html#bench">启动人工复核计时</a></article></div>
+<div class="two"><article><h2>钢板留出图　560 / 634</h2><p>按文件编号划分，排除上一版测试集，重新训练。相同划分的基础特征判对 559 张。浅坑多判对 3 张，油斑少判对 7 张。126 张触发复核提示，分母仍包括它们。</p><p>另用 150 张不同来源的 NEU 图，137 张触发提示。这些图不能代替正常良品对照。</p><a href="vision7.json" download>下载混淆矩阵与图片摘要</a></article>
+<article><h2>直接让云模型看困难图</h2><p>线束困难子集及对照共 150 张，可解析 134 张，其中判对 88 张。钢板 36 张，可解析 33 张，判对 5 张。</p><p>定向选样、类别和输入方式都有差别，不能与本地留出集直接比较。云模型只作排查参考，不能负责放行。</p><a href="desk7.html#eye">打开图像复核</a></article></div>
+<article><h2>一张工单用了多少钱？</h2><p>主站回放样例使用千问 3.8 Flash 检验与审核、DeepSeek V4.1 Flash 追因和起草。四次请求合计 2,527 词元，20.86 秒，按测试单价估算 0.00623 元。</p>
+<p>全部测试记录含 1,965 次请求，319 次限流，1,631 次返回用量，共 1,260,789 词元。按用量估算约 2.91 元，实际结算以平台为准。主站记录不证明赛事社区认定。</p>
+<a href="demo7.json" download>下载单笔记录</a>　<a href="https://github.com/weilailaihe/workorder-qc/blob/main/scripts/replay7.py">离线重算脚本</a></article>
+<p class="fine">数据为模拟工单和公开工业图像。无企业试用、真实节时或跨厂泛化结论。</p>
+</main><script>
+const el=id=>document.getElementById(id);
+function row(id,vals){let r=el(id).insertRow();for(let v of vals)r.insertCell().textContent=v}
+fetch('results7.json').then(r=>r.json()).then(data=>{
+ const s=el('stations'),k=el('kind'),names=['单次生成','单次加复算','分工起草','再加排查卡','再加审核'];
+ for(let t of new Set(data.orders.map(o=>o.station)))s.add(new Option(t,t));
+ data.summary.comparison.forEach((v,i)=>row('compare',[names[i],...v]));
+ function draw(){el('rows').replaceChildren();let g=data.orders.filter(o=>!s.value||o.station===s.value),f=g.filter(o=>!o.score[3]);
+ el('count').textContent=g.length+' 张工单中，有 '+f.length+' 张首次未通过。';
+ for(let o of k.value==='all'?g:f)row('rows',[o.id,o.station,o.truth.codes.join(' · '),o.score[3]?'通过':o.error||'未通过',o.retest===null?'—':o.retest?'通过':'未通过'])}
+ k.onchange=s.onchange=draw;draw()
+}).catch(()=>el('count').textContent='无法加载明细，请使用本地服务或下载脱敏记录。')
+</script></body></html>

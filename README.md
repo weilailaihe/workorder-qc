@@ -1,8 +1,26 @@
 # 工单智检 · 制造业质量异常分析助手
 
-**[在线试用](https://weilailaihe.github.io/workorder-qc/)**　·　[90 秒演示](https://weilailaihe.github.io/workorder-qc/video.html)　·　[五种读表方法与复测记录](docs/bench.md)　·　[下载源码](https://github.com/weilailaihe/workorder-qc/archive/refs/heads/main.zip)
+**[在线试用](https://weilailaihe.github.io/workorder-qc/desk7.html)**　·　[90 秒演示](https://weilailaihe.github.io/workorder-qc/video.html)　·　[五种读表方法与复测记录](docs/bench.md)　·　[下载源码](https://github.com/weilailaihe/workorder-qc/archive/refs/heads/main.zip)
 
 模型把 20.004 mm 判在公差内，图纸下限却是 20.005 mm。工单智检把这 1 微米的差异追溯到原表，再记录同一张工单上的两次复测。
+
+## 7.0　第一次复测仍然触限，主管能直接归档吗？
+
+[操作工作台](https://weilailaihe.github.io/workorder-qc/desk7.html) · [逐单看失败记录](https://weilailaihe.github.io/workorder-qc/evidence7.html) · [安装、模型接入与复核方法](docs/workflow7.md)
+
+打开 YC-007，选择签收，再用首轮读数送审。主管只能退回。补充第二轮记录后，比较两个区间，再决定是否归档。公开版使用模拟数据和脱敏回放。本机运行 start7.cmd 或 docker compose up --build，打开 http://127.0.0.1:5197/，可分别用检验员、工程师和主管账号操作同一张工单。付费调用默认关闭。
+
+| 可复核的结果 | 边界 |
+| --- | --- |
+| 100 张模拟单完成两轮复测，恢复 600 个版本 | 300 次越权和 100 次风险归档被拒绝，只验证程序规则 |
+| 10 个新工位，首批 140/160 通过，新批 77/80 | 人工构造的工单，检查数字、行号和八段结构。重试单列 |
+| 32 次本机 HTTP 实测，首次完成 18 次，调整后新批完成 32 次 | 第二批耗时中位数 34.85 秒，含排队时间 |
+| 200 份模拟报告，181 份完整找对问题段落 | 调换顺序后 190 份通过，仍需人工核对 |
+| 钢板图像 560/634，基线 559/634 | 126 张提示人工复核，油斑类别退步 |
+
+[主站调用样例](docs/demo7.json) · [测试摘要](docs/summary7.json) · [脱敏记录](docs/results7.json) · [钢板混淆矩阵](docs/vision7.json) · [离线重算](scripts/replay7.py)
+
+主站调用与赛区认定分开核实。360 张排查卡是模拟案例。原型不自动签批，不控制生产，不声称已有工厂实测收益。
 
 ## 6.0　同一张铰孔检验表，一行偏大，一行偏小
 

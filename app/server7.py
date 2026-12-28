@@ -1,0 +1,232 @@
+"""Local single-site service. Bind to loopback. Never publish this service as GitHub Pages."""
+import os,sys,secrets,sqlite3,json,io,datetime as dt,time,uuid,math,threading
+from pathlib import Path
+from contextlib import closing
+from flask import redirect,Flask,request,jsonify,send_from_directory,send_file,Response
+from work7 import pipeline,normalize,inspect_rows,pack,Stop,convert
+from team6 import parse_order
+from flow5 import text
+from gateways import MAIN,access,current
+from meter7 import Meter
+from werkzeug.security import generate_password_hash,check_password_hash
+from functools import wraps
+from collections import defaultdict,deque
+from openpyxl import Workbook
+
+DOC=Path(__file__).resolve().parents[1]/'docs'
+ROLE=['检验员','工艺工程师','质量主管']
+PROFILES=['inspect','process','review']
+STAGES={'签收':('待签收',1,'整改中'),'送审':('整改中',1,'待复核'),'退回':('待复核',2,'整改中'),'归档':('待复核',2,'已归档')}
+def now():return dt.datetime.now(dt.timezone.utc).isoformat(timespec='seconds')
+def database(path):
+    db=sqlite3.connect(path,timeout=8)
+    db.row_factory=sqlite3.Row
+    db.executescript('''CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,rev INTEGER NOT NULL,data TEXT NOT NULL);
+    CREATE TABLE IF NOT EXISTS history(id TEXT,rev INTEGER,data TEXT NOT NULL,PRIMARY KEY(id,rev));
+    CREATE TABLE IF NOT EXISTS draft(id TEXT PRIMARY KEY,data TEXT NOT NULL);
+    PRAGMA user_version=1;''')
+    return db
+def readings(rows,checks):
+    if type(checks)!=list or len(checks)!=len(rows):raise ValueError('必须复测全部行')
+    result=[]
+    for i,((lo,hi,_),r) in enumerate(zip(rows,checks)):
+        if not isinstance(r,dict):raise ValueError('缺复测')
+        v=convert(r['value'],'mm')
+        u=convert(r['u'],'um')
+        ok=convert(lo,'mm')<v-u and v+u<convert(hi,'mm')
+        result.append(dict(row=i+1,value=r['value'],u=r['u'],ok=ok))
+    return result
+def change(db,id,role,p):
+    action=p['action']
+    if action=='创建':
+        if role!=0:raise PermissionError
+        rows=normalize(p['rows'])
+        v=inspect_rows(rows)
+        if all(r['code']=='N' for r in v):raise ValueError('无异常或边界测点')
+        id='YC-'+uuid.uuid4().hex[:10].upper()
+        due=dt.date.fromisoformat(p['due']).isoformat()
+        obj=dict(id=id,rev=0,station=text(p['station'],32),issue=text(p['issue'],80),rows=rows,decision=v,
+            state='待签收',assignee='process',due=due,created=now(),trail=[],checks=[],rounds=[],reviewer='review')
+        if p.get('draftId'):
+            d=db.execute('SELECT data FROM draft WHERE id=?',(p['draftId'],)).fetchone()
+            if not d:raise ValueError('找不到模型记录')
+            saved=json.loads(d[0])
+            if saved['rows']!=rows or saved['station']!=obj['station'] or saved['note']!=obj['issue']:raise ValueError('原表或备注已改变，请重新分析')
+            obj['ai']=saved
+        message='指派工艺工程师，截止 '+due
+    else:
+        state,actor,target=STAGES[action]
+        if actor!=role:raise PermissionError
+        row=db.execute('SELECT data FROM orders WHERE id=?',(id,)).fetchone()
+        if not row:raise ValueError('工单不存在')
+        obj=json.loads(row[0])
+        if obj['rev']!=p.get('rev') or obj['state']!=state:raise Stop('版本冲突或流程不允许，请刷新')
+        message=text(p['comment'],400)
+        if action=='送审':
+            checks=readings(obj['rows'],p['checks'])
+            record=text(p['record'],50)
+            if any(z['record']==record for z in obj['rounds']):raise ValueError('复测记录号已用')
+            obj['rounds'].append(dict(record=record,gauge=text(p['gauge'],40),method=text(p['method'],140),checks=checks,at=now(),comment=message))
+            obj['checks']=checks
+        if action=='归档' and (not obj['rounds'] or not all(c['ok'] for c in readings(obj['rows'],obj['checks']))):
+            raise Stop('复测区间触限或证据不完整，只能退回')
+        obj['state']=target
+    obj['rev']+=1
+    obj['updated']=now()
+    obj['trail'].append(dict(rev=obj['rev'],action=action,actor=PROFILES[role],role=ROLE[role],at=obj['updated'],comment=message))
+    args=(id,obj['rev'],pack(obj))
+    db.execute('INSERT INTO history VALUES(?,?,?)',args)
+    db.execute('INSERT OR REPLACE INTO orders VALUES(?,?,?)',args)
+    return obj
+
+def sheet(rows):
+    wb=Workbook()
+    s=wb.active;s.title='整改台账'
+    s.append(['工单号','工位','异常','当前状态','到期','复测轮数','负责人','版本','建单时间','更新时间'])
+    checks=wb.create_sheet('复测记录')
+    checks.append(['工单号','记录号','量具','方法','行号','实测 mm','U μm','区间在限内'])
+    log=wb.create_sheet('版本操作')
+    log.append(['工单号','版本','动作','角色','时间','意见'])
+    for o in rows:
+        s.append([o[k] for k in ['id','station','issue','state','due']]+[len(o['rounds']),o['assignee'],o['rev'],o['created'],o['updated']])
+        for r in o['rounds']:
+            for c in r['checks']:checks.append([o['id'],r['record'],r['gauge'],r['method'],c['row'],c['value'],c['u'],str(c['ok'])])
+        for e in o['trail']:log.append([o['id']]+[e[k] for k in ['rev','action','role','at','comment']])
+    from openpyxl.utils import get_column_letter
+    for ws in wb:
+        ws.freeze_panes='A2'
+        ws.auto_filter.ref=ws.dimensions
+        for row in ws:
+            for c in row:
+                if isinstance(c.value,str):c.data_type='s'
+                ws.column_dimensions[get_column_letter(c.column)].width=25
+    b=io.BytesIO();wb.save(b);b.seek(0)
+    return b
+
+def create_app(folder,keys=None,test_meter=None):
+    os.environ.setdefault('OPC_URL',MAIN)
+    folder=Path(folder);folder.mkdir(exist_ok=True,parents=True)
+    path=folder/'workflow.sqlite'
+    with closing(database(path)):pass
+    cap=float(os.environ.get('QC_CAP','0'))
+    if not math.isfinite(cap) or not 0<=cap<=12:raise ValueError('预算须在0至12元')
+    meter=test_meter or Meter(folder/'meter.sqlite',cap,{'live':cap})
+    if keys is None:
+        keys=[os.environ.get('QC_ROLE_'+str(i)) or secrets.token_urlsafe(18) for i in range(3)]
+        for i,k in enumerate(keys):
+            if not os.getenv('QC_ROLE_'+str(i)):print(ROLE[i],k,flush=True)
+    if len(set(keys))!=3 or min(map(len,keys))<14:raise ValueError('角色密码需独立且至少14字符')
+    hashes=[generate_password_hash(k) for k in keys]
+    app=Flask(__name__,static_folder=None)
+    app.config['MAX_CONTENT_LENGTH']=530000
+    tokens={}
+    fails=defaultdict(deque)
+    def auth(f):
+        @wraps(f)
+        def wrapped(*args,**kwargs):
+            role,expiry=tokens.get(request.headers.get('X-Session'),(-1,0))
+            if expiry<time.monotonic():return jsonify(error='请先登录'),401
+            return f(role,*args,**kwargs)
+        return wrapped
+    @app.before_request
+    def guard():
+        if request.host.split(':')[0] not in ('127.0.0.1','localhost'):return jsonify(error='只允许本机'),403
+        if request.method=='POST' and (request.headers.get('Origin')!=request.host_url.rstrip('/') or not request.is_json):return jsonify(error='需同源请求'),403
+    @app.after_request
+    def protect(r):
+        r.headers['Cache-Control']='no-store'
+        r.headers['X-Content-Type-Options']='nosniff'
+        r.headers['X-Frame-Options']='DENY'
+        return r
+    @app.errorhandler(ValueError)
+    @app.errorhandler(TypeError)
+    @app.errorhandler(KeyError)
+    @app.errorhandler(PermissionError)
+    @app.errorhandler(Stop)
+    def fail(e):
+        if isinstance(e,PermissionError):return jsonify(error='当前账号无权执行'),403
+        if isinstance(e,Stop):return jsonify(error=str(e)),409
+        return jsonify(error='请核查必填项、正值、重复测点、单位、记录号和日期'),400
+    @app.get('/')
+    def home():return redirect('/studio/desk7.html')
+    @app.get('/studio/')
+    @app.get('/studio/<name>')
+    def file(name='desk7.html'):
+        return send_from_directory(DOC,name)
+    @app.post('/v7/login')
+    def login():
+        i=PROFILES.index(request.json['user'])
+        q=fails[i]
+        while q and q[0]<time.monotonic()-60:q.popleft()
+        if len(q)>=8:return jsonify(error='稍后再试'),429
+        if not check_password_hash(hashes[i],text(request.json['password'],150)):
+            q.append(time.monotonic());return jsonify(error='账号或口令错误'),401
+        sid=secrets.token_urlsafe(28)
+        tokens[sid]=(i,time.monotonic()+3600)
+        return jsonify(sid=sid,role=i,online=bool(access() and os.getenv('QC_ALLOW_AI')=='1' and cap>0),route=current())
+    @app.post('/v7/logout')
+    def logout():
+        tokens.pop(request.headers.get('X-Session'),None)
+        return jsonify(ok=True)
+    @app.get('/v7/orders')
+    @app.get('/v7/<kind>')
+    @auth
+    def listing(role,kind='orders'):
+        with closing(database(path)) as db:
+            if kind=='version':
+                q=db.execute('SELECT data FROM history WHERE id=? AND rev=?',(request.args['id'],int(request.args['rev']))).fetchone()
+                return jsonify(json.loads(q[0]) if q else None)
+            rows=[json.loads(r[0]) for r in db.execute('SELECT data FROM orders ORDER BY rowid DESC')]
+        if kind=='ledger.xlsx':
+            return send_file(sheet(rows),download_name='quality.xlsx',as_attachment=True)
+        return jsonify(rows)
+    @app.post('/v7/change')
+    @auth
+    def action(role):
+        with closing(database(path)) as db,db:
+            db.execute('BEGIN IMMEDIATE')
+            return jsonify(change(db,request.json.get('id'),role,request.json))
+    @app.post('/v7/live')
+    @auth
+    def live(role):
+        if role!=0:raise PermissionError
+        if request.json.get('consent') is not True:raise PermissionError
+        item=parse_order(request.json)
+        job=uuid.uuid4().hex
+        def stream():
+            events=[]
+            try:
+                def invoke(*args):
+                    try:return meter.call(job,'live',*args)
+                    except (json.JSONDecodeError,TimeoutError,ConnectionError):
+                        return meter.call(job,'live',*args)
+                for event in pipeline(item,invoke):
+                    events.append(event)
+                    if event['step']=='ready':
+                        results=next(x for x in events if x['step']=='compute')
+                        data=dict(station=item['station'],note=item['note'],rows=results['rows'],events=events)
+                        with closing(database(path)) as db,db:db.execute('INSERT INTO draft VALUES(?,?)',(job,pack(data)))
+                        event['draftId']=job
+                    yield pack(event)+'\n'
+            except Exception as e:
+                yield pack(dict(step='stop',error=str(e) if isinstance(e,Stop) else '调用中断或返回无效，未完成交接'))+'\n'
+        return Response(stream(),mimetype='application/x-ndjson')
+    return app
+if __name__=='__main__':
+    directory=Path(os.getenv('QC_HOME',str(Path.home()/'.workorder-qc')))
+    if len(sys.argv)>1:
+        cmd,name=sys.argv[1:]
+        a=directory/'workflow.sqlite';b=Path(name)
+        if cmd=='restore':a,b=b,a
+        if cmd not in ('restore','backup') or not a.is_file() or b.exists():raise SystemExit('请指定存在的源和空白目标，恢复前请先停止服务并移开原库')
+        b.parent.mkdir(parents=True,exist_ok=True)
+        with closing(sqlite3.connect(a)) as src,closing(sqlite3.connect(b)) as dest:
+            if src.execute('PRAGMA integrity_check').fetchone()[0]!='ok' or not src.execute("SELECT 1 FROM sqlite_master WHERE name='history'").fetchone():raise SystemExit('无效数据库')
+            src.backup(dest)
+    else:
+        app=create_app(directory)
+        print('http://127.0.0.1:5197/studio/desk7.html',flush=True)
+        if os.getenv('QC_CONTAINER')=='1':
+            from waitress import serve
+            serve(app,host='0.0.0.0',port=5197,threads=6,max_request_body_size=530000)
+        else:app.run(host='127.0.0.1',port=5197,threaded=True)

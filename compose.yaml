@@ -1,0 +1,16 @@
+services:
+  qc:
+    build: .
+    ports:
+      - "127.0.0.1:5197:5197"
+    volumes:
+      - qc-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+volumes:
+  qc-data: {}
