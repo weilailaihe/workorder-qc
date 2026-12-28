@@ -25,6 +25,8 @@ def local_only():
 @app.get('/studio/')
 @app.get('/studio/<name>')
 def page(name='index.html'):
+    if name in ('order.html','order6.js','order6.css','panel6.js','steel6.js','steel6.json','evidence6.json','sample6.json','glare6.json','light6.json','shift6.json','photos6.json','trials6.json','review6.json','shelf6.json','check6.json','trace6.json','audit6.js','fresh6.json','jury6.json','compare6.json','cost6.json','unseen6.json','observations6.json') or re.fullmatch(r'steel6-[0-6]\.jpg',name):
+        return send_from_directory(ROOT/'docs',name)
     if not re.fullmatch(r'K[0-9]{2}\.jpg',name) and name not in ['flow.html','flow.js','flow.css','input5.jpg','report5.json','sample5.json','forms5.json','reviews5.json','runs5.json','retest5.json','audit.js','lab.js','lab.css','cases4.json','audit4.json','index.html','desk.js','files.js','ui.css','qc.js','edge.js','checks.json','measure.csv','study.json','readings.json','reader.js','reader.css','station.js','station.css','round3.json','R00.jpg','R04.jpg','R08.jpg','R09.jpg','R13.jpg','R17.jpg','R44.jpg','R65.jpg','R14.jpg','tesseract.min.js','worker.min.js','tesseract-core-lstm.wasm.js','eng.traineddata.gz','video.html','demo.mp4']:return fail('无资源',404)
     return send_from_directory(ROOT/'docs',name)
 def assist(data):
@@ -67,9 +69,9 @@ def team(action):
     if role is None:return fail('角色口令错误',403)
     args=request.get_json(silent=True)
     if not isinstance(args,dict):return fail('格式错误')
-    if action=='flow':
+    if action in ('flow','whole'):
         from service5 import live
-        return live(args,role,calls,lock,fail)
+        return live(args,role,calls,lock,fail,action=='whole')
     if action=='review':
         if role!=2 or args.get('consent') is not True:return fail('主管授权后方可调用',403)
         if os.getenv('QC_ALLOW_AI')!='1' or os.environ.get('OPC_URL',MAIN)!=MAIN or not os.getenv('OPC_KEY'):return fail('主站服务未启用',503)

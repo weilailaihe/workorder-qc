@@ -84,6 +84,7 @@ if __name__=='__main__':
     subprocess.run([sys.executable,'-B','-X','utf8',str(root/'scripts/check_readings.py')],check=True)
     subprocess.run([sys.executable,'-B','-X','utf8',str(root/'scripts/check_v3.py')],check=True)
     subprocess.run([sys.executable,'-B','-X','utf8',str(root/'scripts/test_audit.py')],check=True)
-    subprocess.run([sys.executable,'-B','-X','utf8',str(root/'scripts/test_flow5.py')],check=True)
+    for check in ('test_flow5.py','test6.py'):
+        subprocess.run([sys.executable,'-B','-X','utf8',str(root/'scripts'/check)],check=True)
 
 

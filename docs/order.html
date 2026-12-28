@@ -1,0 +1,29 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>工单智检 · 整单复核</title><link rel="stylesheet" href="flow.css?v=601"><link rel="stylesheet" href="order6.css?v=601"></head>
+<body><header><div class="wrap"><a class="logo" href="./"><b>✓</b> 工单智检</a><nav><button id="a0" class="selected">整单复核</button><button id="a1">钢板识别</button><button id="a3">报告核查</button><button id="a2">验证记录</button><a href="flow.html">单点追因</a><a href="video.html">90 秒视频</a></nav><span id="context6">本地计算 · 无需登录</span></div></header>
+<main class="wrap"><section id="lot">
+<div class="title"><div><small id="tag">工单 QC-007　/　模拟首检</small><h1 id="headline">一张表，两种偏差，能归为同一原因吗？</h1></div>
+<div class="bar"><select aria-label="回放工单" id="case6" title="切换时会重置当前复测演练，请先导出记录"><option value="0">QC-007 · 双向超差</option><option value="1">QC-003 · 外圆磨削</option><option value="2">QC-001 · 轴套精车</option><option value="3">S1206 · 原表与回执</option><option value="4">QC-052 · 初次失败</option><option value="5">QC-052 · 补写复审</option></select><button id="reset6">重看</button><button id="edit6">录入新单</button><button id="doc6" class="red">导出 8D</button></div></div>
+<form id="form6" hidden autocomplete="off"><article><div class="fields"><label>工位<input id="station6" maxlength="32" required></label><label>输入<select id="mode6"><option value="order">测点表</option><option value="text">仅异常描述</option></select></label></div>
+<div id="numbers6"><label>每行填下限、上限、实测值（毫米），以逗号、空格或制表符分隔。可直接粘贴 Excel 三列，最多 12 行。<textarea id="csv6" rows="5"></textarea></label></div>
+<div id="image6" hidden><div class="fields"><label>上传四行原表，不选则用 S1206<input id="file6" type="file" accept="image/png,image/jpeg"></label><label>表号<input id="serial6" maxlength="5" value="S1206"></label><label>列序<select id="seq6"><option>HXLN</option><option>NLHX</option><option>XNLH</option><option>LHNX</option><option>NXHL</option><option>HXNL</option><option>LNXH</option><option>XLHN</option></select></label></div>原表须与 S1206 同版，H 上限、X 实测、L 下限、N 公称。增强结果仅供比对。</div>
+<label>脱敏异常与缺失证据<textarea id="note6" required maxlength="350"></textarea></label>
+<div id="remote6" hidden><label><input type="checkbox" id="call6"> 本次使用 OpenCSG 主站（脱敏内容会发送给模型，最多 9 次请求，可能计费）</label><div class="fields" id="secrets6" hidden><label>本机检验员口令<input type="password" id="key6" autocomplete="off"></label><label><input id="plus6" type="checkbox"> 高风险时使用 Max，需服务端另行授权</label></div></div>
+<button class="red">开始复核</button> <button type="button" id="cancel6">取消编辑</button> <span id="hint6">本地运行公差复算、资料检索和规则草稿，原始数据留在浏览器。</span></article></form>
+<div id="notice6" role="status"></div><div class="layout"><article id="sheet6"></article><article id="work6"></article></div>
+<details id="receipts"><summary>查看调用和处理记录</summary><button id="json6">下载 JSON</button><pre id="events6"></pre></details>
+</section>
+<section id="vision" hidden><div class="title"><div><small>冷轧钢板　/　浏览器实时推理</small><h1>换一张钢板图，现场检查缺陷类型</h1></div><button id="again6">重新推理</button></div>
+<div class="layout"><article><div class="row6"><h2>相机图块</h2><select aria-label="样张" id="photos6"></select></div><img id="pic6" alt="待复核的冷轧钢板表面"><label>选择 400 × 400 的冷轧表面图块<input id="upload6" type="file" accept="image/png,image/jpeg"></label></article><article id="prediction6" aria-live="polite"></article></div></section>
+<section id="results6" hidden><div class="title"><div><small>盲测与对照　/　逐案证据</small><h1>看清模型在哪些场景会失手</h1></div><button id="down6">下载汇总</button></div><div id="groups6" class="bar"></div><div id="stats6"></div></section>
+<section id="risk6" hidden>
+<div class="title"><div><small>320 份合成报告　/　原文核查</small><h1>报告中的哪一句缺少证据？</h1></div>
+<div class="bar"><label>工单 J<input id="lookup6" type="number" min="6000" max="6319" value="6002" aria-label="报告编号"></label><button id="jump6" disabled>查看</button><button id="random6" disabled>随机换一份</button></div></div>
+<div class="layout"><article><div class="row6"><h2>原始证据</h2><span class="tag6" id="tally6">按首次作答计分</span></div>
+<p id="auditFacts"></p><p id="auditContext"></p>
+<table><thead><tr><th>行</th><th>下限</th><th>上限</th><th>实测 mm</th></tr></thead><tbody id="raw6"></tbody></table>
+<p class="sub6">超上限、低于下限、刚好触及边界都需要复核。协调复核不等于承担责任。</p>
+<div class="note6" role="status" id="feedback6">正在准备案例…</div><div id="answers6"></div></article>
+<article><h2>逐段选择，允许多选或不选</h2><div id="parts6"></div><button id="judge6" class="red under6" disabled>核对答案和两份模型意见</button>
+<p class="sub6">答案由模拟报告的改写位置确定。主站意见为历史回放，可能漏报或多报。</p></article></div></section>
+<footer><span>分析仅供人工复核，不能替代检验、签批或放行。</span><a href="./">一微米案例 ↗</a><a href="https://github.com/weilailaihe/workorder-qc/blob/main/docs/order6.md">方法与源代码 ↗</a></footer></main>
+<script src="files.js"></script><script src="steel6.js"></script><script src="panel6.js"></script><script src="order6.js?v=601"></script><script src="audit6.js"></script></body></html>

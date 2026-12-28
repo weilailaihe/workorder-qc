@@ -33,11 +33,13 @@ def bounded(reserve,request=gateway):
                 if attempt or 'EOF' not in str(err) or 'CERTIFICATE' in str(err):raise
                 time.sleep(3)
     return invoke
-def live(args,role,calls,lock,fail):
+def live(args,role,calls,lock,fail,whole=False):
     if role!=0:return fail('仅检验员可创建分析任务',403)
     if args.get('consent') is not True:return fail('需要单次授权',403)
     if os.getenv('QC_ALLOW_AI')!='1' or os.getenv('OPC_URL',MAIN)!=MAIN or not os.getenv('OPC_KEY'):return fail('主站未启用，仍可使用本机复算',503)
-    try:obj=validate(args)
+    if whole:
+        from team6 import parse_order,order_events
+    try:obj=parse_order(args) if whole else validate(args)
     except Exception:return fail('请核对表号、列序、读数、工位和脱敏描述')
     advanced=args.get('advanced') is True
     if advanced and os.getenv('QC_ADVANCED')!='1':return fail('未启用向量模型及 Max，请取消增强选项',403)
@@ -53,7 +55,8 @@ def live(args,role,calls,lock,fail):
             yield payload(dict(step='hold',error='本机已有任务运行，请稍后重试'));return
         try:
             yield payload(dict(step='start',advanced=advanced))
-            for event in workflow(obj,invoke,advanced):yield payload(event)
+            run=order_events if whole else workflow
+            for event in run(obj,invoke,advanced):yield payload(event)
         except Stop as exc:yield payload(dict(step='hold',error=str(exc)))
         except Exception:yield payload(dict(step='hold',error='网关、超时或返回格式异常。保留已核资料，已发请求可能计费。'))
         finally:_gate.release()
