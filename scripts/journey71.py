@@ -59,7 +59,7 @@ def check():
         mark('分工核验')
         tap('#stage0');pause(850);tap('#stage3');pause(1400)
         mark('反证试验')
-        tap('#stage4');pause(1500);tap('#pick1')
+        tap('#stage4');pause(1500);p.screenshot(path=OUT/'evidence.png');tap('#pick1')
         expect(p.locator('#phase')).to_contain_text('补写取证')
         pause(1300);tap('#nextStep');pause(1100)
         mark('一微米')
@@ -100,7 +100,7 @@ def check():
         assert not errors,errors
         v=p.video
         ctx.close()
-        v.path().rename(OUT/'journey.webm')
+        Path(v.path()).rename(OUT/'journey.webm')
         (OUT/'cuts.json').write_text(json.dumps(cuts,ensure_ascii=False),'utf8')
         browser.close()
     server.shutdown()
