@@ -89,6 +89,13 @@ $('pictures').onchange=guard(e=>readPhotos(e,false));$('refs').onchange=guard(e=
 $('addpic').onclick=guard(()=>{if(!pic)throw Error('请先选择图片');clearCase();photo={name:pic.name,state:pic.state,known:pic.known,x:pic.x,y:pic.y};rows=[];sample=false;$('owner').value='冲压工艺组';tab('close')});
 function facts(){return photo?photo.name+' · '+photo.state+'。预览图候选位置 ('+photo.x+', '+photo.y+')，需对照原件。':rows.length+' 个测点，超差 '+rows.filter(r=>r.out).length+' 个，边界 '+rows.filter(r=>r.border).length+' 个。'+focus.name+' 实测 '+focus.value+' mm，允许 '+focus.lo+' 至 '+focus.hi+' mm，'+focus.kind+(focus.out?' '+focus.delta+' mm':'')+'。'}
 function lines(){
+ if(!photo&&focus?.flow5){
+   const v=focus.flow5.draft.slice();
+   v[0]=$('owner').value+'牵头。'+v[0];
+   v[1]=facts();if(proof)v[5]=proof+(met?gaugeNote(met):'');
+   v[7]=stage===3?'已模拟归档，无生产放行效力。':'仍待人工复核。'+v[7];
+   return v;
+ }
  let problem=photo?'核查光照、表面反射与真实缺陷，原因待定。':'核查量具零点、工件温度与刀具磨损，原因待定。';
  return [$('owner').value+'牵头，质量人员复核。',facts(),'标识并暂缓流转，确认同批范围。',problem,photo?'改变照明角度复拍，检查同一部位。':'换校准量具复测，核对定位面和加工记录。',proof?(proof+(met?gaugeNote(met):'')):'待补充复测记录、方法及依据。',photo?'固化工位参考样张和光照检查。':'建立首件和换刀后的复测清单。',stage===3?'模拟归档，保留证据。无生产放行效力。':'主管核对证据与效果后才可归档。'];
 }
@@ -114,7 +121,7 @@ function renderReport(){
  html('trail',historyLog.map((x,i)=>'<p><b>'+String(i+1).padStart(2,'0')+'　'+esc(x.role)+'</b><br>'+esc(x.text)+'</p>').join(''));
  $('localAuth').hidden=!host;
 }
-function sourceNote(){return (photo?'图像候选定位，原图未上传。':sample?'D02 尾号 92c8fd。R03 主站 8D 回执 73c942 可在验证页核对。':'输入来自当前尺寸记录。')+'本页由规则起草，须人工复核。'}
+function sourceNote(){if(!photo&&focus?.flow5)return (focus.flow5.sample?'主站回放':'本机分析')+' · 回执尾号 '+focus.flow5.trace+' · 模型意见待核 '+focus.flow5.reason;return (photo?'图像候选定位，原图未上传。':sample?'D02 尾号 92c8fd。R03 主站 8D 回执 73c942 可在验证页核对。':'输入来自当前尺寸记录。')+'本页由规则起草，须人工复核。'}
 function allLines(){return ['工单智检　/　8D 复核报告　·　'+phases[stage],sourceNote(),...lines().map((l,i)=>'D'+(i+1)+' '+steps[i]+'　'+l),'参考材料（仅供复核）',...refs(),localAdvice,...historyLog.map(x=>x.time+' '+x.role+' '+x.text),'本演示报告不能用于生产放行。']}
 $('owner').onchange=renderReport;
 $('knowledge').onchange=guard(async e=>{let f=e.target.files[0];if(!f||f.size>150000)throw Error('知识库上限 150 KB');if(stage>=2)throw Error('已送审，不能修改引用');kb=(await f.text()).split(/\r?\n/).map(x=>x.trim().slice(0,200)).filter(Boolean).slice(0,500);renderReport();tell('已在本页加载 '+kb.length+' 条资料。')});
@@ -231,7 +238,22 @@ async function loadData(){
  study=await (await fetch('study.json')).json();
 }
 if(host)put('mode','本机版 · 支持口令协作');
-preset('sample');tab('reader');loadData().catch(()=>tell('验证记录加载失败。请从在线页或本机服务打开，尺寸复算仍可用。'));
+preset('sample');tab('reader');
+if(new URLSearchParams(location.search).get('handoff')==='5'){
+ try{
+  const input=JSON.parse(sessionStorage.getItem('qcFlow5'));
+  const {row,draft,trace,sample:play,reason}=input;
+  if(!Array.isArray(draft)||draft.length!==8||!draft.every(s=>typeof s==='string'&&s.length<=390)||typeof trace!=='string'||typeof reason!=='string'||!row||typeof row.name!=='string')throw Error();
+  if(![row.lo,row.hi,row.value].every(s=>typeof s==='string'&&/^[0-9]{1,4}[.][0-9]{3}$/.test(s)))throw Error();
+  const [l,h,x]=[row.lo,row.hi,row.value].map(s=>Math.round(+s*1000));
+  if(!(l>0&&h>l&&x>0&&(x<=l||x>=h)))throw Error();
+  const delta=Math.max(0,l-x,x-h);
+  calculate([{name:row.name,lo:row.lo,hi:row.hi,value:row.value,kind:x>h?'超上限':x<l?'低于下限':'边界复测',ratio:(2*x-l-h)/(h-l),out:!!delta,border:!delta,delta:(delta/1000).toFixed(3),flow5:{draft,trace,sample:!!play,reason}}]);
+  $('ticket').value='QC-'+Date.now().toString(36);tab('close');sessionStorage.removeItem('qcFlow5');history.replaceState(null,'',location.pathname);
+  tell('已带入选中测点、审核意见和待核草稿。请检验员核对原图后提交。');
+ }catch{tell('交接资料不完整，请返回协作分析重新选择。')}
+}
+loadData().catch(()=>tell('验证记录加载失败。请从在线页或本机服务打开，尺寸复算仍可用。'));
 
 
 

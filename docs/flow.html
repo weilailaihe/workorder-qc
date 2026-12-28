@@ -1,0 +1,24 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="referrer" content="no-referrer"><title>工单智检 · 协作复核</title><link rel="stylesheet" href="flow.css?v=501"></head>
+<body><header><div class="wrap"><a class="logo" href="./"><b>✓</b> 工单智检</a><nav><button id="flowTab" class="selected">协作复核</button><button id="studyTab">独立盲测</button><a href="./">原始工单</a><a href="video.html">90 秒演示</a></nav><span id="place">公开回放</span></div></header>
+<main class="wrap">
+<div id="inside">
+<div class="title"><div><small id="tag5">首件检验　 /　 S1206　 /　 模拟数据</small><h1 id="head5">实测超过上限 5 微米，下一步查什么？</h1></div><div id="tools"><button id="again">重放过程</button><button id="export5">导出证据</button><button id="new5" class="red">分析新工单</button></div></div>
+<div id="status5" role="status"></div>
+<div id="newPanel" hidden><h2>新建分析任务</h2>
+<div id="openHelp" hidden><p>公开站不保存模型密钥。可在<a href="./">原始工单</a>中用本地 OCR 处理新表，或下载本机版运行实时模型。</p><a href="https://github.com/weilailaihe/workorder-qc/blob/main/docs/flow.md">查看本机启动方法 ↗</a></div>
+<form id="editor" hidden>
+<div class="fields"><label>输入方式<select id="way"><option value="sheet">四行表图片</option><option value="manual">尺寸测点</option><option value="incident">现场异常描述</option></select></label><label>工位<input id="station5" required maxlength="30" value="轴套精车"></label><label>检验员口令<input id="pass5" required type="password" autocomplete="off"></label></div>
+<div class="fields" id="imageFields"><label>图片 · 不选则使用 S1206<input type="file" accept="image/jpeg,image/png" id="img5"></label><label>表号<input id="serial5" value="S1206" maxlength="5"></label><label>原表列序<select id="order5"></select></label><label>核查行<select id="index5"><option>1</option><option>2</option><option>3</option><option>4</option></select></label></div>
+<div id="mmFields" class="fields" hidden><label>下限 mm<input id="low5" value="20.005"></label><label>上限 mm<input id="high5" value="20.045"></label><label>实测 mm<input id="value5" value="20.004"></label></div>
+<label>脱敏事实与缺失记录<textarea id="note5" maxlength="350" required>换刀后首件轴径异常，零位记录和刀补日志待核，尚无复测记录。</textarea></label>
+<p>图片须为类似 S1206 的四行四列数字表，列序 N 公称、L 下限、H 上限、X 实测，标注 mm 或 um。建议先下载<a href="input5.jpg" download>示例表</a>，尺寸手录保留三位小数。</p>
+<label><input id="advanced5" type="checkbox"> 增强协作 · 使用向量检索及千问 Max，须本机启用</label>
+<label><input id="allow5" type="checkbox" required> 确认材料已经脱敏，授权将本次输入提交 OpenCSG 主站，最多 9 次模型请求，消耗本人额度</label>
+<button type="submit" class="red" id="submit5">启动实时分析</button></form></div>
+<div id="rail"></div>
+<div class="split"><article id="facts5"></article><article id="response5"></article></div>
+<div id="receipt5"></div>
+</div>
+<div id="study5" hidden><div class="title"><div><small>可复核数据　 /　 合成样本　 /　 OpenCSG 主站</small><h1>哪些判断需要交还给人？</h1></div><a href="report5.json" download>下载汇总 ↓</a></div><div id="scores5"></div></div>
+<footer>仅供质量人员复核。模型无权批准、修改设备参数或放行产品。<a href="https://github.com/weilailaihe/workorder-qc/blob/main/docs/flow.md">方法与源代码 ↗</a></footer>
+</main><script src="files.js"></script><script src="flow.js?v=501"></script></body></html>

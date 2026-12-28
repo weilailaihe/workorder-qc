@@ -25,7 +25,7 @@ def local_only():
 @app.get('/studio/')
 @app.get('/studio/<name>')
 def page(name='index.html'):
-    if not re.fullmatch(r'K[0-9]{2}\.jpg',name) and name not in ['audit.js','lab.js','lab.css','cases4.json','audit4.json','index.html','desk.js','files.js','ui.css','qc.js','edge.js','checks.json','measure.csv','study.json','readings.json','reader.js','reader.css','station.js','station.css','round3.json','R00.jpg','R04.jpg','R08.jpg','R09.jpg','R13.jpg','R17.jpg','R44.jpg','R65.jpg','R14.jpg','tesseract.min.js','worker.min.js','tesseract-core-lstm.wasm.js','eng.traineddata.gz','video.html','demo.mp4']:return fail('无资源',404)
+    if not re.fullmatch(r'K[0-9]{2}\.jpg',name) and name not in ['flow.html','flow.js','flow.css','input5.jpg','report5.json','sample5.json','forms5.json','reviews5.json','runs5.json','retest5.json','audit.js','lab.js','lab.css','cases4.json','audit4.json','index.html','desk.js','files.js','ui.css','qc.js','edge.js','checks.json','measure.csv','study.json','readings.json','reader.js','reader.css','station.js','station.css','round3.json','R00.jpg','R04.jpg','R08.jpg','R09.jpg','R13.jpg','R17.jpg','R44.jpg','R65.jpg','R14.jpg','tesseract.min.js','worker.min.js','tesseract-core-lstm.wasm.js','eng.traineddata.gz','video.html','demo.mp4']:return fail('无资源',404)
     return send_from_directory(ROOT/'docs',name)
 def assist(data):
     if os.getenv('QC_ALLOW_AI')!='1' or os.environ.get('OPC_URL',MAIN)!=MAIN or not os.getenv('OPC_KEY'):return fail('主站服务未启用，保留本地复算',503)
@@ -51,6 +51,11 @@ def valid(d):
     if not d['rows'] or d['focus'] not in d['rows']:return False
     for r in d['rows']:
         if not isinstance(r,dict) or not all(isinstance(r.get(k),str) and re.fullmatch(r'\d{1,7}\.\d{2,6}',r[k]) for k in ['lo','hi','delta','value']):return False
+        if 'flow5' in r:
+            z=r['flow5']
+            if not isinstance(z,dict) or set(z)!={'draft','trace','sample','reason'} or type(z['sample'])!=bool:return False
+            if not isinstance(z['draft'],list) or len(z['draft'])!=8 or not all(isinstance(s,str) and 0<len(s)<=390 for s in z['draft']):return False
+            if not isinstance(z['trace'],str) or len(z['trace'])>150 or not isinstance(z['reason'],str) or len(z['reason'])>500:return False
         l,h,v,e=[Decimal(r[k]) for k in ('lo','hi','value','delta')]
         if l>=h or max(0,l-v,v-h)!=e or r.get('out')!=(e>0) or r.get('border')!=(v in [l,h]):return False
         if r.get('kind')!=('超上限' if v>h else '低于下限' if v<l else '边界复测' if v in [l,h] else '区间内'):return False
@@ -62,6 +67,9 @@ def team(action):
     if role is None:return fail('角色口令错误',403)
     args=request.get_json(silent=True)
     if not isinstance(args,dict):return fail('格式错误')
+    if action=='flow':
+        from service5 import live
+        return live(args,role,calls,lock,fail)
     if action=='review':
         if role!=2 or args.get('consent') is not True:return fail('主管授权后方可调用',403)
         if os.getenv('QC_ALLOW_AI')!='1' or os.environ.get('OPC_URL',MAIN)!=MAIN or not os.getenv('OPC_KEY'):return fail('主站服务未启用',503)
