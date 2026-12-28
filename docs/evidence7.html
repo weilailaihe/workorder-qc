@@ -2,6 +2,7 @@
 <title>工单智检 · 实测与失败记录</title><link rel="stylesheet" href="desk7.css"></head>
 <body><header><div class="wrap nav"><a class="brand" href="desk7.html">工单智检</a><nav><a href="desk7.html">工作台</a><a href="video.html">90 秒演示</a><a href="summary7.json" download>下载摘要</a><a href="results7.json" download>脱敏记录</a></nav></div></header>
 <main class="wrap">
+<div class="actions"><a class="button hot" href="desk7.html#trace">逐单核对主站回执</a><a href="#audit71">审核对照</a><a href="#vision71">工业图像矩阵</a></div>
 <p class="red">07　/　测试与证据</p><h1>先看失败的工单</h1>
 <p>10 个新工位，240 张程序生成的工单。逐单核对偏差、取证行号和 8D 八段是否齐全。检查无法判定根因是否正确。</p>
 <div class="three"><article><small>首批　·　160 张</small><div class="metric">140 / 160</div>首次通过 87.50%。20 张另行重跑后恢复 18 张，首批成绩不变。</article>
@@ -13,6 +14,22 @@
 <div class="two"><article><h2>24 张同题对照</h2><table><thead><tr><th>处理方式</th><th>数字</th><th>取证</th><th>结构</th><th>同时通过</th></tr></thead><tbody id="compare"></tbody></table>
 <p>来自首批前 24 张。单次请求有解析与连接失败。后两组共享前序输出，未观察到新增排查卡或审核的独立增益。</p></article>
 <article><h2>报告排序会改变结果吗？</h2><p>另生成 200 份模拟报告，注入改写尺寸、虚构隔离、提前签批等错误。审核需完整指出所有问题段落，不能多报。</p><p>每组四份时答对 181 份，8 份无有效结果。组内倒序再测答对 190 份，4 份无有效结果。相同报告不会重复计作新样本。抽取其中 40 份单独送审，34 份完全匹配。</p><a href="desk7.html#bench">启动人工复核计时</a></article></div>
+<article id="audit71"><h2>规则能查出哪些模型漏掉的断言？</h2>
+<p>把报告中的实测值与首检表逐项比较，并标记缺少证据的责任认定、已执行措施及签批。下表重放同一批历史模型回复，无有效回复的任务仍计失败。</p>
+<div class="scroll"><table><thead><tr><th>报告组</th><th>原审核模型</th><th>模型加规则</th><th>无有效返回</th></tr></thead><tbody>
+<tr><td>随机分组，每组四份</td><td>181 / 200</td><td>192 / 200（96%）</td><td>8</td></tr>
+<tr><td>同组倒序</td><td>190 / 200</td><td>196 / 200（98%）</td><td>4</td></tr>
+<tr><td>同批抽取，单独审核</td><td>34 / 40</td><td>34 / 40（85%）</td><td>0</td></tr>
+<tr><td>旧版不同措辞，独立回归</td><td>309 / 320</td><td>311 / 320（97.19%）</td><td>0</td></tr></tbody></table></div>
+<p>两种顺序差距从 4.5 个百分点缩小至 2 个百分点。首组仍低于 97% 目标。规则按已知模板改进，本轮属于开发集复盘。历史审核实验使用 DeepSeek，在线工作流的千问审核未计入这张表。</p>
+<a href="audit71.json" download>下载分段命中和遗漏</a></article>
+<article id="vision71"><h2>看清误判去了哪一类</h2>
+<p>每行是实际类别，每列是预测类别。对角线是分类正确的样本。召回率的分母包含筛查时需要人工复核的图片。</p>
+<h3>冷轧钢板 · 634 张留出图</h3><div class="scroll" id="plate71"></div>
+<h3>剥线端子 · 300 张历史图像重测</h3><div class="scroll" id="wire71"></div>
+<p>仅用导体轮廓突变和纹理做分层五折评估。同类按文件名时间段分块，每折排除相邻两张，未按工厂隔离。旧图参与过算法设计，不能视为新增独立样本。</p>
+<p>若优先复核预测异常或最高得分低于 0.70 的图片，需要先看 238 / 300 张，其中含正常件 77 张。剩下的 62 张中仍有 5 张断股和 1 张散股。所有图片都要人工确认。</p>
+<a href="wire71.json" download>下载线束逐图记录</a>　<a href="vision7.json" download>下载钢板逐图记录</a></article>
 <div class="two"><article><h2>钢板留出图　560 / 634</h2><p>按文件编号划分，排除上一版测试集，重新训练。相同划分的基础特征判对 559 张。浅坑多判对 3 张，油斑少判对 7 张。126 张触发复核提示，分母仍包括它们。</p><p>另用 150 张不同来源的 NEU 图，137 张触发提示。这些图不能代替正常良品对照。</p><a href="vision7.json" download>下载混淆矩阵与图片摘要</a></article>
 <article><h2>直接让云模型看困难图</h2><p>线束困难子集及对照共 150 张，可解析 134 张，其中判对 88 张。钢板 36 张，可解析 33 张，判对 5 张。</p><p>定向选样、类别和输入方式都有差别，不能与本地留出集直接比较。云模型只作排查参考，不能负责放行。</p><a href="desk7.html#eye">打开图像复核</a></article></div>
 <article><h2>一张工单用了多少钱？</h2><p>主站回放样例使用千问 3.8 Flash 检验与审核、DeepSeek V4.1 Flash 追因和起草。四次请求合计 2,527 词元，20.86 秒，按测试单价估算 0.00623 元。</p>
@@ -31,4 +48,14 @@ fetch('results7.json').then(r=>r.json()).then(data=>{
  for(let o of k.value==='all'?g:f)row('rows',[o.id,o.station,o.truth.codes.join(' · '),o.score[3]?'通过':o.error||'未通过',o.retest===null?'—':o.retest?'通过':'未通过'])}
  k.onchange=s.onchange=draw;draw()
 }).catch(()=>el('count').textContent='无法加载明细，请使用本地服务或下载脱敏记录。')
+async function matrix71(id,url,names){
+ const area=el(id);try{
+ const cm=(await (await fetch(url)).json()).cm;
+ let t=document.createElement('table'),r=t.insertRow();
+ for(let s of ['标注 / 预测',...names,'召回率']){let th=document.createElement('th');th.textContent=s;r.append(th)}
+ cm.forEach((row,i)=>{r=t.insertRow();r.insertCell().textContent=names[i];row.slice(0,names.length).forEach((n,j)=>{let c=r.insertCell();c.textContent=n;if(i===j)c.style.cssText='color:#13634c;background:#e5f6ef;font-weight:700';else if(n>=5)c.style.cssText='color:#a51c29;background:#fff1ef'});r.insertCell().textContent=(100*row[i]/row.reduce((x,y)=>x+y,0)).toFixed(1)+'%'});
+ area.append(t)}catch{area.textContent='请通过 HTTP 打开或下载原始数据。'}
+}
+matrix71('plate71','vision7.json',['夹杂','凹痕','油斑','浅坑','冲孔','线性划痕','花斑']);
+matrix71('wire71','wire71.json',['正常','断股','散股'])
 </script></body></html>
