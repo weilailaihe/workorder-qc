@@ -59,27 +59,28 @@ async function save(p){let o=sid?await api('change',p):simulate(p);active=o.id;m
 function requireFields(ids){return Object.fromEntries(ids.map(k=>{let value=$(k).value.trim();if(!value)throw Error('请补充所有字段');return [k,value]}))}
 function trial(){
  show(`<h2>模型说在公差内，你怎么看？</h2><p>模拟轴套外径，下限 20.005 mm，上限 20.025 mm。<a href="index.html">查看两份原始意见 ↗</a></p>${field('x','实测值 · mm','20.004')}<div class="actions">${btn('recalc','独立复算',true)}${btn('edge','试试边界')}</div><div id="result"></div>`);
- click('recalc',()=>{let row=normalize([['20.005','20.025',$('x').value.trim(),'mm']])[0],v=verdict([row])[0];$('result').innerHTML=`<div class="notice">${labels[v.code]} · 超出 ${v.delta} μm<br>${v.code==='N'?'本测点位于区间内，其他测点仍需核对。':'请核查量具校准和测量不确定度，不能据此自动放行。'}</div>`+(v.code==='N'?'':btn('createFrom','填入新工单'));if($('createFrom'))click('createFrom',()=>create([row],'轴套精车','外径待复核'))});click('edge',()=>{$('x').value='20.005';$('recalc').click()})
+ click('recalc',()=>{let row=normalize([['20.005','20.025',$('x').value.trim(),'mm']])[0],v=verdict([row])[0];$('result').innerHTML=`<div class="notice">${labels[v.code]} · ${v.code==='B'?'恰在限值':v.code==='N'?'未超限':'超出 '+v.delta+' μm'}<br>${v.code==='N'?'本测点位于区间内，其他测点仍需核对。':'请核查量具校准和测量不确定度，不能据此自动放行。'}</div>`+(v.code==='N'?'':btn('createFrom','填入新工单'));if($('createFrom'))click('createFrom',()=>create([row],'轴套精车','外径待复核'))});click('edge',()=>{$('x').value='20.005';$('recalc').click()})
 }
 function eventsUI(events){
  const steps=['retrieve','compute','inspect','engineer','writer','review'],titles=['案例检索','独立复算','补证检查','工艺追因','8D 起草','独立审核'];
- return '<div class="steps">'+steps.map((s,i)=>`<span class="${events.some(e=>e.step===s)?'done':''}">${titles[i]}</span>`).join('')+'</div>'+events.map(e=>{let traces=(e.traces||[]).map(t=>`${esc(t.model)} · ${t.tokens} tokens · ${t.ms} ms · 约 ¥${Number(t.yuan||0).toFixed(5)} · 尾号 ${esc(t.tail)}`).join(' / ');let msg=e.error||e.missing||e.common||e.reason||e.draft?.[1]||e.cards?.[0]?.source||e.result?.draft?.[7]||'查看证据';return `<details><summary>${titles[steps.indexOf(e.step)]||({ready:'待人工复核',read:'读表',stop:'暂停'}[e.step]||'记录')}　${esc(msg)}</summary><small>${traces}</small><pre>${esc(JSON.stringify(e,null,2))}</pre></details>`}).join('')
+ return '<div class="steps">'+steps.map((s,i)=>`<span class="${events.some(e=>e.step===s)?'done':''}">${titles[i]}</span>`).join('')+'</div>'+events.map(e=>{let traces=(e.traces||[]).map(t=>`${esc(t.model)} · ${t.tokens} tokens · ${t.ms} ms · 约 ¥${Number(t.yuan||0).toFixed(5)} · 尾号 ${esc(t.tail)}`).join(' / ');let msg=e.error||e.missing||e.common||e.reason||e.draft?.[1]||e.cards?.[0]?.source||e.result?.draft?.[7]||'查看证据';return `<details><summary>${titles71[e.step]||titles[steps.indexOf(e.step)]||({ready:'待人工复核',read:'读表',stop:'暂停'}[e.step]||'记录')}　${esc(msg)}</summary>${brief71(e)}<small>${traces}</small><details><summary>阶段原始字段</summary><pre>${esc(JSON.stringify(e,null,2))}</pre></details></details>`}).join('')
 }
 function create(rows=[['97.525','97.575','97.586'],['83.500','83.540','83.491']],station='阀体铰孔',issue='更换工装后，首检尺寸方向相反'){
  if(local&&!sid)return login();
  if(sid&&role!==0)throw Error('请使用检验员账号创建');
- let draftId='',fileMode=false;
- show(`<h2>新建异常工单</h2><small>${sid?'检验员提交后指派给工艺工程师':'公开演练只保存在此浏览器，请勿录入真实数据'}</small>${field('station','工位',station)}${field('issue','异常描述 · 最多 80 字',issue)}<label>下限、上限、实测、单位（mm / μm / cm）<textarea id="rows" rows="3">${esc(rows.map(r=>r.join(', ')+', mm').join('\n'))}</textarea></label>${field('due','整改截止日期',date(2),'date')}<div class="actions">${btn('check','本地复算')}${btn('send','提交并分派',true)}</div>${online?'<details><summary>使用主站或已配置的社区模型</summary>可选 <a href="input5.jpg" target="_blank">S1206 格式图</a>（HXLN，≤350 KB，读表会替换测点）<input type="file" id="raw" accept="image/png,image/jpeg"><label><input id="allow" type="checkbox"> 本次同意发送脱敏数据并使用服务端额度</label>'+btn('run','实时协作')+'</details>':''}<div id="preview"></div>`);
+ let draftId='',requestId=crypto.randomUUID();
+ show(`<h2>新建异常工单</h2><small>${sid?'检验员提交后指派给工艺工程师':'公开演练只保存在此浏览器，请勿录入真实数据'}</small>${sid?'':'<p><a id="sheet71" href="#trace">导入检测表示例</a>　<a id="steel71" href="#eye">上传钢板图</a></p>'}${field('station','工位',station)}${field('issue','异常描述 · 最多 80 字',issue)}<label>下限、上限、实测、单位（mm / μm / cm）<textarea id="rows" rows="3">${esc(rows.map(r=>r.join(', ')+', mm').join('\n'))}</textarea></label>${field('due','整改截止日期',date(2),'date')}<div class="actions">${btn('check','本地复算')}${btn('send','提交并分派',true)}</div>${online?'<details><summary>使用主站或已配置的社区模型</summary>可选 <a href="input5.jpg" target="_blank">S1206 格式图</a>（HXLN，≤350 KB，读表会替换测点）<input type="file" id="raw" accept="image/png,image/jpeg"><label><input id="allow" type="checkbox"> 本次同意发送脱敏数据并使用服务端额度</label>'+btn('run','实时协作')+'</details>':''}<div id="preview"></div>`);
+ for(const key of ['sheet71','steel71'])if($(key))$(key).onclick=()=>modal.close();
  const data=()=>{let d=requireFields(['station','issue','rows','due']);if(d.issue.length>80||d.station.length>32)throw Error('工位最多32字，描述最多80字');return {...d,rows:d.rows.split(/\n/).map(s=>{let r=s.trim().split(/[,，\s]+/);return r.length===3?r.concat('mm'):r})}};
  click('check',()=>{let a=normalize(data().rows);$('preview').innerHTML=rowTable({rows:a,decision:verdict(a)})});
- click('send',()=>{let d=data();normalize(d.rows);return save({...d,draftId,action:'创建'})});
+ click('send',()=>{let d=data();normalize(d.rows);return save({...d,draftId,requestId,action:'创建'})});
  if(online)click('run',async()=>{
   if(!$('allow').checked)throw Error('请授权本次调用');
-  const d=data(),f=$('raw').files[0],o={mode:'order',station:d.station,note:d.issue,consent:true};
+  const d=data(),f=$('raw').files[0],o={mode:'order',station:d.station,note:d.issue,consent:true,checkpoint:true};
   if(f){if(f.size>350000)throw Error('图片过大');o.mode='sheet';o.serial='S1206';o.order='HXLN';o.image=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}else o.rows=normalize(d.rows);
-  $('run').disabled=$('send').disabled=true;$('allow').checked=false;$('preview').innerHTML='正在处理，本次回执按阶段更新…';draftId='';
-  try{const response=await api('live',o);let history=[],rest='';for await(const chunk of response.body.pipeThrough(new TextDecoderStream())){rest+=chunk;let lines=rest.split('\n');rest=lines.pop();for(let line of lines){if(!line)continue;let v=JSON.parse(line);history.push(v);if(v.step==='ready'){draftId=v.draftId;$('rows').value=history.find(t=>t.step==='compute').rows.map(r=>r.join(', ')+', mm').join('\n')}$('preview').innerHTML=eventsUI(history)}}if(!draftId)throw Error('协作暂停，请核实来源。仅可人工独立录入新单。')}
-  finally{if($('run'))$('run').disabled=$('send').disabled=false}
+  $('close').disabled=true;modal.oncancel=e=>e.preventDefault();$('run').disabled=$('send').disabled=true;$('allow').checked=false;$('preview').innerHTML='正在处理，本次回执按阶段更新…';draftId='';
+  try{const response=await api('live',o);let history=[],rest='';for await(const chunk of response.body.pipeThrough(new TextDecoderStream())){rest+=chunk;let lines=rest.split('\n');rest=lines.pop();for(let line of lines){if(!line)continue;let v=JSON.parse(line);let {ticket,...clean}=v;history.push(clean);if(v.step==='ready'){draftId=v.draftId;$('rows').value=history.find(t=>t.step==='compute').rows.map(r=>r.join(', ')+', mm').join('\n')}$('preview').innerHTML=eventsUI(history);if(ticket)checkpoint71(ticket,clean)}}if(!draftId)throw Error((history.at(-1)?.error||'协作暂停')+'。如需继续请人工核实后重新操作。')}
+  finally{$('close').disabled=false;modal.oncancel=null;if($('run'))$('run').disabled=$('send').disabled=false}
  })
 }
 function rowTable(o){return table(['测点','下限','上限','首检 mm','偏差 μm'],o.rows.map((r,i)=>{let t=o.decision[i];return tr([i+1,...r,labels[t.code]+(t.delta?' '+t.delta:'')],t.code!=='N')}))}
@@ -91,6 +92,7 @@ function act(o,action){
 
 const historyHTML=o=>o.trail.slice().reverse().map(t=>`<div class="line"><strong>v${t.rev}　${esc(t.action)} · ${esc(t.role)}</strong><small>${esc(new Date(t.at).toLocaleString())}</small><br>${esc(t.comment)} ${sid?`<button class="compact" data-rev="${t.rev}">快照</button>`:''}</div>`).join('');
 function report(o){
+ window.scrollTo(0,0);
  let draft=o.ai?.events.find(e=>e.result)?.result.draft||['检验员提交，工艺工程师整改，质量主管复核。',o.issue,'建议核实同批次影响范围，待人工决定处置。','根因尚未确认，复核量具、工装与记录。',o.rounds.at(-1)?.comment||'等待整改方案。','复测见下方记录。','核对工艺变更记录，评估是否更新首检计划。','以末尾操作日志为准。'];
  view.innerHTML=`<div class="actions noPrint">${btn('back','← 工单')}${btn('print','打印 / 保存 PDF',true)}${btn('json','导出 8D JSON')}</div><article class="paper"><div class="tag">${sid?'本机记录':'模拟记录'}　/　${esc(o.id)}　/　v${o.rev}</div><h1>${esc(o.station)} · 8D 复核报告</h1><p>${esc(o.issue)} · ${esc(o.state)} · ${o.ai?'初稿来自模型，原文保留':'规则初稿'}，不作为放行依据</p>${rowTable(o)}${draft.map((x,i)=>`<div class="line"><strong>D${i+1}　${['分工','现象','遏制','原因','纠正','验证','预防','签批'][i]}</strong>${esc(x)}</div>`).join('')}<h2>复测证据</h2>${rounds(o)||'尚未复测'}<h2>历史记录</h2>${historyHTML(o)}</article>`;
  click('back',render);click('print',()=>window.print());click('json',()=>download(JSON.stringify({...o,draft},null,2),o.id+'-8D.json'));snapshots(o)
@@ -102,7 +104,7 @@ function main(){
  const o=orders.find(t=>t.id===active)||orders[0];if(o)active=o.id;
  const risk=o?.checks.some(c=>!c.ok),action=o?({'待签收':'签收','整改中':'送审','待复核':'退回'})[o.state]:null,can=!sid||(action==='退回'?role===2:role===1);
  const focus=o?.decision.find(d=>d.code==='H'||d.code==='L')||o?.decision[0];
- view.innerHTML=`<article class="hero"><div class="row"><div><b>01　/　首件检验　　${sid?'本机协作':'交互演练'}</b><h1>两个模型读对了尺寸，<br>却都漏掉了 1 微米。</h1><p>首检读数 20.004 mm，下限 20.005 mm。改一个数字，亲自复算。</p><div class="actions">${btn('trial','15 秒 · 挑战 AI',true)}${btn('add','30 秒 · 录入新单')}${btn('walk','90 秒 · 走完流程')}</div></div><div><div class="big">−1 μm</div><p class="red">低于下限，暂停交接</p><a href="order.html">双模型读表及回执 ↗</a></div></div></article>
+ view.innerHTML=`<article class="hero"><div class="row"><div><b>01　/　首件检验　　${sid?'本机协作':'交互演练'}</b><h1>两个模型读对了尺寸，<br>却都漏掉了 1 微米。</h1><p>首检读数 20.004 mm，下限 20.005 mm。改一个数字，亲自复算。</p><div class="actions">${btn('trial','15 秒 · 挑战 AI',true)}${btn('add','30 秒 · 现场验证')}${btn('walk','90 秒 · 走完流程')}</div></div><div><div class="big">−1 μm</div><p class="red">低于下限，暂停交接</p><a href="#trace">双模型读表及回执 ↗</a></div></div></article>
  ${o?`<div class="grid"><article><div class="row"><strong class="tag">${esc(o.id)}　/　${esc(o.state)}</strong><select style="width:auto" id="choice" aria-label="切换工单">${orders.map(x=>`<option value="${esc(x.id)}" ${x.id===o.id?'selected':''}>${esc(x.id+' · '+x.station)}</option>`).join('')}</select></div>
  <h2>${esc(o.issue)}</h2><small>${esc(o.station)} · 指派工艺工程师 · 截止 ${esc(o.due)} ${overdue(o)?'<b class="red">已逾期</b>':''}</small>
  ${rowTable(o)}<p class="muted">正值尺寸按整数微米独立复算，恰在边界也须复测。</p>
@@ -117,16 +119,23 @@ function main(){
  load('demo7.json').then(d=>{if($('play'))$('play').innerHTML=`<p>${esc(d.input.station)} · ${esc(d.input.note)}　${d.tokens} tokens · 约 ¥${d.cost.toFixed(5)} · ${d.seconds} 秒</p>`+rowTable({rows:d.input.rows,decision:verdict(d.input.rows)})+eventsUI(d.events)}).catch(()=>{if($('play'))$('play').innerHTML='<a href="order.html">打开离线工单记录</a>'})
 }
 function board(){
- const n=orders.length,closed=orders.filter(x=>x.state==='已归档'),onTime=closed.filter(x=>x.updated.slice(0,10)<=x.due).length;
+ const n=orders.length,closed=orders.filter(x=>x.state==='已归档'),onTime=closed.filter(x=>new Date(x.updated).toLocaleDateString('sv-SE')<=x.due).length;
  let avg=closed.reduce((a,x)=>a+(Date.parse(x.updated)-Date.parse(x.created))/60000,0)/(closed.length||1);
  const counts=f=>{const m=new Map;for(let o of orders){const k=f(o);m.set(k,(m.get(k)||0)+1)}return [...m].sort((a,b)=>b[1]-a[1])};
  const bars=(arr,cumulative=false)=>{let total=0;return arr.map(([k,v])=>{total+=v;return `<div class="row"><span>${esc(k)}</span><b>${v} 单 ${cumulative?' · 累计 '+Math.round(total*100/n)+'%':''}</b></div><div class="bar"><span style="width:${100*v/n}%"></span></div>`}).join('')||'暂无数据'};
  let cost=orders.flatMap(o=>o.ai?.events||[]).flatMap(e=>e.traces||[]).reduce((s,e)=>s+(e.yuan||0),0);
  const rate=(a,b)=>b?(100*a/b).toFixed(1)+'%':'—';
  view.innerHTML=`<div class="row"><h1>质量看板</h1>${btn('export',sid?'Excel 台账':'演练 JSON')}</div><div class="four">${[['当前工单',n],['已归档',closed.length],['待办逾期',orders.filter(overdue).length],['按时归档率',rate(onTime,closed.length)]].map(([k,x])=>`<article>${k}<div class="metric">${x}</div></article>`).join('')}</div>
- <div class="two"><article><h2>首要偏差帕累托图</h2>${bars(counts(o=>labels[o.decision.find(x=>x.code!=='N').code]),true)}<h2>工位分布</h2>${bars(counts(o=>o.station))}</article><article><h2>每日建单</h2>${bars(counts(o=>o.created.slice(0,10)).sort((a,b)=>a[0].localeCompare(b[0])))}<p>归档平均历时　<b>${closed.length?avg.toFixed(1)+' 分钟':'暂无'}</b></p><p>同工位同描述重复率　<b>${rate(n-counts(o=>o.station+':'+o.issue).length,n)}</b></p><p>已送人工复核占比　<b>${rate(orders.filter(o=>o.rounds.length).length,n)}</b></p><p>已关联回执估费　<b>¥${cost.toFixed(5)}</b></p><small>每单按首个非正常测点分类。费用不含未关联及失败调用。历时包括等待时间。</small></article></div>
+ <div class="two"><article><h2>首要偏差帕累托图</h2>${bars(counts(o=>labels[o.decision.find(x=>x.code!=='N').code]),true)}<h2>工位分布</h2>${bars(counts(o=>o.station))}</article><article><h2>每日建单</h2>${bars(counts(o=>new Date(o.created).toLocaleDateString('sv-SE')).sort((a,b)=>a[0].localeCompare(b[0])))}<p>归档平均历时　<b>${closed.length?avg.toFixed(1)+' 分钟':'暂无'}</b></p><p>同工位同描述重复率　<b>${rate(n-counts(o=>o.station+':'+o.issue).length,n)}</b></p><p>已送人工复核占比　<b>${rate(orders.filter(o=>o.rounds.length).length,n)}</b></p><p>已关联回执估费　<b>¥${cost.toFixed(5)}</b></p><small>每单按首个非正常测点分类。费用不含未关联及失败调用。历时包括等待时间。</small></article></div>
+ <article><div class="row"><h2>工位趋势 · 最近七天</h2><select id="site71" style="width:auto" aria-label="筛选工位"><option value="">全部工位</option>${Array.from(new Set(orders.map(o=>o.station))).map(x=>'<option>'+esc(x)+'</option>').join('')}</select></div><div id="days71"></div></article>
  <article><h2>回查工单</h2><div class="actions">${[...orders].sort((a,b)=>Number(overdue(b))-Number(overdue(a))||a.due.localeCompare(b.due)).map(o=>`<button data-record="${esc(o.id)}">${esc([o.id,o.station,overdue(o)?'逾期':o.state,o.due].join(' · '))}</button>`).join('')||'暂无工单'}</div></article>
  <article><h2>单工位回本测算</h2><small>可改假设，结果不代表工厂实际收益。部署费按 12 个月摊销，节省分钟需扣除补证、复核与返工。</small><div class="three">${[['vol','每月采用单数',210],['wage','人工时薪 / 元',60],['fee','月费 / 元',300],['deploy','部署费 / 元',3000],['time','假设每单净省 / 分钟',3],['api','模型费 / 单',0.015]].map(a=>field(...a,'number')).join('')}</div><div id="roi" class="ok"></div></article>`;
+ function trend71(){
+   let days=Array.from({length:7},(_,i)=>date(i-6)),site=$('site71').value;
+   let g=days.map(d=>orders.filter(o=>(!site||o.station===site)&&new Date(o.created).toLocaleDateString('sv-SE')===d));
+   $('days71').innerHTML=table(['工单',...days.map(d=>d.slice(5))],[tr(['当日新建',...g.map(b=>b.length)]),tr(['其中待办',...g.map(b=>b.filter(o=>o.state!=='已归档').length)]),tr(['其中逾期',...g.map(b=>b.filter(overdue).length)])])
+ }
+ $('site71').onchange=trend71;trend71();
  function estimate(){let [n,w,f,d,t,c]=['vol','wage','fee','deploy','time','api'].map(k=>+$(k).value),p=f+d/12+n*c;$('roi').textContent=n>0&&w>0&&Math.min(c,f,d)>=0?`每单需净省 ${(60*p/n/w).toFixed(2)} 分钟　·　预计每月净收益 ${(n*w*t/60-p).toFixed(2)} 元`:'请检查假设值'}
  view.querySelectorAll('input').forEach(e=>e.oninput=estimate);estimate();
  view.querySelectorAll('[data-record]').forEach(b=>b.onclick=()=>{active=b.dataset.record;location.hash='case'})
@@ -170,7 +179,7 @@ async function eye(){
 }
 function timed(){
  let records=JSON.parse(localStorage.getItem('timed7')||'[]');
- view.innerHTML=`<div class="row"><h1>人工复核计时实验</h1><a class="button hot" href="evidence7.html">查看模型实测记录 ↗</a></div><div class="two"><article><h2>找出全部待核行</h2><p>随机分配人工或程序辅助条件。按下开始后计时，逐行确认超限与边界。页面隐藏将标记中断。仅测复核子任务，不代表整单工时。</p>${field('volunteer','匿名参与编号，勿填姓名','P01')}${btn('start','开始任务',true)}<div id="task"></div></article><article><h2>本浏览器的实际提交</h2><p>不同编号按相反顺序体验。每人完成 12 题。用时含核对及改选，错误与中断保留。</p><div id="stats"></div>${btn('times','下载原始记录')} ${btn('erase','清除记录')}</article></div>`;
+ view.innerHTML=`<div class="row"><h1>人工复核计时实验</h1><a class="button hot" href="evidence7.html">查看模型实测记录 ↗</a></div><div class="two"><article><h2>找出全部待核行</h2><p>按参与编号交替安排人工和辅助条件。按下开始后计时，逐行确认超限与边界。页面隐藏将标记中断。仅测复核子任务，不代表整单工时。</p>${field('volunteer','匿名参与编号，勿填姓名','P01')}${btn('start','开始任务',true)}<div id="task"></div></article><article><h2>本浏览器的实际提交</h2><p>不同编号按相反顺序体验。每人完成 12 题。用时含核对及改选，错误与中断保留。</p><div id="stats"></div>${btn('times','下载原始记录')} ${btn('erase','清除记录')}</article></div>`;
  function stats(){let data=records.filter(r=>!r.interrupted);$('stats').innerHTML=table(['条件','次数','正确','平均秒数'],['人工','辅助'].map(g=>{const a=data.filter(r=>r.arm===g);return tr([g,a.length,a.filter(r=>r.ok).length,a.length?(a.reduce((v,r)=>v+r.seconds,0)/a.length).toFixed(2):'—'])}))+`<p>共 ${records.length} 次提交，含 ${records.length-data.length} 次中断。</p>`}stats();
  click('start',()=>{
   let id=$('volunteer').value.trim();if(!/^P[0-9]{2,4}$/.test(id))throw Error('请输入 P 加 2 至 4 位数字');
@@ -194,10 +203,10 @@ async function render(){
   orders=sid?await api('orders'):local?[]:JSON.parse(localStorage.getItem(dbKey)||'null')||seeds();
   $('login').textContent=sid?roleNames[role]+' · 切换账号':local?'登录本机':'公开演练 · 重置';
   $('mode').textContent=sid?'本机数据库 · '+roleNames[role]+(online?' · 可按次调用模型':' · 离线模式'):local?'本机服务 · 请登录':'公开演练 · 本机存储 · 无云端调用';
-  $('date').textContent=date()+'　/　v7.0';
+  $('date').textContent=date()+'　/　v7.1';
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+page));
   if(local&&!sid&&['case','board'].includes(page)){view.innerHTML='<article><h1>质量复核工作台</h1><p>数据库仅向本机角色账号开放。公开演练数据不会写入本机工作库。</p>'+btn('in','登录',true)+'</article>';click('in',login);return}
-  await ({case:main,board,cards:cardsPage,eye,bench:timed}[page]||main)()
+  await ({case:main,trace:render71,board,cards:cardsPage,eye,bench:timed}[page]||main)()
  }catch(e){view.innerHTML='<article>'+esc(e.message)+'</article>'}
 }
 onhashchange=()=>{window.scrollTo(0,0);render()};render();

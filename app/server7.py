@@ -5,6 +5,7 @@ from contextlib import closing
 from flask import redirect,Flask,request,jsonify,send_from_directory,send_file,Response
 from work7 import pipeline,normalize,inspect_rows,pack,Stop,convert
 from team6 import parse_order
+from guard71 import review
 from flow5 import text
 from gateways import MAIN,access,current
 from meter7 import Meter
@@ -24,7 +25,9 @@ def database(path):
     db.executescript('''CREATE TABLE IF NOT EXISTS orders(id TEXT PRIMARY KEY,rev INTEGER NOT NULL,data TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS history(id TEXT,rev INTEGER,data TEXT NOT NULL,PRIMARY KEY(id,rev));
     CREATE TABLE IF NOT EXISTS draft(id TEXT PRIMARY KEY,data TEXT NOT NULL);
-    PRAGMA user_version=1;''')
+    CREATE TABLE IF NOT EXISTS used(id TEXT PRIMARY KEY);
+    CREATE TABLE IF NOT EXISTS received(id TEXT PRIMARY KEY,body TEXT,ref TEXT);
+    PRAGMA user_version=2;''')
     return db
 def readings(rows,checks):
     if type(checks)!=list or len(checks)!=len(rows):raise ValueError('必须复测全部行')
@@ -48,6 +51,8 @@ def change(db,id,role,p):
         obj=dict(id=id,rev=0,station=text(p['station'],32),issue=text(p['issue'],80),rows=rows,decision=v,
             state='待签收',assignee='process',due=due,created=now(),trail=[],checks=[],rounds=[],reviewer='review')
         if p.get('draftId'):
+            if db.execute("SELECT 1 FROM used WHERE id=?",(p['draftId'],)).fetchone():raise Stop('本次模型记录已建单')
+            db.execute("INSERT INTO used VALUES(?)",(p['draftId'],))
             d=db.execute('SELECT data FROM draft WHERE id=?',(p['draftId'],)).fetchone()
             if not d:raise ValueError('找不到模型记录')
             saved=json.loads(d[0])
@@ -120,6 +125,8 @@ def create_app(folder,keys=None,test_meter=None):
     app=Flask(__name__,static_folder=None)
     app.config['MAX_CONTENT_LENGTH']=530000
     tokens={}
+    waiting={}
+    lock=threading.Lock()
     fails=defaultdict(deque)
     def auth(f):
         @wraps(f)
@@ -185,7 +192,29 @@ def create_app(folder,keys=None,test_meter=None):
     def action(role):
         with closing(database(path)) as db,db:
             db.execute('BEGIN IMMEDIATE')
-            return jsonify(change(db,request.json.get('id'),role,request.json))
+            p=request.json
+            key=p.pop('requestId',None)
+            if key:
+                if not isinstance(key,str) or len(key)!=36:raise ValueError('requestId')
+                import hashlib
+                body=hashlib.sha256(json.dumps([role,p],sort_keys=True).encode()).hexdigest()
+                duplicate=db.execute('SELECT body,ref FROM received WHERE id=?',(key,)).fetchone()
+                if duplicate:
+                    if duplicate['body']!=body:raise Stop('重复请求内容冲突')
+                    return jsonify(json.loads(db.execute('SELECT data FROM orders WHERE id=?',(duplicate['ref'],)).fetchone()[0]))
+            obj=change(db,p.get('id'),role,p)
+            if key:db.execute('INSERT INTO received VALUES(?,?,?)',(key,body,obj['id']))
+            return jsonify(obj)
+    @app.post('/v7/decision')
+    @auth
+    def decision(role):
+        if role!=0:raise PermissionError
+        with lock:
+            q=waiting.get(request.json['ticket'])
+            if not q or q['sid']!=request.headers['X-Session'] or q['gate'].is_set():raise Stop('核对请求已关闭')
+            q['confirmed']=request.json.get('confirmed') is True
+            q['gate'].set()
+        return jsonify(ok=True)
     @app.post('/v7/live')
     @auth
     def live(role):
@@ -193,6 +222,11 @@ def create_app(folder,keys=None,test_meter=None):
         if request.json.get('consent') is not True:raise PermissionError
         item=parse_order(request.json)
         job=uuid.uuid4().hex
+        owner=request.headers['X-Session']
+        checkpoint=request.json.get('checkpoint') is True
+        if item['mode']=='order':
+            if not item['rows']:raise ValueError('缺测点')
+            item['rows']=normalize([r+['mm'] for r in item['rows']])
         def stream():
             events=[]
             try:
@@ -201,6 +235,25 @@ def create_app(folder,keys=None,test_meter=None):
                     except (json.JSONDecodeError,TimeoutError,ConnectionError):
                         return meter.call(job,'live',*args)
                 for event in pipeline(item,invoke):
+                    if event['step']=='compute':
+                        rows=event['rows']
+                        if checkpoint and all(rows) and any(r['code']!='N' for r in event['decision']):
+                            q=dict(sid=owner,gate=threading.Event(),confirmed=False)
+                            ticket=secrets.token_urlsafe(24)
+                            with lock:waiting[ticket]=q
+                            try:
+                                yield pack(dict(**event,ticket=ticket))+'\n'
+                                if not q['gate'].wait(120) or not q['confirmed'] or tokens.get(owner,(-1,0))[1]<=time.monotonic():
+                                    raise Stop('人工未确认，后续调用已停止')
+                            finally:
+                                with lock:waiting.pop(ticket,None)
+                            events.extend([event,dict(step='confirmed',by='inspect',at=now())])
+                            yield pack(events[-1])+'\n'
+                            continue
+                    if event['step']=='writer':
+                        event['checks']=review(rows,event['draft'])
+                    if event['step']=='ready':
+                        if review(rows,event['result']['draft']):raise Stop('本地核查发现未获支持的断言，请人工复核')
                     events.append(event)
                     if event['step']=='ready':
                         results=next(x for x in events if x['step']=='compute')
@@ -209,7 +262,10 @@ def create_app(folder,keys=None,test_meter=None):
                         event['draftId']=job
                     yield pack(event)+'\n'
             except Exception as e:
-                yield pack(dict(step='stop',error=str(e) if isinstance(e,Stop) else '调用中断或返回无效，未完成交接'))+'\n'
+                import requests
+                why=('网关超时' if isinstance(e,requests.Timeout) else '连接中断' if isinstance(e,requests.ConnectionError)
+                     else '响应格式无效' if isinstance(e,(ValueError,TypeError,KeyError)) else '处理未完成')
+                yield pack(dict(step='stop',error=str(e) if isinstance(e,Stop) else why+'，请核对输入并重试'))+'\n'
         return Response(stream(),mimetype='application/x-ndjson')
     return app
 if __name__=='__main__':

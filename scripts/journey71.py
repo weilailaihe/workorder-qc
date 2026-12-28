@@ -1,0 +1,107 @@
+"""CI-only end-to-end test of the static demo. Never connects to a live model."""
+import json,time,threading,os
+from pathlib import Path
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from functools import partial
+from playwright.sync_api import sync_playwright,expect
+
+ROOT=Path(__file__).resolve().parents[1]
+OUT=ROOT/'recording'
+def check():
+    OUT.mkdir(exist_ok=True)
+    server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(ROOT/'docs')))
+    threading.Thread(target=server.serve_forever,daemon=True).start()
+    url=f'http://127.0.0.1:{server.server_port}/desk7.html'
+    with sync_playwright() as pw:
+        browser=pw.chromium.launch(headless=True)
+        mob=browser.new_page(viewport={'width':390,'height':844},locale='zh-CN')
+        for key,anchor in [('case','#trial'),('trace','#phase'),('eye','#photo'),('board','#days71'),('bench','#volunteer'),('cards','#query')]:
+            mob.goto(url+'#'+key)
+            mob.locator(anchor).wait_for()
+            assert mob.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),key
+        mob.close()
+        size=dict(width=1440,height=810)
+        ctx=browser.new_context(viewport=size,record_video_dir=OUT,record_video_size=size,locale='zh-CN',timezone_id='Asia/Shanghai')
+        start=time.monotonic();p=ctx.new_page();errors=[]
+        p.on('pageerror',lambda e:errors.append(str(e)))
+        p.set_default_timeout(6000)
+        p.goto(url)
+        p.locator('#trial').wait_for()
+        p.evaluate("""() => {
+            let marker=document.createElement('div');
+            marker.style.cssText='position:fixed;z-index:5000;width:26px;height:26px;border:3px solid #b8192d;border-radius:100%;background:#db1a2822;pointer-events:none;transform:translate(-50%,-50%);left:-50px';
+            document.body.append(marker);
+            document.addEventListener('pointermove',e=>{
+              (document.querySelector('dialog[open]')||document.body).append(marker);
+              marker.style.left=e.clientX+'px';marker.style.top=e.clientY+'px'
+            });
+        }""")
+        def pause(ms):p.wait_for_timeout(ms)
+        def tap(selector):
+            l=p.locator(selector)
+            l.scroll_into_view_if_needed()
+            b=l.bounding_box()
+            p.mouse.move(b['x']+b['width']*.5,b['y']+b['height']*.5,steps=14)
+            pause(130);l.click();pause(230)
+        cuts=[]
+        def mark(name):
+            cuts.append([name,round(time.monotonic()-start,3)])
+            print(cuts[-1],flush=True)
+        mark('首检疑点')
+        pause(1700);tap('#trial');pause(1500);tap('#close')
+        mark('导入原表')
+        tap('#add');tap('#sheet71')
+        p.locator('#source71').set_input_files(ROOT/'docs/input5.jpg')
+        expect(p.locator('#loaded71')).to_contain_text('原件一致')
+        pause(1500)
+        mark('图片双读')
+        tap('#stage1');pause(1700);tap('#nextStep');pause(1300)
+        mark('分工核验')
+        tap('#stage0');pause(850);tap('#stage3');pause(1400)
+        mark('反证试验')
+        tap('#stage4');pause(1500);tap('#pick1')
+        expect(p.locator('#phase')).to_contain_text('补写取证')
+        pause(1300);tap('#nextStep');pause(1100)
+        mark('一微米')
+        tap('a[href="#case"]');tap('#trial');tap('#recalc')
+        expect(p.locator('#result')).to_contain_text('超出 1 μm')
+        pause(1600)
+        mark('边界值')
+        tap('#edge');expect(p.locator('#result')).to_contain_text('恰在边界')
+        pause(1200);tap('#close')
+        mark('报告起草')
+        tap('a[href="#trace"]');tap('#stage5');pause(1000)
+        p.mouse.wheel(0,270);pause(1300)
+        mark('独立审核')
+        tap('#stage6');pause(1500);tap('#stage7');pause(1300)
+        mark('首次复测')
+        tap('a[href="#case"]');tap('#walk');pause(450);tap('#action');tap('#do');tap('#action');pause(550);tap('#do')
+        expect(p.locator('#archive')).to_be_disabled()
+        mark('拦截与退回')
+        p.locator('#archive').scroll_into_view_if_needed();pause(1200)
+        tap('#action');tap('#do');tap('#action');pause(550)
+        mark('补证归档')
+        tap('#do');expect(p.locator('#archive')).to_be_enabled()
+        tap('#archive');tap('#do')
+        expect(p.locator('main')).to_contain_text('复核完成')
+        tap('#rep');pause(1250)
+        mark('工位看板')
+        tap('a[href="#board"]');pause(1350);p.mouse.wheel(0,520);pause(1000)
+        mark('实测结果')
+        p.goto(url.replace('desk7','evidence7'))
+        expect(p.locator('#count')).to_contain_text('240')
+        pause(1300);p.mouse.wheel(0,300);pause(1300)
+        mark('回本门槛')
+        p.goto(url+'#board');p.locator('#vol').scroll_into_view_if_needed()
+        expect(p.locator('#roi')).to_contain_text('2.63')
+        pause(1300);p.locator('#vol').fill('300');pause(1600)
+        p.goto(url+'#case');p.locator('#trial').wait_for();pause(1100)
+        mark('end')
+        assert not errors,errors
+        v=p.video
+        ctx.close()
+        v.path().rename(OUT/'journey.webm')
+        (OUT/'cuts.json').write_text(json.dumps(cuts,ensure_ascii=False),'utf8')
+        browser.close()
+    server.shutdown()
+if __name__=='__main__':check()
