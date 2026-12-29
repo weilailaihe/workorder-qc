@@ -28,6 +28,7 @@ jobs:
         run: |
           for module in desk7 lab8 timing8 svm8 panel8; do node --check docs/$module.js; done
           python -B -X utf8 scripts/check8.py
+          python -B -X utf8 scripts/resume8.py
           python -B -X utf8 scripts/replay8.py
           node --check docs/review72.js
           node --check docs/kernel72.js

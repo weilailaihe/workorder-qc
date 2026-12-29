@@ -26,6 +26,11 @@ def statistics8(raw):
         return [[a[k]['hit'],a[k]['n']] for k in 'nsu']
     old=load('records72')
     s['history']=[historical(old[k],m) for k,m in [('audit',blind72),('verify',hold72),('final',final72)]]
+    def replay_fixed(data,mod):
+        rec={k:dict(attempts=v.get('attempts') or [{}]) for k,v in data.items()}
+        tests=audit(rec,mod,adjudicate8)
+        return {k:[tests[k]['hit'],tests[k]['n'],tests[k]['missing']] for k in 'nsu'}
+    s['fixed']=[replay_fixed(old[k],m) for k,m in [('audit',blind72),('verify',hold72),('final',final72)]]+[replay_fixed(raw['doc'],challenge8)]
     s['new']=audit(raw['doc'],challenge8,guard8)
     checks=[];bad=[]
     for i,(item,gold) in enumerate(challenge8.inputs()):
@@ -85,7 +90,26 @@ def statistics8(raw):
         count['false']+=not gold['block'] and block is True
         count['missing']+=type(block)!=bool
         count['correct']+=block is gold['block']
+        count['fn']+=gold['block'] and block is False
+        count['absentRisk']+=gold['block'] and type(block)!=bool
     s['guided']=dict(count)
+    assert count['fn']==24 and count['absentRisk']==7
+    expected=matched=0
+    for i,(item,gold) in enumerate(forms()):
+        e=next((v for v in raw['form'][i] if v.get('step')=='engineer'),None)
+        if not e:continue
+        correct={k for k,v in enumerate(gold['codes'],1) if v!='N'}
+        for j,(idx,hyp,test) in enumerate(e['tests']):
+            expected+=1
+            ref=e['sources'][j]
+            matched+=int(idx in correct and ref['row']==idx and ref['basis']==f'首检原表第{idx}行' and bool(hyp and test))
+    s['citations']=dict(matched=matched,n=expected)
+    other=load('edge8')
+    assert len(other['records'])==300 and [r['sha'] for r in other['records']]==[r['sha'] for r in load('wire8')['records']]
+    m=[[0]*3 for _ in range(3)]
+    for x in other['records']:m[x['y']][x['guess']]+=1
+    assert m==other['cm']
+    s['edge']=m
     s['recovery']={}
     for key,redo in raw['back'].items():
         i=int(key);assert i in s['forms']['failed']
@@ -121,4 +145,4 @@ if __name__=='__main__':
     data=load('records8')
     for name,size in [('solo',120),('guided',120),('doc',200),('fresh',160),('form',40),('risk',120),('pic',48)]:assert len(data[name])==size
     assert statistics8(data)==load('summary8')
-    print('PASS 160 orders, 4 audit sets, 40 forms, 120 evidence cases, 48 wire crops, 720 cards')
+    print('PASS 160 orders, 5 audit sets, 40 forms, 120 evidence cases, 48 wire crops, 720 cards')

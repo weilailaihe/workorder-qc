@@ -41,7 +41,7 @@ function simulate(p){
  let o=structuredClone(orders.find(t=>t.id===p.id)),at=new Date().toISOString();
  if(p.action==='创建'){
   const rows=normalize(p.rows),decision=verdict(rows);if(decision.every(x=>x.code==='N'))throw Error('无异常，无需建单');
-  o={id:'DEMO-'+Date.now().toString().slice(-7),state:'待签收',rows,decision,rev:0,issue:p.issue,station:p.station,due:p.due,created:at,rounds:[],checks:[],trail:[]};
+  o={id:'DEMO-'+Date.now().toString().slice(-7),state:'待签收',rows,decision,rev:0,issue:p.issue,station:p.station,source:{claim:p.claim,gauge:p.gauge,photoRef:p.photoRef,serviceId:p.serviceId,maintenance:p.maintenance,prior:p.prior,reference:p.reference&&normalize(p.reference)},due:p.due,created:at,rounds:[],checks:[],trail:[]};
  }else if(o.rev!==p.rev)throw Error('请刷新工单');
  const states={'签收':['待签收','整改中'],'送审':['整改中','待复核'],'退回':['待复核','整改中'],'归档':['待复核','已归档']};
  if(p.action!=='创建'&&states[p.action][0]!==o.state)throw Error('当前阶段不允许该操作');
@@ -63,23 +63,24 @@ function trial(){
 }
 function eventsUI(events){
  const steps=['retrieve','compute','inspect','engineer','writer','review'],titles=['案例检索','独立复算','补证检查','工艺追因','8D 起草','独立审核'];
- return '<div class="steps">'+steps.map((s,i)=>`<span class="${events.some(e=>e.step===s)?'done':''}">${titles[i]}</span>`).join('')+'</div>'+events.map(e=>{let traces=(e.traces||[]).map(t=>`${esc(t.model)} · ${t.tokens} tokens · ${t.ms} ms · 约 ¥${Number(t.yuan||0).toFixed(5)} · 尾号 ${esc(t.tail)}`).join(' / ');let msg=e.conflicts?.join('；')||e.error||e.missing||e.common||e.reason||e.draft?.[1]||e.cards?.[0]?.source||e.result?.draft?.[7]||'查看证据';return `<details><summary>${titles71[e.step]||titles[steps.indexOf(e.step)]||({ready:'待人工复核',read:'读表',stop:'暂停'}[e.step]||'记录')}　${esc(msg)}</summary>${brief71(e)}<small>${traces}</small><details><summary>阶段原始字段</summary><pre>${esc(JSON.stringify(e,null,2))}</pre></details></details>`}).join('')
+ return '<div class="steps">'+steps.map((s,i)=>`<span class="${events.some(e=>e.step===s)?'done':''}">${titles[i]}</span>`).join('')+'</div>'+events.map(e=>{let traces=(e.traces||[]).map(t=>`${t.reused?'复用原回执 · ':''}${esc(t.model)} · ${t.tokens} tokens · ${t.ms} ms · 约 ¥${Number(t.yuan||0).toFixed(5)} · 尾号 ${esc(t.tail)}`).join(' / ');let msg=e.conflicts?.join('；')||e.error||e.missing||e.common||e.reason||e.draft?.[1]||e.cards?.[0]?.source||e.result?.draft?.[7]||'查看证据';return `<details><summary>${titles71[e.step]||titles[steps.indexOf(e.step)]||({ready:'待人工复核',read:'读表',stop:'暂停'}[e.step]||'记录')}　${esc(msg)}</summary>${brief71(e)}<small>${traces}</small><details><summary>阶段原始字段</summary><pre>${esc(JSON.stringify(e,null,2))}</pre></details></details>`}).join('')
 }
 function create(rows=[['97.525','97.575','97.586'],['83.500','83.540','83.491']],station='阀体铰孔',issue='更换工装后，首检尺寸方向相反'){
  if(local&&!sid)return login();
  if(sid&&role!==0)throw Error('请使用检验员账号创建');
- let draftId='',requestId=crypto.randomUUID();
+ let draftId='',resume=false,requestId=crypto.randomUUID();
  show(`<h2>新建异常工单</h2><small>${sid?'检验员提交后指派给工艺工程师':'公开演练只保存在此浏览器，请勿录入真实数据'}</small>${sid?'':'<p><a id="sheet71" href="#trace">导入检测表示例</a>　<a id="steel71" href="#eye">上传钢板图</a></p>'}${field('station','工位',station)}${field('issue','异常描述 · 最多 80 字',issue)}<label>下限、上限、实测、单位（mm / μm / cm）<textarea id="rows" rows="3">${esc(rows.map(r=>r.join(', ')+', mm').join('\n'))}</textarea></label>${field('due','整改截止日期',date(2),'date')}${tools8()}<div class="actions">${btn('check','本地复算')}${btn('send','提交并分派',true)}</div>${online?'<details><summary>使用主站或已配置的社区模型</summary>可选 <a href="input5.jpg" target="_blank">S1206 格式图</a>（≤350 KB，读表会替换测点）<label>表号<input id="serial8" value="S1206" pattern="S[0-9]{4}"></label><label>列序（N 公称、L 下限、H 上限、X 实测）<select id="order8"><option>HXLN</option><option>NLHX</option><option>XNLH</option><option>LHNX</option><option>NXHL</option><option>HXNL</option><option>LNXH</option><option>XLHN</option></select></label><input type="file" id="raw" accept="image/png,image/jpeg"><label><input id="allow" type="checkbox"> 本次同意发送脱敏数据并使用服务端额度</label>'+btn('run','实时协作')+'</details>':''}<div id="preview"></div>`);
  for(const key of ['sheet71','steel71'])if($(key))$(key).onclick=()=>modal.close();
+ bindPhoto8();
  const data=()=>{let d=requireFields(['station','issue','rows','due']);if(d.issue.length>80||d.station.length>32)throw Error('工位最多32字，描述最多80字');return {...d,rows:d.rows.split(/\n/).map(s=>{let r=s.trim().split(/[,，\s]+/);return r.length===3?r.concat('mm'):r})}};
  click('check',()=>{let a=normalize(data().rows);$('preview').innerHTML=rowTable({rows:a,decision:verdict(a)})+compare8(a,source8()).map(t=>'<p class="notice">'+esc(t)+'</p>').join('')});
  click('send',()=>{let d=data(),source=source8(),issues=compare8(normalize(d.rows),source);if(issues.length)throw Error(issues.join('；'));return save({...d,...source,draftId,requestId,action:'创建'})});
  if(online)click('run',async()=>{
   if(!$('allow').checked)throw Error('请授权本次调用');
-  const d=data(),f=$('raw').files[0],o={mode:'order',station:d.station,note:d.issue,consent:true,...source8()};
+  const d=data(),f=$('raw').files[0],o={mode:'order',station:d.station,note:d.issue,consent:true,resume,...source8()};
   if(f){if(f.size>350000)throw Error('图片过大');o.mode='sheet';o.serial=$('serial8').value.trim();o.order=$('order8').value;o.image=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(r.result);r.onerror=rej;r.readAsDataURL(f)})}else o.rows=normalize(d.rows);
   $('close').disabled=true;modal.oncancel=e=>e.preventDefault();$('run').disabled=$('send').disabled=true;$('allow').checked=false;$('preview').innerHTML='正在处理，本次回执按阶段更新…';draftId='';
-  try{const response=await api('live',o);let history=[],rest='';for await(const chunk of response.body.pipeThrough(new TextDecoderStream())){rest+=chunk;let lines=rest.split('\n');rest=lines.pop();for(let line of lines){if(!line)continue;let v=JSON.parse(line);let {ticket,...clean}=v;history.push(clean);if(v.step==='ready'){draftId=v.draftId;$('rows').value=history.find(t=>t.step==='compute').rows.map(r=>r.join(', ')+', mm').join('\n')}$('preview').innerHTML=eventsUI(history);if(ticket)checkpoint71(ticket,clean)}}if(!draftId)throw Error((history.at(-1)?.error||'协作暂停')+'。如需继续请人工核实后重新操作。')}
+  try{const response=await api('live',o);let history=[],rest='';for await(const chunk of response.body.pipeThrough(new TextDecoderStream())){rest+=chunk;let lines=rest.split('\n');rest=lines.pop();for(let line of lines){if(!line)continue;let v=JSON.parse(line);let {ticket,...clean}=v;history.push(clean);if(v.step==='ready'){draftId=v.draftId;$('rows').value=history.find(t=>t.step==='compute').rows.map(r=>r.join(', ')+', mm').join('\n')}$('preview').innerHTML=eventsUI(history);if(ticket)checkpoint71(ticket,clean)}}resume=history.at(-1)?.canResume===true;$('run').textContent=resume?'核实后重试 · 可复用已有结果':'实时协作';if(!draftId)throw Error((history.at(-1)?.error||'协作暂停')+(resume?'。同一会话内 10 分钟内重试可复用相同输入的成功步骤。更改内容或到期将重新调用，请重新确认。':'。如需继续请人工核实后重新操作。'))}
   finally{$('close').disabled=false;modal.oncancel=null;if($('run'))$('run').disabled=$('send').disabled=false}
  })
 }
@@ -94,7 +95,7 @@ const historyHTML=o=>o.trail.slice().reverse().map(t=>`<div class="line"><strong
 function report(o){
  window.scrollTo(0,0);
  let draft=o.ai?.events.find(e=>e.result)?.result.draft||['检验员提交，工艺工程师整改，质量主管复核。',o.issue,'建议核实同批次影响范围，待人工决定处置。','根因尚未确认，复核量具、工装与记录。',o.rounds.at(-1)?.comment||'等待整改方案。','复测见下方记录。','核对工艺变更记录，评估是否更新首检计划。','以末尾操作日志为准。'];
- view.innerHTML=`<div class="actions noPrint">${btn('back','← 工单')}${btn('print','打印 / 保存 PDF',true)}${btn('json','导出 8D JSON')}${sid&&role===2&&online&&!o.rounds.length?btn('review72','对照首检核查 8D'):''}</div><article class="paper"><div class="tag">${sid?'本机记录':'模拟记录'}　/　${esc(o.id)}　/　v${o.rev}</div><h1>${esc(o.station)} · 8D 复核报告</h1><p>${esc(o.issue)} · ${esc(o.state)} · ${o.ai?'初稿来自模型，原文保留':'规则初稿'}，不作为放行依据</p>${rowTable(o)}${draft.map((x,i)=>`<div class="line"><strong>D${i+1}　${['分工','现象','遏制','原因','纠正','验证','预防','签批'][i]}</strong>${esc(x)}</div>`).join('')}<h2>复测证据</h2>${rounds(o)||'尚未复测'}<h2>历史记录</h2>${historyHTML(o)}</article>`;
+ view.innerHTML=`<div class="actions noPrint">${btn('back','← 工单')}${btn('print','打印 / 保存 PDF',true)}${btn('json','导出 8D JSON')}${sid&&role===2&&online&&!o.rounds.length?btn('review72','对照首检核查 8D'):''}</div><article class="paper"><div class="tag">${sid?'本机记录':'模拟记录'}　/　${esc(o.id)}　/　v${o.rev}</div><h1>${esc(o.station)} · 8D 复核报告</h1><p>${esc(o.issue)} · ${esc(o.state)} · ${o.ai?'初稿来自模型，原文保留':'规则初稿'}，不作为放行依据</p>${rowTable(o)}${trace8(o)}${draft.map((x,i)=>`<div class="line"><strong>D${i+1}　${['分工','现象','遏制','原因','纠正','验证','预防','签批'][i]}</strong>${esc(x)}</div>`).join('')}<h2>复测证据</h2>${rounds(o)||'尚未复测'}<h2>历史记录</h2>${historyHTML(o)}</article>`;
  if($('review72'))click('review72',()=>checkReport72(o,draft));
  click('back',render);click('print',()=>window.print());click('json',()=>download(JSON.stringify({...o,draft},null,2),o.id+'-8D.json'));snapshots(o)
 }

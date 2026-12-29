@@ -36,7 +36,7 @@ for j in range(300):
 with tempfile.TemporaryDirectory() as tmp:
     send=login()
     p=dict(station='轴套精车',note='模拟数据',mode='order',consent=True,rows=rows)
-    for opt in [dict(claim='pass'),dict(gauge='expired'),dict(reference=[rows[0][0:2]+['20.005','mm']])]:
+    for opt in [dict(maintenance='open'),dict(claim='pass'),dict(gauge='expired'),dict(reference=[rows[0][0:2]+['20.005','mm']])]:
         events=[json.loads(x) for x in send(0,'live',dict(p,**opt))]
         assert events[-1]['step']=='stop' and events[-2]['conflicts'] and 'ticket' not in events[-2]
         send(0,'change',dict(action='创建',rows=[rows[0]+['mm']],**opt),409)
@@ -49,6 +49,9 @@ with tempfile.TemporaryDirectory() as tmp:
         send(0,'decision',reply)
         assert json.loads(next(it))['step']=='stop'
         list(it);send(0,'decision',reply,409)
+    send(0,'live',dict(p,prior='YC-BAD'),409)
+    send(0,'live',dict(p,maintenance='verified'),400)
+    send(0,'live',dict(p,photoRef=dict(svm=0,tree=3,digest='bad')),400)
     assert meter.calls==0
     o=send(0,'change',dict(action='创建',rows=[rows[0]+['mm']],station=p['station'],issue=p['note'],due='2027-01-09',requestId=str(uuid.uuid4())))
     body=dict(id=o['id'],rev=1,consent=True,draft=['建议先核查量具。']*8)

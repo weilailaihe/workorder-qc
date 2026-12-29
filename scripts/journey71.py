@@ -25,6 +25,21 @@ def check():
             mob.goto(url.replace('desk7',name))
             mob.locator(anchor).first.wait_for(state='attached')
             assert mob.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),name
+        for _ in range(2):
+            mob.locator('#begin').click()
+            for step in range(6):
+                title=mob.locator('#step').inner_text()
+                mob.locator('#task button').first.click()
+                if mob.locator('#step').inner_text()==title:mob.locator('#task button').last.click()
+        expect(mob.locator('#score')).to_contain_text('有效配对 1 组')
+        mob.goto(url+'#case')
+        mob.locator('#add').click()
+        mob.locator('#dialogBody summary').first.click()
+        mob.locator('#photo8').set_input_files(ROOT/'docs/steel6-0.jpg')
+        expect(mob.locator('#photoRef8')).to_contain_text('候选',timeout=20000)
+        mob.locator('#maint8').select_option('open')
+        mob.locator('#check').click()
+        expect(mob.locator('#preview')).to_contain_text('设备维保未验收')
         mob.close()
         size=dict(width=1440,height=810)
         ctx=browser.new_context(viewport=size,record_video_dir=OUT,record_video_size=size,locale='zh-CN',timezone_id='Asia/Shanghai')

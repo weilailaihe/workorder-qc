@@ -41,12 +41,17 @@ def readings(rows,checks):
         ok=convert(lo,'mm')<v-u and v+u<convert(hi,'mm')
         result.append(dict(row=i+1,value=r['value'],u=r['u'],ok=ok))
     return result
+def check_prior(db,source):
+    if source.get('prior'):
+        found=db.execute('SELECT data FROM orders WHERE id=?',(source['prior'],)).fetchone()
+        if not found or json.loads(found[0])['state']!='已归档':raise Stop('仅可引用已归档工单')
 def change(db,id,role,p):
     action=p['action']
     if action=='创建':
         if role!=0:raise PermissionError
         rows=normalize(p['rows'])
         source=parse_source(p)
+        check_prior(db,source)
         conflicts=compare_source(rows,source)
         if conflicts:raise Stop('；'.join(conflicts))
         v=inspect_rows(rows)
@@ -68,7 +73,7 @@ def change(db,id,role,p):
             events=obj['ai']['events']
             if not any(e['step']=='confirmed' for e in events):raise Stop('该草稿缺少首检确认，请重新分析')
             basis=next(e for e in events if e['step']=='compute').get('source',{})
-            if any(k in p for k in ('claim','gauge','reference')) and basis and source!=basis:
+            if any(k in p for k in ('claim','gauge','reference','prior','maintenance','photoRef','serviceId')) and basis and source!=basis:
                 raise Stop('对照资料已变更，请重新核查')
             source=basis or source
         obj['source']=source
@@ -140,6 +145,8 @@ def create_app(folder,keys=None,test_meter=None):
     tokens={}
     waiting={}
     reviewing=set()
+    checkpoints={}
+    active=set()
     lock=threading.Lock()
     fails=defaultdict(deque)
     def auth(f):
@@ -281,18 +288,41 @@ def create_app(folder,keys=None,test_meter=None):
         job=uuid.uuid4().hex
         owner=request.headers['X-Session']
         source=parse_source(request.json)
+        with closing(database(path)) as db:check_prior(db,source)
         if item['mode']=='order':
             if not item['rows']:raise ValueError('缺测点')
             item['rows']=normalize([r+['mm'] for r in item['rows']])
+        import hashlib,requests
+        scope=hashlib.sha256(pack([owner,current(),item,source]).encode()).digest()
+        resume=request.json.get('resume') is True
         def stream():
-            events=[]
+            with lock:
+                for k in list(checkpoints):
+                    if checkpoints[k][0]<=time.monotonic():del checkpoints[k]
+                busy=scope in active
+                if not busy:
+                    active.add(scope)
+                    prior=checkpoints.pop(scope,(0,{}))[1] if resume else {}
+                    checkpoints.pop(scope,None)
+            if busy:
+                yield pack(dict(step='stop',error='同一份资料正在分析，请勿重复提交'))+'\n'
+                return
+            events=[];saved={}
+            def store_step(args):
+                k=hashlib.sha256(pack(args).encode()).digest()
+                if k in prior:
+                    data,trace=prior[k]
+                    value=data,dict(trace,reused=True)
+                else:value=meter.call(job,'live',*args)
+                with lock:saved[k]=value
+                return value
             try:
                 def invoke(*args):
                     import requests
-                    try:return meter.call(job,'live',*args)
+                    try:return store_step(args)
                     except (ValueError,TimeoutError,ConnectionError,requests.Timeout,requests.ConnectionError) as exc:
                         if isinstance(exc,ValueError) and not isinstance(exc,json.JSONDecodeError) and str(exc)!='duplicate':raise
-                        return meter.call(job,'live',*args)
+                        return store_step(args)
                 for event in pipeline(item,invoke):
                     if event['step']=='compute':
                         rows=event['rows']
@@ -328,9 +358,16 @@ def create_app(folder,keys=None,test_meter=None):
                     yield pack(event)+'\n'
             except Exception as e:
                 import requests
+                recoverable=isinstance(e,(requests.Timeout,requests.ConnectionError,TimeoutError,ConnectionError)) and bool(saved)
+                if recoverable:
+                    with lock:
+                        if len(checkpoints)>=12:checkpoints.pop(next(iter(checkpoints)))
+                        checkpoints[scope]=(time.monotonic()+600,saved)
                 why=('网关超时' if isinstance(e,requests.Timeout) else '连接中断' if isinstance(e,requests.ConnectionError)
                      else '响应格式无效' if isinstance(e,(ValueError,TypeError,KeyError)) else '处理未完成')
-                yield pack(dict(step='stop',error=str(e) if isinstance(e,Stop) else why+'，请核对输入并重试'))+'\n'
+                yield pack(dict(step='stop',canResume=recoverable,error=str(e) if isinstance(e,Stop) else why+'，请核对输入并重试'))+'\n'
+            finally:
+                with lock:active.discard(scope)
         return Response(stream(),mimetype='application/x-ndjson')
     return app
 if __name__=='__main__':

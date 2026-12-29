@@ -3,7 +3,7 @@ from work7 import stations,checks,normalize,inspect_rows,pack,Stop,tokens
 from team6 import order_events
 from flow5 import text
 from functools import lru_cache
-import math
+import math,re
 MORE=[
  ('压铸壳体修边','飞边高度 边缘厚度 浇口余量 台阶高度 端面','切边定位变化','修边模履历与压紧位置'),
  ('风机法兰车削','端跳 止口 圆度 外径 端厚','夹紧变形','卡盘压力和松夹后读数'),
@@ -38,6 +38,7 @@ def compare_source(rows,source):
     if source['claim']=='pass' and bad:issues.append('工单声称合格，首检仍有待核行 '+','.join(map(str,bad)))
     if source['claim']=='fail' and not bad:issues.append('工单声称尺寸超差，表内未发现异常')
     if source['gauge']=='expired':issues.append('量具校准已过期，须换有效量具复测')
+    if source.get('maintenance')=='open':issues.append('设备维保未验收，先核查复机记录')
     if source.get('reference'):
         ref=source['reference']
         if len(rows)!=len(ref):issues.append('测点数与对照表不符')
@@ -48,7 +49,21 @@ def compare_source(rows,source):
 def parse_source(p):
     claim=p.get('claim','unknown');gauge=p.get('gauge','unknown')
     if claim not in ('pass','fail','unknown') or gauge not in ('valid','expired','unknown'):raise ValueError('无效的资料状态')
-    return dict(claim=claim,gauge=gauge,reference=normalize(p['reference']) if 'reference' in p else None)
+    result=dict(claim=claim,gauge=gauge,reference=normalize(p['reference']) if 'reference' in p else None)
+    maintenance=p.get('maintenance','unknown')
+    if maintenance not in ('unknown','open','verified'):raise ValueError('维保状态')
+    if maintenance!='unknown':result['maintenance']=maintenance
+    for k in ('prior','serviceId'):
+        if p.get(k):
+            if not re.fullmatch('[a-zA-Z0-9_-]{1,48}',p[k]):raise ValueError('无效编号')
+            result[k]=p[k]
+    if maintenance=='verified' and not result.get('serviceId'):raise ValueError('缺维保单号')
+    if p.get('photoRef'):
+        im=p['photoRef']
+        if not isinstance(im,dict) or not re.fullmatch('[0-9a-f]{64}',im['digest']):raise ValueError('照片摘要')
+        if not all(type(im[k])==int and 0<=im[k]<7 for k in ('svm','tree')):raise ValueError('照片候选')
+        result['photoRef']=dict(digest=im['digest'],svm=im['svm'],tree=im['tree'],manual=True)
+    return result
 def pipeline(order,invoke):
     cards=retrieve(order['station'],order['note'])
     yield dict(step='retrieve',cards=cards)
