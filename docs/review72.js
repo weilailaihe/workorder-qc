@@ -11,9 +11,9 @@ function checkReport72(o,draft){
    const a=await api('audit',{id:o.id,rev:o.rev,draft:fields.map(e=>e.value),consent:true});
    const v=a.result,k=v.block;
    const flag=x=>x===null?'无完整回执':x.length?x.map(i=>'D'+i).join('、'):'未标出冲突';
-   out.textContent='版本 '+a.rev+' · 初审 '+flag(v.before)+' · 核对单位和执行凭证后 '+flag(k)+'。'+
+   out.textContent=(a.cached?'取回已完成结果，本次未新增调用。':'')+'版本 '+a.rev+' · 初审 '+flag(v.before)+' · 核对单位和执行凭证后 '+flag(k)+'。'+
      (v.measured===true?'D2 单项读数与原始测点等值。':v.measured===false?'D2 读数或行号与原件不符。':'')+
-     (v.retried?'缺项已尝试补查。':'')+'仍需主管复核。'+a.traces.map(t=>t.model+' '+t.tokens+' tokens · ¥'+Number(t.yuan).toFixed(5)).join(' / ');
+     (v.advisory?.length?'保留建议性语句供人核查：'+flag(v.advisory)+'。':'')+(v.retried?'缺项已尝试补查。':'')+'仍需主管复核。'+a.traces.map(t=>t.model+' '+t.tokens+' tokens · ¥'+Number(t.yuan).toFixed(5)).join(' / ');
   }catch(e){out.textContent=e.message+'。未写入工单。'}
  });
 }

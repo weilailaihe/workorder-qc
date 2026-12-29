@@ -4,6 +4,17 @@
 
 模型把 20.004 mm 判在公差内，图纸下限却是 20.005 mm。工单智检把这 1 微米的差异追溯到原表，再记录同一张工单上的两次复测。
 
+## 8.0　交接表改对了，为什么还要复测？
+
+[核对第 2 行](https://weilailaihe.github.io/workorder-qc/lab8.html) · [试做配对计时](https://weilailaihe.github.io/workorder-qc/timing8.html) · [验证口径与失败记录](docs/acceptance8.md) · [本机部署](docs/workflow7.md)
+
+模拟表单 S6011 的交接记录写着 59.890 mm，原件是 59.889 mm。更正后，读数仍高于上限 5 微米。试着改一次读数，再展开中断工单的恢复记录。
+
+- 本机服务新增跨表、校准状态和结论核查。检验员必须确认原件，主管可取回同一版本的成功审核结果。720 张排查卡均为模拟。
+- 40 份新模拟检测表首轮读对 38 份，24 份冲突检出 23 份，16 份无冲突工单中 13 份完成两轮复测。中止、重试与续办分别展示。
+- 新增 160 张混合单位工单和两套报告。单审 D 组匹配 83/100，调整后另测 E 组匹配 119/120，题目不同。钢板同一划分判对 595/634。线束断股仍易漏判。
+- 公开演练不含密钥，主站实测回执不证明社区认定。企业用时和收益尚待验证。
+
 ## 7.2　哪一张工单被系统误拦了？
 
 [60 张同题对照与 8D 审核](https://weilailaihe.github.io/workorder-qc/proof72.html#paired) · [图像复核](https://weilailaihe.github.io/workorder-qc/proof72.html) · [复算与局限](docs/acceptance72.md) · [本机部署](docs/workflow7.md)

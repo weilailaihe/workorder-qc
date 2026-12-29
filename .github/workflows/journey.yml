@@ -6,6 +6,9 @@ on:
     paths:
       - 'docs/desk7.*'
       - 'docs/trace71.js'
+      - 'docs/lab8.*'
+      - 'docs/timing8.*'
+      - 'docs/panel8.js'
       - 'scripts/journey71.py'
       - '.github/workflows/journey.yml'
 permissions:

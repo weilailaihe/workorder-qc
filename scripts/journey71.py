@@ -21,6 +21,10 @@ def check():
             if key=='eye':
                 expect(mob.locator('#prediction')).to_contain_text('核分类器',timeout=20000)
             assert mob.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),key
+        for name,anchor in [('lab8','#select option'),('timing8','#begin')]:
+            mob.goto(url.replace('desk7',name))
+            mob.locator(anchor).first.wait_for(state='attached')
+            assert mob.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),name
         mob.close()
         size=dict(width=1440,height=810)
         ctx=browser.new_context(viewport=size,record_video_dir=OUT,record_video_size=size,locale='zh-CN',timezone_id='Asia/Shanghai')
@@ -90,12 +94,11 @@ def check():
         mark('工位看板')
         tap('#nav a[href="#board"]');pause(1350);p.mouse.wheel(0,520);pause(1000)
         mark('实测结果')
-        p.goto(url.replace('desk7','proof72'))
-        expect(p.locator('#trade')).to_contain_text('优先查看')
-        expect(p.locator('#totals')).to_contain_text('加独立审核')
-        assert p.locator('#individual tr').count()==61
-        expect(p.locator('#usage')).to_contain_text('主站')
-        pause(1300);p.locator('#gate').focus();p.keyboard.press('ArrowRight');pause(1300)
+        p.goto(url.replace('desk7','lab8'))
+        expect(p.locator('#bench')).to_contain_text('逐段核查')
+        expect(p.locator('#conflict')).to_contain_text('高 1 μm')
+        pause(1650);tap('#align');pause(1850)
+        expect(p.locator('#conflict')).to_contain_text('超差仍在')
         mark('回本门槛')
         p.goto(url+'#board');p.locator('#vol').scroll_into_view_if_needed()
         expect(p.locator('#roi')).to_contain_text('2.63')

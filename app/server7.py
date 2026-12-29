@@ -3,9 +3,10 @@ import os,sys,secrets,sqlite3,json,io,datetime as dt,time,uuid,math,threading
 from pathlib import Path
 from contextlib import closing
 from flask import redirect,Flask,request,jsonify,send_from_directory,send_file,Response
-from work7 import pipeline,normalize,inspect_rows,pack,Stop,convert
+from work7 import normalize,inspect_rows,pack,Stop,convert
+from work8 import pipeline,compare_source,parse_source
 from team6 import parse_order
-from guard72 import review
+from guard8 import review
 from flow5 import text
 from gateways import MAIN,access,current
 from meter7 import Meter
@@ -26,6 +27,7 @@ def database(path):
     CREATE TABLE IF NOT EXISTS history(id TEXT,rev INTEGER,data TEXT NOT NULL,PRIMARY KEY(id,rev));
     CREATE TABLE IF NOT EXISTS draft(id TEXT PRIMARY KEY,data TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS used(id TEXT PRIMARY KEY);
+    CREATE TABLE IF NOT EXISTS audit8(id TEXT PRIMARY KEY,body TEXT NOT NULL);
     CREATE TABLE IF NOT EXISTS received(id TEXT PRIMARY KEY,body TEXT,ref TEXT);
     PRAGMA user_version=2;''')
     return db
@@ -44,6 +46,9 @@ def change(db,id,role,p):
     if action=='创建':
         if role!=0:raise PermissionError
         rows=normalize(p['rows'])
+        source=parse_source(p)
+        conflicts=compare_source(rows,source)
+        if conflicts:raise Stop('；'.join(conflicts))
         v=inspect_rows(rows)
         if all(r['code']=='N' for r in v):raise ValueError('无异常或边界测点')
         id='YC-'+uuid.uuid4().hex[:10].upper()
@@ -59,6 +64,14 @@ def change(db,id,role,p):
             if saved['rows']!=rows or saved['station']!=obj['station'] or saved['note']!=obj['issue']:raise ValueError('原表或备注已改变，请重新分析')
             obj['ai']=saved
         message='指派工艺工程师，截止 '+due
+        if 'ai' in obj:
+            events=obj['ai']['events']
+            if not any(e['step']=='confirmed' for e in events):raise Stop('该草稿缺少首检确认，请重新分析')
+            basis=next(e for e in events if e['step']=='compute').get('source',{})
+            if any(k in p for k in ('claim','gauge','reference')) and basis and source!=basis:
+                raise Stop('对照资料已变更，请重新核查')
+            source=basis or source
+        obj['source']=source
     else:
         state,actor,target=STAGES[action]
         if actor!=role:raise PermissionError
@@ -126,6 +139,7 @@ def create_app(folder,keys=None,test_meter=None):
     app.config['MAX_CONTENT_LENGTH']=530000
     tokens={}
     waiting={}
+    reviewing=set()
     lock=threading.Lock()
     fails=defaultdict(deque)
     def auth(f):
@@ -218,7 +232,9 @@ def create_app(folder,keys=None,test_meter=None):
     @app.post('/v7/audit')
     @auth
     def second_opinion(role):
-        from evidence72 import prompt,audit_group
+        from adjudicate8 import prompt,audit_group
+        import requests
+        import hashlib
         p=request.json
         if role!=2 or not isinstance(p,dict) or p.get('consent') is not True:raise PermissionError
         with closing(database(path)) as db:
@@ -231,14 +247,31 @@ def create_app(folder,keys=None,test_meter=None):
         traces=[]
         job=uuid.uuid4().hex
         def check(g):
-            output,trace=meter.call(job,'live','D',prompt(g),210)
+            try:output,trace=meter.call(job,'live','D',prompt(g),210)
+            except (requests.Timeout,requests.ConnectionError,TimeoutError,ConnectionError):return {}
             traces.append(trace)
             return output
+        key=hashlib.sha256(pack([order['id'],order['rev'],record,current(),'v8.0']).encode()).hexdigest()
+        with lock:
+            if key in reviewing:raise Stop('同一版草稿正在核查，稍后重取结果')
+            reviewing.add(key)
         try:
+            with closing(database(path)) as db:
+                cached=db.execute('SELECT body FROM audit8 WHERE id=?',(key,)).fetchone()
+                if cached:return jsonify(**json.loads(cached[0]),cached=True)
             result=audit_group([record],check)[0]
+            response=dict(result=result,traces=traces,rev=order['rev'])
+            with closing(database(path)) as db,db:
+                db.execute('BEGIN IMMEDIATE')
+                if db.execute('SELECT rev FROM orders WHERE id=?',(order['id'],)).fetchone()[0]!=order['rev']:
+                    raise Stop('工单版本已变化，请重查')
+                if result['block'] is not None:
+                    db.execute('INSERT OR IGNORE INTO audit8 VALUES(?,?)',(key,pack(response)))
+            return jsonify(**response,cached=False)
         except Stop:raise
         except Exception:raise Stop('审核未完成，请保留原稿并人工核查')
-        return jsonify(result=result,traces=traces,rev=order['rev'])
+        finally:
+            with lock:reviewing.discard(key)
     @app.post('/v7/live')
     @auth
     def live(role):
@@ -247,7 +280,7 @@ def create_app(folder,keys=None,test_meter=None):
         item=parse_order(request.json)
         job=uuid.uuid4().hex
         owner=request.headers['X-Session']
-        checkpoint=request.json.get('checkpoint') is True
+        source=parse_source(request.json)
         if item['mode']=='order':
             if not item['rows']:raise ValueError('缺测点')
             item['rows']=normalize([r+['mm'] for r in item['rows']])
@@ -255,14 +288,21 @@ def create_app(folder,keys=None,test_meter=None):
             events=[]
             try:
                 def invoke(*args):
+                    import requests
                     try:return meter.call(job,'live',*args)
-                    except (ValueError,TimeoutError,ConnectionError) as exc:
+                    except (ValueError,TimeoutError,ConnectionError,requests.Timeout,requests.ConnectionError) as exc:
                         if isinstance(exc,ValueError) and not isinstance(exc,json.JSONDecodeError) and str(exc)!='duplicate':raise
                         return meter.call(job,'live',*args)
                 for event in pipeline(item,invoke):
                     if event['step']=='compute':
                         rows=event['rows']
-                        if checkpoint and all(rows) and any(r['code']!='N' for r in event['decision']):
+                        if all(rows):
+                            event['source']=source
+                            issues=compare_source(rows,source)
+                            if issues:
+                                yield pack(dict(event,conflicts=issues))+'\n'
+                                raise Stop('；'.join(issues))
+                        if all(rows) and any(r['code']!='N' for r in event['decision']):
                             q=dict(sid=owner,gate=threading.Event(),confirmed=False)
                             ticket=secrets.token_urlsafe(24)
                             with lock:waiting[ticket]=q

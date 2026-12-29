@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>工单智检 · 核实原表</title><link rel="stylesheet" href="desk7.css"><style>article{min-width:0}img{width:100%;height:auto}h1{margin:12px 0 20px}.num{color:var(--r);font-size:30px;font-weight:700}.flag{padding:13px 16px;border-left:4px solid var(--r);background:#fff2f1;margin:16px 0}pre{white-space:pre-wrap;overflow:auto;max-height:380px;background:#f6f8fa;padding:14px;overflow-wrap:anywhere}button{margin:4px 3px 4px 0}.wrap{max-width:1130px}main{padding-bottom:40px}.two{align-items:start}.pair{display:flex;gap:10px;flex-wrap:wrap}.pair>*{flex:1;min-width:135px}</style></head>
+<body><header><div class="wrap nav"><a class="brand" href="desk7.html"><i>✓</i>工单智检</a><nav><a href="desk7.html">工单复核</a><a href="lab8.html">表单冲突</a><a href="proof72.html#paired">五组对照</a><a href="timing8.html">配对计时</a><a href="video.html">90 秒演示</a></nav></div></header><main class="wrap">
+<div class="top"><b>风机法兰车削　/　模拟交接单 S6011</b><span>本地复算 · 不调用模型</span></div>
+<h1>同一个止口，两张表差了 1 微米</h1>
+<div class="two">
+<article><h2>首检原表　<span class="red">看第 2 行 X 列</span></h2>
+<a href="sheet8-01.png"><img alt="模拟首检表，第二行实测 59.889 mm，上限 59.884 mm" src="sheet8-01.png"></a>
+<small>X 实测　N 公称　L 下限　H 上限　·　点图查看原件</small></article>
+<article><h2>交接记录</h2><label>第 2 行实测值（mm）<input id="reading" inputmode="decimal" value="59.890" maxlength="10"></label>
+<div id="conflict" class="flag" role="status"></div>
+<button id="align" class="hot">模拟按原件更正</button><button id="again">还原交接记录</button>
+<p>原表读数比上限高 <b>5 μm</b>。即使两表一致，仍需复测。现场应先核实变更依据并留存原件。</p>
+<small>本例取自第 2 份模拟表单。主站双读结果与原表一致，程序在人工确认前发现矛盾并停止。</small></article></div>
+<h2>首次运行，40 份表单分别走到了哪一步？</h2>
+<div class="three"><article><b>逐行读对</b><div class="num">38 / 40</div>8 种列序，毫米与微米两种单位。</article><article><b>读对并拦截冲突</b><div class="num">23 / 24</div>另 1 份在核对前中断。没有冲突单进入确认。</article><article><b>无冲突单完成两轮复测</b><div class="num">13 / 16</div>首轮只统计成功归档，恢复结果单列。</article></div>
+<article><h2>逐单复查</h2><label>按编号选择，或定位一次中断<select id="select"></select></label><button id="failed">查看首次未完成项</button>
+<p id="route"></p><details><summary>查看原始阶段、回执与恢复记录</summary><pre id="raw"></pre></details></article>
+<h2>哪些判断还需要人？</h2><div id="bench" aria-live="polite">正在读取脱敏记录…</div>
+<p>模拟数据由项目脚本生成，未做外部独立盲审。视觉实验使用公开数据，未验证跨厂迁移。主站调用不证明赛区认定。</p>
+<a href="records8.json" download>下载脱敏记录</a>　<a href="summary8.json">统计摘要</a>　<a href="acceptance8.md">实验方法</a>　<a href="timing8.html">试做完整流程计时 →</a>
+</main><script src="lab8.js"></script></body></html>

@@ -38,13 +38,14 @@ def live(host,headers,item,gold,stop=False,reaudit=False):
         assert res.status_code==code,(route,res.status_code)
         return res.json()
     draft=None
-    with s.post(host+'/v7/live',headers=headers[0],json=dict(item,consent=True,checkpoint=True),stream=True,timeout=240) as r:
+    with s.post(host+'/v7/live',headers=headers[0],json=dict(item,consent=True),stream=True,timeout=240) as r:
         r.raise_for_status()
         for line in r.iter_lines(chunk_size=1):
             e=json.loads(line)
             ticket=e.pop('ticket',None)
             if ticket:
                 ok=all([v[k] for v in e['decision']]==gold[k2] for k,k2 in [('code','codes'),('delta','delta')])
+                if 'rows' in gold:ok=ok and e['rows']==gold['rows'] and not gold.get('conflict')
                 post(0,'decision',dict(ticket=ticket,confirmed=ok and not stop))
                 assert ok
             if 'draftId' in e:draft=e.pop('draftId')
@@ -53,7 +54,7 @@ def live(host,headers,item,gold,stop=False,reaudit=False):
     assert not stop
     def change(role,action,code=200,**extra):
         return post(role,'change',dict(action=action,requestId=str(uuid.uuid4()),**extra),code)
-    a=change(0,'创建',rows=[r+['mm'] for r in item['rows']],station=item['station'],issue=item['note'],due='2027-01-07',draftId=draft)
+    a=change(0,'创建',rows=[r+['mm'] for r in (gold['rows'] if 'rows' in gold else item['rows'])],station=item['station'],issue=item['note'],due='2027-01-07',draftId=draft)
     assert a['ai']['rows']==a['rows']
     yield from complete(a,post,start,reaudit)
 
