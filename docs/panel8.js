@@ -27,7 +27,7 @@ function compare8(a,p){
 }
 function board8(orders){
  const stages=orders.flatMap(o=>o.ai?.events||[]),by=new Map,days=new Map;
- for(const e of stages)for(const t of e.traces||[]){
+ for(const e of stages)for(const t of [...(e.traces||[]),...(e.repairs||[]).map(r=>r.trace)]){
   let day=String(t.at||'未标日期').slice(0,10),n=days.get(day)||[0,0];
   n[0]++;n[1]+=Number(t.yuan||0);days.set(day,n);
   let a=by.get(t.model)||[0,0,0];a[0]++;a[1]+=t.tokens;a[2]+=t.yuan;by.set(t.model,a)

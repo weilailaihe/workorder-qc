@@ -6,7 +6,7 @@ from flask import redirect,Flask,request,jsonify,send_from_directory,send_file,R
 from work7 import normalize,inspect_rows,pack,Stop,convert
 from work8 import pipeline,compare_source,parse_source
 from team6 import parse_order
-from guard8 import review
+from auditor81 import review
 from flow5 import text
 from gateways import MAIN,access,current
 from meter7 import Meter
@@ -239,11 +239,11 @@ def create_app(folder,keys=None,test_meter=None):
     @app.post('/v7/audit')
     @auth
     def second_opinion(role):
-        from assignment8 import prompt,audit_group
+        from auditor81 import prompt,audit_group
         import requests
         import hashlib
         p=request.json
-        if role!=2 or not isinstance(p,dict) or p.get('consent') is not True:raise PermissionError
+        if role!=2 or not isinstance(p,dict) or (p.get('consent') is not True and p.get('localOnly') is not True):raise PermissionError
         with closing(database(path)) as db:
             row=db.execute('SELECT data FROM orders WHERE id=?',(text(p['id'],48),)).fetchone()
         if not row:raise ValueError('工单不存在')
@@ -251,14 +251,17 @@ def create_app(folder,keys=None,test_meter=None):
         if order['rounds'] or order['rev']!=p.get('rev'):raise Stop('只允许复测前的最新首检版本')
         if not isinstance(p['draft'],list) or len(p['draft'])!=8:raise ValueError('需要八段')
         record=dict(id='A1',docs=[order['station'],dict(rows=order['rows'],state='仅有首检数据，无处置、复测、原因及授权凭证')],draft=[text(s,350) for s in p['draft']])
+        if p.get('localOnly') is True:
+            why=review(order['rows'],record['draft'])
+            return jsonify(rev=order['rev'],localOnly=True,reasons=why,local=sorted(why),needsHuman=True)
         traces=[]
         job=uuid.uuid4().hex
         def check(g):
             try:output,trace=meter.call(job,'live','D',prompt(g),210)
-            except (requests.Timeout,requests.ConnectionError,TimeoutError,ConnectionError):return {}
+            except (requests.Timeout,requests.ConnectionError,TimeoutError,ConnectionError,json.JSONDecodeError):return {}
             traces.append(trace)
             return output
-        key=hashlib.sha256(pack([order['id'],order['rev'],record,current(),'v8.0-d1']).encode()).hexdigest()
+        key=hashlib.sha256(pack([order['id'],order['rev'],record,current(),'v8.1']).encode()).hexdigest()
         with lock:
             if key in reviewing:raise Stop('同一版草稿正在核查，稍后重取结果')
             reviewing.add(key)
@@ -323,7 +326,14 @@ def create_app(folder,keys=None,test_meter=None):
                     except (ValueError,TimeoutError,ConnectionError,requests.Timeout,requests.ConnectionError) as exc:
                         if isinstance(exc,ValueError) and not isinstance(exc,json.JSONDecodeError) and str(exc)!='duplicate':raise
                         return store_step(args)
-                for event in pipeline(item,invoke):
+                from repair81 import guarded
+                repairs=[]
+                def checked(*args):
+                    return guarded(invoke,repairs,*args)
+                for event in pipeline(item,checked):
+                    if repairs:
+                        event['repairs']=list(repairs)
+                        repairs.clear()
                     if event['step']=='compute':
                         rows=event['rows']
                         if all(rows):

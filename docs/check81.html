@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>工单智检 · 断股错例</title><link rel="stylesheet" href="desk7.css">
+<style>.wrap{max-width:1150px}main{padding:20px 0 45px}article{min-width:0}h1{margin:8px 0 18px}#wire{display:block;width:100%;height:auto;object-fit:contain;background:#e7edee}#pair{display:grid;grid-template-columns:1fr 1fr;gap:18px}#pair b{display:block;font-size:26px}#judgment{padding:10px 14px;border-left:4px solid var(--r);background:#fff3f1;margin:12px 0}#strip{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}.sample[aria-pressed=true]{color:white;background:var(--r)}#controls{margin-bottom:16px}#nums td,#nums th{text-align:center}#nums strong{color:var(--r)}#stamp{overflow-wrap:anywhere}@media(max-width:720px){#wire{height:auto}#pair b{font-size:21px}}</style></head>
+<body><header><div class="wrap nav"><a class="brand" href="desk7.html"><i>✓</i>工单智检</a><nav><a href="desk7.html">工作台</a><a href="lab8.html">表单冲突</a><a href="#audit">审核复验</a><a href="video.html">90 秒视频</a></nav></div></header>
+<main class="wrap"><b class="red">工业视觉　/　公开原图与分组验证</b>
+<h1>68 张断股图，找回了哪些漏检？</h1>
+<div id="strip"></div>
+<div class="two"><article><div class="row"><h2 id="truth">加载图像</h2><a id="original" target="_blank" rel="noopener">放大原件 ↗</a></div><canvas id="wire" width="1160" height="680" aria-label="剥线端部公开图像与局部放大"></canvas><small id="stamp"></small></article>
+<article><h2>同一原件，两次预测</h2><div id="pair"><div>8.0<b id="before"></b></div><div>8.1<b class="red" id="after"></b></div></div>
+<div id="judgment" role="status">正在读取验证记录…</div><p>先看是否有铜丝伸出端部，再检查中段是否有突然中断的铜丝。点开原件，核对断面和反光。</p>
+<small>按文件顺序分五组，每类相邻两张也从该折训练中移除。下方显示各折模型对留出图片的预测。重复使用同一数据划分，存在选型偏差。</small></article></div>
+<h2>改变处理方法，收益和代价一起看</h2><div class="two">
+<article><h3>同批 300 张，按真实类别逐行查看</h3><div class="scroll"><table id="nums"><thead><tr><th>真实类别</th><th>判正常</th><th>判断股</th><th>判散股</th></tr></thead><tbody id="matrix"></tbody></table></div><p>断股从 32 增至 58 张，散股从 80 增至 84 张，正常件从 126 降至 124 张。仍有 8 张断股被判为正常。</p></article>
+<article><h3>另测 200 张正常件，有 23 张误报</h3><p>另取同一数据集的 PatchCore 正常件，未用于本次训练。177 张判对，22 张被判为断股，1 张被判为散股。正常件识别率 88.5%，低于目标 95%。</p><p>结果用来安排人工检查。没有跨厂数据，也没有生产放行权限。</p><a href="holdout81.json">核对逐张预测 ↗</a></article></div>
+<h2 id="audit">模型中断时，哪些证据还可以核查？</h2>
+<article><div id="controls"><button id="one" class="hot">查看单位与行号</button> <button id="two">查看缺失回执</button> <button id="three">查看流程故障</button></div><div id="detail"></div></article>
+<p>线束数据来自 Albert Scheck 和 Patrick Bründl 的 <a href="https://zenodo.org/records/16686806">Stripped Wire Dataset v2</a>，按 <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a> 使用。原始图片在浏览器内旋转显示。审核及流程均为内部合成测试。</p>
+<a href="screen81.json">分组预测</a>　<a href="summary81.json">审核明细</a>　<a href="workflow81.json">故障记录</a>　<a href="acceptance81.md">复现实验</a></main><script src="check81.js"></script></body></html>

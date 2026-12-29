@@ -37,3 +37,5 @@
 
 
 8.0 使用相同来源的钢板与线束数据。新增检测表、工单、8D 和排查卡均为程序生成的模拟材料。生成式 AI 参与开发、测试、文案和演示制作。实验范围见 docs/acceptance8.md。
+
+8.1 新增的 strand81-0.jpg 至 strand81-5.jpg 为 Albert Scheck、Patrick Bründl 发布的 [Stripped Wire Dataset v2](https://zenodo.org/records/16686806) 原始图块，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。页面旋转、局部放大和标记为本项目新增。实验使用 torchvision ResNet18 冻结特征。预训练权重不随项目发布。线性模型、分组结果和流程测试由本项目生成，见 [复现实验](docs/acceptance81.md)。

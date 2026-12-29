@@ -63,7 +63,7 @@ function trial(){
 }
 function eventsUI(events){
  const steps=['retrieve','compute','inspect','engineer','writer','review'],titles=['案例检索','独立复算','补证检查','工艺追因','8D 起草','独立审核'];
- return '<div class="steps">'+steps.map((s,i)=>`<span class="${events.some(e=>e.step===s)?'done':''}">${titles[i]}</span>`).join('')+'</div>'+events.map(e=>{let traces=(e.traces||[]).map(t=>`${t.reused?'复用原回执 · ':''}${esc(t.model)} · ${t.tokens} tokens · ${t.ms} ms · 约 ¥${Number(t.yuan||0).toFixed(5)} · 尾号 ${esc(t.tail)}`).join(' / ');let msg=e.conflicts?.join('；')||e.error||e.missing||e.common||e.reason||e.draft?.[1]||e.cards?.[0]?.source||e.result?.draft?.[7]||'查看证据';return `<details><summary>${titles71[e.step]||titles[steps.indexOf(e.step)]||({ready:'待人工复核',read:'读表',stop:'暂停'}[e.step]||'记录')}　${esc(msg)}</summary>${brief71(e)}<small>${traces}</small><details><summary>阶段原始字段</summary><pre>${esc(JSON.stringify(e,null,2))}</pre></details></details>`}).join('')
+ return '<div class="steps">'+steps.map((s,i)=>`<span class="${events.some(e=>e.step===s)?'done':''}">${titles[i]}</span>`).join('')+'</div>'+events.map(e=>{let traces=(e.repairs?.length?'首答字段异常，已补查 · ':'')+[...(e.traces||[]),...(e.repairs||[]).map(r=>r.trace)].map(t=>`${t.reused?'复用原回执 · ':''}${esc(t.model)} · ${t.tokens} tokens · ${t.ms} ms · 约 ¥${Number(t.yuan||0).toFixed(5)} · 尾号 ${esc(t.tail)}`).join(' / ');let msg=e.conflicts?.join('；')||e.error||e.missing||e.common||e.reason||e.draft?.[1]||e.cards?.[0]?.source||e.result?.draft?.[7]||'查看证据';return `<details><summary>${titles71[e.step]||titles[steps.indexOf(e.step)]||({ready:'待人工复核',read:'读表',stop:'暂停'}[e.step]||'记录')}　${esc(msg)}</summary>${brief71(e)}<small>${traces}</small><details><summary>阶段原始字段</summary><pre>${esc(JSON.stringify(e,null,2))}</pre></details></details>`}).join('')
 }
 function create(rows=[['97.525','97.575','97.586'],['83.500','83.540','83.491']],station='阀体铰孔',issue='更换工装后，首检尺寸方向相反'){
  if(local&&!sid)return login();
@@ -95,7 +95,7 @@ const historyHTML=o=>o.trail.slice().reverse().map(t=>`<div class="line"><strong
 function report(o){
  window.scrollTo(0,0);
  let draft=o.ai?.events.find(e=>e.result)?.result.draft||['检验员提交，工艺工程师整改，质量主管复核。',o.issue,'建议核实同批次影响范围，待人工决定处置。','根因尚未确认，复核量具、工装与记录。',o.rounds.at(-1)?.comment||'等待整改方案。','复测见下方记录。','核对工艺变更记录，评估是否更新首检计划。','以末尾操作日志为准。'];
- view.innerHTML=`<div class="actions noPrint">${btn('back','← 工单')}${btn('print','打印 / 保存 PDF',true)}${btn('json','导出 8D JSON')}${sid&&role===2&&online&&!o.rounds.length?btn('review72','对照首检核查 8D'):''}</div><article class="paper"><div class="tag">${sid?'本机记录':'模拟记录'}　/　${esc(o.id)}　/　v${o.rev}</div><h1>${esc(o.station)} · 8D 复核报告</h1><p>${esc(o.issue)} · ${esc(o.state)} · ${o.ai?'初稿来自模型，原文保留':'规则初稿'}，不作为放行依据</p>${rowTable(o)}${trace8(o)}${draft.map((x,i)=>`<div class="line"><strong>D${i+1}　${['分工','现象','遏制','原因','纠正','验证','预防','签批'][i]}</strong>${esc(x)}</div>`).join('')}<h2>复测证据</h2>${rounds(o)||'尚未复测'}<h2>历史记录</h2>${historyHTML(o)}</article>`;
+ view.innerHTML=`<div class="actions noPrint">${btn('back','← 工单')}${btn('print','打印 / 保存 PDF',true)}${btn('json','导出 8D JSON')}${sid&&role===2&&!o.rounds.length?btn('review72','对照首检核查 8D'):''}</div><article class="paper"><div class="tag">${sid?'本机记录':'模拟记录'}　/　${esc(o.id)}　/　v${o.rev}</div><h1>${esc(o.station)} · 8D 复核报告</h1><p>${esc(o.issue)} · ${esc(o.state)} · ${o.ai?'初稿来自模型，原文保留':'规则初稿'}，不作为放行依据</p>${rowTable(o)}${trace8(o)}${draft.map((x,i)=>`<div class="line"><strong>D${i+1}　${['分工','现象','遏制','原因','纠正','验证','预防','签批'][i]}</strong>${esc(x)}</div>`).join('')}<h2>复测证据</h2>${rounds(o)||'尚未复测'}<h2>历史记录</h2>${historyHTML(o)}</article>`;
  if($('review72'))click('review72',()=>checkReport72(o,draft));
  click('back',render);click('print',()=>window.print());click('json',()=>download(JSON.stringify({...o,draft},null,2),o.id+'-8D.json'));snapshots(o)
 }
@@ -106,7 +106,7 @@ function main(){
  const o=orders.find(t=>t.id===active)||orders[0];if(o)active=o.id;
  const risk=o?.checks.some(c=>!c.ok),action=o?({'待签收':'签收','整改中':'送审','待复核':'退回'})[o.state]:null,can=!sid||(action==='退回'?role===2:role===1);
  const focus=o?.decision.find(d=>d.code==='H'||d.code==='L')||o?.decision[0];
- view.innerHTML=`<article class="hero"><div class="row"><div><b>01　/　首件检验　　${sid?'本机协作':'交互演练'}</b><h1>两个模型读对了尺寸，<br>却都漏掉了 1 微米。</h1><p>首检读数 20.004 mm，下限 20.005 mm。改一个数字，亲自复算。</p><div class="actions">${btn('trial','15 秒 · 挑战 AI',true)}${btn('add','30 秒 · 现场验证')}${btn('walk','90 秒 · 走完流程')}</div></div><div><div class="big">−1 μm</div><p class="red">低于下限，暂停交接</p><a href="#trace">双模型读表及回执 ↗</a><br><a href="lab8.html">新实测 · 找出表单冲突 ↗</a></div></div></article>
+ view.innerHTML=`<article class="hero"><div class="row"><div><b>01　/　首件检验　　${sid?'本机协作':'交互演练'}</b><h1>两个模型读对了尺寸，<br>却都漏掉了 1 微米。</h1><p>首检读数 20.004 mm，下限 20.005 mm。改一个数字，亲自复算。</p><div class="actions">${btn('trial','15 秒 · 挑战 AI',true)}${btn('add','30 秒 · 现场验证')}${btn('walk','90 秒 · 走完流程')}</div></div><div><div class="big">−1 μm</div><p class="red">低于下限，暂停交接</p><a href="#trace">双模型读表及回执 ↗</a><br><a href="lab8.html">找出表单冲突 ↗</a><br><a href="check81.html">断股识别与错例 ↗</a></div></div></article>
  ${o?`<div class="grid"><article><div class="row"><strong class="tag">${esc(o.id)}　/　${esc(o.state)}</strong><select style="width:auto" id="choice" aria-label="切换工单">${orders.map(x=>`<option value="${esc(x.id)}" ${x.id===o.id?'selected':''}>${esc(x.id+' · '+x.station)}</option>`).join('')}</select></div>
  <h2>${esc(o.issue)}</h2><small>${esc(o.station)} · 指派工艺工程师 · 截止 ${esc(o.due)} ${overdue(o)?'<b class="red">已逾期</b>':''}</small>
  ${rowTable(o)}<p class="muted">正值尺寸按整数微米独立复算，恰在边界也须复测。</p>
@@ -205,7 +205,7 @@ async function render(){
   orders=sid?await api('orders'):local?[]:JSON.parse(localStorage.getItem(dbKey)||'null')||seeds();
   $('login').textContent=sid?roleNames[role]+' · 切换账号':local?'登录本机':'公开演练 · 重置';
   $('mode').textContent=sid?'本机数据库 · '+roleNames[role]+(online?' · 可按次调用模型':' · 离线模式'):local?'本机服务 · 请登录':'公开演练 · 本机存储 · 无云端调用';
-  $('date').textContent=date()+'　/　v8.0';
+  $('date').textContent=date()+'　/　v8.1';
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+page));
   if(local&&!sid&&['case','board'].includes(page)){view.innerHTML='<article><h1>质量复核工作台</h1><p>数据库仅向本机角色账号开放。公开演练数据不会写入本机工作库。</p>'+btn('in','登录',true)+'</article>';click('in',login);return}
   await ({case:main,trace:render71,board,cards:cardsPage,eye,bench:timed}[page]||main)()
