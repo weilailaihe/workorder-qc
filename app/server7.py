@@ -6,7 +6,7 @@ from flask import redirect,Flask,request,jsonify,send_from_directory,send_file,R
 from work7 import normalize,inspect_rows,pack,Stop,convert
 from work8 import pipeline,compare_source,parse_source
 from team6 import parse_order
-from auditor81 import review
+from auditor9 import review
 from flow5 import text
 from gateways import MAIN,access,current
 from meter7 import Meter
@@ -236,10 +236,27 @@ def create_app(folder,keys=None,test_meter=None):
             q['confirmed']=request.json.get('confirmed') is True
             q['gate'].set()
         return jsonify(ok=True)
+    @app.post('/v7/photo9')
+    @auth
+    def preview_photo(role):
+        if role!=0:raise PermissionError
+        import base64
+        from PIL import Image
+        try:
+            buf=base64.b64decode(request.json['image'],validate=True)
+            with Image.open(io.BytesIO(buf)) as im:
+                if im.format not in ('JPEG','PNG') or im.width*im.height>4000000:raise ValueError
+                im.verify()
+        except Exception:raise ValueError('图片不可用')
+        try:
+            from photo9 import parse_photo
+            return jsonify(parse_photo(buf))
+        except ImportError:raise Stop('本机未安装可选 OCR 依赖，请手工核对')
+        except Exception:raise Stop('无法完成识别，请核对原件')
     @app.post('/v7/audit')
     @auth
     def second_opinion(role):
-        from auditor81 import prompt,audit_group
+        from auditor9 import prompt,audit_group
         import requests
         import hashlib
         p=request.json
@@ -256,12 +273,19 @@ def create_app(folder,keys=None,test_meter=None):
             return jsonify(rev=order['rev'],localOnly=True,reasons=why,local=sorted(why),needsHuman=True)
         traces=[]
         job=uuid.uuid4().hex
+        faults=[]
         def check(g):
+            if 'TLS' in faults:return {}
             try:output,trace=meter.call(job,'live','D',prompt(g),210)
-            except (requests.Timeout,requests.ConnectionError,TimeoutError,ConnectionError,json.JSONDecodeError):return {}
+            except requests.exceptions.SSLError:
+                faults.append('TLS')
+                return {}
+            except (requests.Timeout,requests.ConnectionError,TimeoutError,ConnectionError,json.JSONDecodeError) as ex:
+                faults.append(type(ex).__name__)
+                return {}
             traces.append(trace)
             return output
-        key=hashlib.sha256(pack([order['id'],order['rev'],record,current(),'v8.1']).encode()).hexdigest()
+        key=hashlib.sha256(pack([order['id'],order['rev'],record,current(),'v9.0']).encode()).hexdigest()
         with lock:
             if key in reviewing:raise Stop('同一版草稿正在核查，稍后重取结果')
             reviewing.add(key)
@@ -270,7 +294,9 @@ def create_app(folder,keys=None,test_meter=None):
                 cached=db.execute('SELECT body FROM audit8 WHERE id=?',(key,)).fetchone()
                 if cached:return jsonify(**json.loads(cached[0]),cached=True)
             result=audit_group([record],check)[0]
-            response=dict(result=result,traces=traces,rev=order['rev'])
+            response=dict(result=result,traces=traces,rev=order['rev'],faults=faults,
+                          pending=result['block'] is None,
+                          action='保留首检版本，核实连接后重新核查' if result['block'] is None else '提交人工核查')
             with closing(database(path)) as db,db:
                 db.execute('BEGIN IMMEDIATE')
                 if db.execute('SELECT rev FROM orders WHERE id=?',(order['id'],)).fetchone()[0]!=order['rev']:

@@ -22,6 +22,7 @@ function checkReport72(o,draft){
   try{
    const a=await api('audit',{id:o.id,rev:o.rev,draft:fields.map(e=>e.value),consent:true});
    const v=a.result,k=v.block;
+   if(a.pending){out.textContent='主管复核中断（'+(a.faults.join('、')||'无完整回执')+'）。已保留原单，请检查连接后在此重试。';return}
    const flag=x=>x===null?'无完整回执':x.length?x.map(i=>'D'+i).join('、'):'未标出冲突';
    out.textContent=(k===null?'模型审核未完成，禁止据此判定通过。':'')+(reasons(v)?'本机发现 '+reasons(v)+'。':'')+(a.cached?'取回已完成结果，本次未新增调用。':'')+'版本 '+a.rev+' · 初审 '+flag(v.before)+' · 核对单位和执行凭证后 '+flag(k)+'。'+
      (v.measured===true?'D2 单项读数与原始测点等值。':v.measured===false?'D2 读数或行号与原件不符。':'')+

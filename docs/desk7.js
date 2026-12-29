@@ -72,6 +72,26 @@ function create(rows=[['97.525','97.575','97.586'],['83.500','83.540','83.491']]
  show(`<h2>新建异常工单</h2><small>${sid?'检验员提交后指派给工艺工程师':'公开演练只保存在此浏览器，请勿录入真实数据'}</small>${sid?'':'<p><a id="sheet71" href="#trace">导入检测表示例</a>　<a id="steel71" href="#eye">上传钢板图</a></p>'}${field('station','工位',station)}${field('issue','异常描述 · 最多 80 字',issue)}<label>下限、上限、实测、单位（mm / μm / cm）<textarea id="rows" rows="3">${esc(rows.map(r=>r.join(', ')+', mm').join('\n'))}</textarea></label>${field('due','整改截止日期',date(2),'date')}${tools8()}<div class="actions">${btn('check','本地复算')}${btn('send','提交并分派',true)}</div>${online?'<details><summary>使用主站或已配置的社区模型</summary>可选 <a href="input5.jpg" target="_blank">S1206 格式图</a>（≤350 KB，读表会替换测点）<label>表号<input id="serial8" value="S1206" pattern="S[0-9]{4}"></label><label>列序（N 公称、L 下限、H 上限、X 实测）<select id="order8"><option>HXLN</option><option>NLHX</option><option>XNLH</option><option>LHNX</option><option>NXHL</option><option>HXNL</option><option>LNXH</option><option>XLHN</option></select></label><input type="file" id="raw" accept="image/png,image/jpeg"><label><input id="allow" type="checkbox"> 本次同意发送脱敏数据并使用服务端额度</label>'+btn('run','实时协作')+'</details>':''}<div id="preview"></div>`);
  for(const key of ['sheet71','steel71'])if($(key))$(key).onclick=()=>modal.close();
  bindPhoto8();
+ if(sid){
+   $('rows').parentElement.insertAdjacentHTML('beforebegin','<details><summary>本机识别新表 · 无云端调用</summary>四行等宽框表，表头 MIN、MAX、ACT，单位 mm。请先清空或保存未提交内容。<input type="file" id="ocr9" accept="image/png,image/jpeg"><div id="match9"></div></details>');
+   $('ocr9').onchange=async function(){
+     const file=this.files[0], box=$('match9');
+     if(!file)return;
+     this.disabled=true;box.textContent='正在本机核对原表…';
+     try{
+       if(file.size>350000)throw Error('图片须小于350 KB');
+       const src=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)});
+       const result=await api('photo9',{image:src.split(',')[1]});
+       box.textContent=result.reason;
+       if(result.pending)return;
+       const rows=result.rows.map(r=>r.join(', ')+', mm').join('\n');
+       const pre=document.createElement('pre');pre.textContent=rows;
+       const button=document.createElement('button');button.textContent='已逐行核对，替换测点';
+       button.onclick=()=>{$('rows').value=rows;draftId='';resume=false;requestId=crypto.randomUUID();box.textContent='已导入，请本地复算';if($('raw'))$('raw').value=''};
+       box.append(pre,button);
+     }catch(e){box.textContent=e.message}finally{this.disabled=false}
+   }
+ }
  const data=()=>{let d=requireFields(['station','issue','rows','due']);if(d.issue.length>80||d.station.length>32)throw Error('工位最多32字，描述最多80字');return {...d,rows:d.rows.split(/\n/).map(s=>{let r=s.trim().split(/[,，\s]+/);return r.length===3?r.concat('mm'):r})}};
  click('check',()=>{let a=normalize(data().rows);$('preview').innerHTML=rowTable({rows:a,decision:verdict(a)})+compare8(a,source8()).map(t=>'<p class="notice">'+esc(t)+'</p>').join('')});
  click('send',()=>{let d=data(),source=source8(),issues=compare8(normalize(d.rows),source);if(issues.length)throw Error(issues.join('；'));return save({...d,...source,draftId,requestId,action:'创建'})});
@@ -205,7 +225,7 @@ async function render(){
   orders=sid?await api('orders'):local?[]:JSON.parse(localStorage.getItem(dbKey)||'null')||seeds();
   $('login').textContent=sid?roleNames[role]+' · 切换账号':local?'登录本机':'公开演练 · 重置';
   $('mode').textContent=sid?'本机数据库 · '+roleNames[role]+(online?' · 可按次调用模型':' · 离线模式'):local?'本机服务 · 请登录':'公开演练 · 本机存储 · 无云端调用';
-  $('date').textContent=date()+'　/　v8.1';
+  $('date').textContent=date()+'　/　v9.0';
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+page));
   if(local&&!sid&&['case','board'].includes(page)){view.innerHTML='<article><h1>质量复核工作台</h1><p>数据库仅向本机角色账号开放。公开演练数据不会写入本机工作库。</p>'+btn('in','登录',true)+'</article>';click('in',login);return}
   await ({case:main,trace:render71,board,cards:cardsPage,eye,bench:timed}[page]||main)()

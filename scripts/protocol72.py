@@ -35,7 +35,8 @@ def live(host,headers,item,gold,stop=False,reaudit=False):
     s=requests.Session();s.trust_env=False
     def post(role,route,p,code=200):
         res=s.post(host+'/v7/'+route,headers=headers[role],json=p,timeout=240 if route=='audit' else 12)
-        assert res.status_code==code,(route,res.status_code)
+        if res.status_code!=code:
+            raise RuntimeError(f'操作 {route} HTTP {res.status_code}，预期 {code}；先核对保存版本')
         return res.json()
     draft=None
     with s.post(host+'/v7/live',headers=headers[0],json=dict(item,consent=True),stream=True,timeout=240) as r:
@@ -55,7 +56,7 @@ def live(host,headers,item,gold,stop=False,reaudit=False):
     def change(role,action,code=200,**extra):
         return post(role,'change',dict(action=action,requestId=str(uuid.uuid4()),**extra),code)
     a=change(0,'创建',rows=[r+['mm'] for r in (gold['rows'] if 'rows' in gold else item['rows'])],station=item['station'],issue=item['note'],due='2027-01-07',draftId=draft)
-    assert a['ai']['rows']==a['rows']
+    if a['ai']['rows']!=a['rows']:raise ValueError('首检建单后读数不一致')
     yield from complete(a,post,start,reaudit)
 
 def complete(a,post,start,reaudit=True):
@@ -67,6 +68,9 @@ def complete(a,post,start,reaudit=True):
     if reaudit:
         original=a['ai']['events'][-1]['result']['draft']
         reply=post(2,'audit',dict(id=idx,rev=1,consent=True,draft=original))
+        if reply.get('pending') or reply['result'].get('block') is None:
+            yield dict(step='audit_pending',rev=1,faults=reply.get('faults',[]),elapsed=round(time.monotonic()-start,2))
+            return
         yield dict(step='second',**reply,elapsed=round(time.monotonic()-start,2))
     def step(i,act,rev,code=200,**extra):
         return change(i,act,code,id=idx,rev=rev,comment='模拟复核 '+act,**extra)
