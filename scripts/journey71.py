@@ -36,7 +36,14 @@ def check():
         mob.locator('#add').click()
         mob.locator('#dialogBody summary').first.click()
         mob.locator('#photo8').set_input_files(ROOT/'docs/steel6-0.jpg')
+        expect(mob.locator('#photoRef8')).to_contain_text('拒绝定类',timeout=20000)
+        assert mob.locator('#photoRef8').get_attribute('data-record') is None
+        import hashlib
+        sample=ROOT/'docs/steel6-1.jpg'
+        mob.locator('#photo8').set_input_files(sample)
         expect(mob.locator('#photoRef8')).to_contain_text('候选',timeout=20000)
+        data=mob.locator('#photoRef8').get_attribute('data-record')
+        assert json.loads(data)['digest']==hashlib.sha256(sample.read_bytes()).hexdigest()
         mob.locator('#maint8').select_option('open')
         mob.locator('#check').click()
         expect(mob.locator('#preview')).to_contain_text('设备维保未验收')

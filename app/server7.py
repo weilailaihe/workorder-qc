@@ -239,7 +239,7 @@ def create_app(folder,keys=None,test_meter=None):
     @app.post('/v7/audit')
     @auth
     def second_opinion(role):
-        from adjudicate8 import prompt,audit_group
+        from assignment8 import prompt,audit_group
         import requests
         import hashlib
         p=request.json
@@ -258,7 +258,7 @@ def create_app(folder,keys=None,test_meter=None):
             except (requests.Timeout,requests.ConnectionError,TimeoutError,ConnectionError):return {}
             traces.append(trace)
             return output
-        key=hashlib.sha256(pack([order['id'],order['rev'],record,current(),'v8.0']).encode()).hexdigest()
+        key=hashlib.sha256(pack([order['id'],order['rev'],record,current(),'v8.0-d1']).encode()).hexdigest()
         with lock:
             if key in reviewing:raise Stop('同一版草稿正在核查，稍后重取结果')
             reviewing.add(key)

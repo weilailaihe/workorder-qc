@@ -3,7 +3,7 @@ from pathlib import Path
 import sys,json,hashlib,statistics
 from collections import Counter
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'app'))
-import single8,adjudicate8
+import single8,adjudicate8,assignment8
 from replay72 import wilson
 import challenge8,guard8,blind72,hold72,final72
 from work8 import normalize,inspect_rows,retrieve,cards8,compare_source,parse_source
@@ -28,7 +28,7 @@ def statistics8(raw):
     s['history']=[historical(old[k],m) for k,m in [('audit',blind72),('verify',hold72),('final',final72)]]
     def replay_fixed(data,mod):
         rec={k:dict(attempts=v.get('attempts') or [{}]) for k,v in data.items()}
-        tests=audit(rec,mod,adjudicate8)
+        tests=audit(rec,mod,assignment8)
         return {k:[tests[k]['hit'],tests[k]['n'],tests[k]['missing']] for k in 'nsu'}
     s['fixed']=[replay_fixed(old[k],m) for k,m in [('audit',blind72),('verify',hold72),('final',final72)]]+[replay_fixed(raw['doc'],challenge8)]
     s['new']=audit(raw['doc'],challenge8,guard8)
