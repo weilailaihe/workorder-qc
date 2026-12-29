@@ -94,7 +94,8 @@ const historyHTML=o=>o.trail.slice().reverse().map(t=>`<div class="line"><strong
 function report(o){
  window.scrollTo(0,0);
  let draft=o.ai?.events.find(e=>e.result)?.result.draft||['检验员提交，工艺工程师整改，质量主管复核。',o.issue,'建议核实同批次影响范围，待人工决定处置。','根因尚未确认，复核量具、工装与记录。',o.rounds.at(-1)?.comment||'等待整改方案。','复测见下方记录。','核对工艺变更记录，评估是否更新首检计划。','以末尾操作日志为准。'];
- view.innerHTML=`<div class="actions noPrint">${btn('back','← 工单')}${btn('print','打印 / 保存 PDF',true)}${btn('json','导出 8D JSON')}</div><article class="paper"><div class="tag">${sid?'本机记录':'模拟记录'}　/　${esc(o.id)}　/　v${o.rev}</div><h1>${esc(o.station)} · 8D 复核报告</h1><p>${esc(o.issue)} · ${esc(o.state)} · ${o.ai?'初稿来自模型，原文保留':'规则初稿'}，不作为放行依据</p>${rowTable(o)}${draft.map((x,i)=>`<div class="line"><strong>D${i+1}　${['分工','现象','遏制','原因','纠正','验证','预防','签批'][i]}</strong>${esc(x)}</div>`).join('')}<h2>复测证据</h2>${rounds(o)||'尚未复测'}<h2>历史记录</h2>${historyHTML(o)}</article>`;
+ view.innerHTML=`<div class="actions noPrint">${btn('back','← 工单')}${btn('print','打印 / 保存 PDF',true)}${btn('json','导出 8D JSON')}${sid&&role===2&&online&&!o.rounds.length?btn('review72','对照首检核查 8D'):''}</div><article class="paper"><div class="tag">${sid?'本机记录':'模拟记录'}　/　${esc(o.id)}　/　v${o.rev}</div><h1>${esc(o.station)} · 8D 复核报告</h1><p>${esc(o.issue)} · ${esc(o.state)} · ${o.ai?'初稿来自模型，原文保留':'规则初稿'}，不作为放行依据</p>${rowTable(o)}${draft.map((x,i)=>`<div class="line"><strong>D${i+1}　${['分工','现象','遏制','原因','纠正','验证','预防','签批'][i]}</strong>${esc(x)}</div>`).join('')}<h2>复测证据</h2>${rounds(o)||'尚未复测'}<h2>历史记录</h2>${historyHTML(o)}</article>`;
+ if($('review72'))click('review72',()=>checkReport72(o,draft));
  click('back',render);click('print',()=>window.print());click('json',()=>download(JSON.stringify({...o,draft},null,2),o.id+'-8D.json'));snapshots(o)
 }
 function snapshots(o){document.querySelectorAll('[data-rev]').forEach(b=>b.onclick=async()=>{try{show('<h2>只读版本快照</h2><pre>'+esc(JSON.stringify(await api('version?id='+encodeURIComponent(o.id)+'&rev='+b.dataset.rev),null,2))+'</pre>')}catch(e){warn(e.message)}})}
@@ -156,8 +157,8 @@ async function cardsPage(query=''){
 
 async function eye(){
  const names=['夹杂','凹痕','油斑','浅坑','冲孔','线性划痕','花斑'];
- view.innerHTML=`<h1>同一张钢板，两种纹理判断</h1><div class="grid"><article><div class="actions"><select id="example" aria-label="示例图">${names.map((t,i)=>`<option value="${i}">样张 ${i+1} · 标注${t}</option>`).join('')}</select><input id="upload" type="file" accept="image/jpeg,image/png" aria-label="上传冷轧表面图"></div><div class="row"><canvas width="400" height="400" id="photo"></canvas><div><p>局部放大 · 4 倍</p><canvas width="200" height="200" id="crop"></canvas></div></div><small>点击或移动光标复核局部。只接受 400 × 400 原始图块，在本浏览器处理。</small></article><article><h2>本地纹理分析</h2><div id="prediction">正在加载两套本地分类器…</div></article></div>`;
- const [m,a]=await Promise.all([load('texture7.json'),load('steel6.json')]);if(!$('photo'))return;
+ view.innerHTML=`<h1>同一张钢板，两种纹理判断</h1><div class="grid"><article><div class="actions"><select id="example" aria-label="示例图">${names.map((t,i)=>`<option value="${i}">样张 ${i+1} · 标注${t}</option>`).join('')}</select><input id="upload" type="file" accept="image/jpeg,image/png" aria-label="上传冷轧表面图"></div><div class="row"><canvas width="400" height="400" id="photo"></canvas><div><p>局部放大 · 4 倍</p><canvas width="200" height="200" id="crop"></canvas></div></div><small>点击或移动光标复核局部。只接受 400 × 400 原始图块，在本浏览器处理。</small></article><article><h2>本地纹理分析</h2><div id="prediction">正在加载两套本地分类器（约 12 MB）…</div></article></div>`;
+ const [m,a]=await Promise.all([load('texture7.json'),load('kernel72.json')]);if(!$('photo'))return;
  const canvas=$('photo'),ctx=canvas.getContext('2d',{willReadFrequently:true});
  function crop(x,y){$('crop').getContext('2d').drawImage(canvas,Math.max(0,Math.min(350,x-25)),Math.max(0,Math.min(350,y-25)),50,50,0,0,200,200)}
  canvas.onpointermove=canvas.onclick=e=>crop(e.offsetX*400/canvas.clientWidth,e.offsetY*400/canvas.clientHeight);
@@ -167,9 +168,9 @@ async function eye(){
    $('prediction').textContent='计算中…';ctx.clearRect(0,0,400,400);crop(200,200);
    try{await im.decode();if(id!==seq||!$('prediction'))return;
     if(im.width!==400||im.height!==400)throw Error('尺寸不匹配，请上传原始 400 × 400 图块');
-    ctx.drawImage(im,0,0);crop(200,200);const p=ctx.getImageData(0,0,400,400).data,f=steelFeatures(p),old=classifySteel(f,a),z=decide7(f.concat(detail7(p)),m);
-    const uncertain=z.unknown||z.conflict||old.label!==z.label;
-    $('prediction').innerHTML=`<div class="${uncertain?'notice':'ok'}">${z.unknown?'超出特征范围或分数低，拒绝定类':uncertain?'两项接近或模型分歧，转人工复核':'候选 · '+names[z.label]+'，仍需人工确认'}</div><p>原模型　${names[old.label]}　 /　局部纹理模型　${names[z.label]}</p>${z.scores.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).map(([v,i])=>`<div class="row">${names[i]}<b>${(v*100).toFixed(1)}%</b></div><div class="bar"><span style="width:${v*100}%"></span></div>`).join('')}<small>两套树模型的训练划分不同。分数仅作排序。训练标签不含正常类，不能判定合格。</small><div class="actions">${btn('seek','打开复核建议')}<a href="order.html">图像转单 ↗</a></div>`;
+    ctx.drawImage(im,0,0);crop(200,200);const p=ctx.getImageData(0,0,400,400).data,f=steelFeatures(p),features=f.concat(detail7(p)),old=kernelVote72(features,a),z=decide7(features,m);
+    const uncertain=z.unknown||z.conflict||old.uncertain||old.label!==z.label;
+    $('prediction').innerHTML=`<div class="${uncertain?'notice':'ok'}">${z.unknown?'超出特征范围或分数低，拒绝定类':uncertain?'相似度低、两项接近或模型分歧，转人工复核':'候选 · '+names[z.label]+'，仍需人工确认'}</div><p>核分类器　${names[old.label]}　 /　树模型　${names[z.label]}</p>${z.scores.map((v,i)=>[v,i]).sort((a,b)=>b[0]-a[0]).map(([v,i])=>`<div class="row">${names[i]}<b>${(v*100).toFixed(1)}%</b></div><div class="bar"><span style="width:${v*100}%"></span></div>`).join('')}<small>上图为树模型得分，仅作排序。两模型使用同一划分。训练标签不含正常类，不能判定合格。</small><div class="actions">${btn('seek','打开复核建议')}<a href="order.html">图像转单 ↗</a></div>`;
     click('seek',()=>cardsPage('冷轧钢板 '+(z.unknown?'照片模糊':names[z.label])))
    }catch(e){if($('prediction'))$('prediction').textContent=e.message}
  }
@@ -203,7 +204,7 @@ async function render(){
   orders=sid?await api('orders'):local?[]:JSON.parse(localStorage.getItem(dbKey)||'null')||seeds();
   $('login').textContent=sid?roleNames[role]+' · 切换账号':local?'登录本机':'公开演练 · 重置';
   $('mode').textContent=sid?'本机数据库 · '+roleNames[role]+(online?' · 可按次调用模型':' · 离线模式'):local?'本机服务 · 请登录':'公开演练 · 本机存储 · 无云端调用';
-  $('date').textContent=date()+'　/　v7.1';
+  $('date').textContent=date()+'　/　v7.2';
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.hash==='#'+page));
   if(local&&!sid&&['case','board'].includes(page)){view.innerHTML='<article><h1>质量复核工作台</h1><p>数据库仅向本机角色账号开放。公开演练数据不会写入本机工作库。</p>'+btn('in','登录',true)+'</article>';click('in',login);return}
   await ({case:main,trace:render71,board,cards:cardsPage,eye,bench:timed}[page]||main)()

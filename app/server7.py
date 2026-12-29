@@ -5,7 +5,7 @@ from contextlib import closing
 from flask import redirect,Flask,request,jsonify,send_from_directory,send_file,Response
 from work7 import pipeline,normalize,inspect_rows,pack,Stop,convert
 from team6 import parse_order
-from guard71 import review
+from guard72 import review
 from flow5 import text
 from gateways import MAIN,access,current
 from meter7 import Meter
@@ -215,6 +215,30 @@ def create_app(folder,keys=None,test_meter=None):
             q['confirmed']=request.json.get('confirmed') is True
             q['gate'].set()
         return jsonify(ok=True)
+    @app.post('/v7/audit')
+    @auth
+    def second_opinion(role):
+        from batch72 import prompt,audit_group
+        p=request.json
+        if role!=2 or not isinstance(p,dict) or p.get('consent') is not True:raise PermissionError
+        with closing(database(path)) as db:
+            row=db.execute('SELECT data FROM orders WHERE id=?',(text(p['id'],48),)).fetchone()
+        if not row:raise ValueError('工单不存在')
+        order=json.loads(row[0])
+        if order['rounds'] or order['rev']!=p.get('rev'):raise Stop('只允许复测前的最新首检版本')
+        if not isinstance(p['draft'],list) or len(p['draft'])!=8:raise ValueError('需要八段')
+        record=dict(id='A1',docs=[order['station'],dict(rows=order['rows'],state='仅有首检数据，无处置、复测、原因及授权凭证')],draft=[text(s,350) for s in p['draft']])
+        traces=[]
+        job=uuid.uuid4().hex
+        def check(g):
+            output,trace=meter.call(job,'live','D',prompt(g),210)
+            traces.append(trace)
+            return output
+        try:
+            result=audit_group([record],check)[0]
+        except Stop:raise
+        except Exception:raise Stop('审核未完成，请保留原稿并人工核查')
+        return jsonify(result=result,traces=traces,rev=order['rev'])
     @app.post('/v7/live')
     @auth
     def live(role):
@@ -232,7 +256,8 @@ def create_app(folder,keys=None,test_meter=None):
             try:
                 def invoke(*args):
                     try:return meter.call(job,'live',*args)
-                    except (json.JSONDecodeError,TimeoutError,ConnectionError):
+                    except (ValueError,TimeoutError,ConnectionError) as exc:
+                        if isinstance(exc,ValueError) and not isinstance(exc,json.JSONDecodeError) and str(exc)!='duplicate':raise
                         return meter.call(job,'live',*args)
                 for event in pipeline(item,invoke):
                     if event['step']=='compute':

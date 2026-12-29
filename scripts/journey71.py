@@ -18,6 +18,8 @@ def check():
         for key,anchor in [('case','#trial'),('trace','#phase'),('eye','#photo'),('board','#days71'),('bench','#volunteer'),('cards','#query')]:
             mob.goto(url+'#'+key)
             mob.locator(anchor).wait_for()
+            if key=='eye':
+                expect(mob.locator('#prediction')).to_contain_text('核分类器',timeout=20000)
             assert mob.evaluate("document.documentElement.scrollWidth<=innerWidth+1"),key
         mob.close()
         size=dict(width=1440,height=810)
@@ -88,9 +90,9 @@ def check():
         mark('工位看板')
         tap('#nav a[href="#board"]');pause(1350);p.mouse.wheel(0,520);pause(1000)
         mark('实测结果')
-        p.goto(url.replace('desk7','evidence7'))
-        expect(p.locator('#count')).to_contain_text('240')
-        pause(1300);p.mouse.wheel(0,300);pause(1300)
+        p.goto(url.replace('desk7','proof72'))
+        expect(p.locator('#trade')).to_contain_text('优先查看')
+        pause(1300);p.locator('#gate').focus();p.keyboard.press('ArrowRight');pause(1300)
         mark('回本门槛')
         p.goto(url+'#board');p.locator('#vol').scroll_into_view_if_needed()
         expect(p.locator('#roi')).to_contain_text('2.63')

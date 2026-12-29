@@ -6,7 +6,7 @@ from PIL import Image
 from sklearn.ensemble import ExtraTreesClassifier
 from sklearn.metrics import confusion_matrix
 DOC=Path(__file__).resolve().parents[1]/'docs'
-def run(zpath,neu):
+def run(zpath,neu,features_only=False):
     z=zipfile.ZipFile(zpath)
     prior={r['sha'] for r in json.loads((DOC/'steel6.json').read_bytes())['cases']}
     data={}
@@ -43,6 +43,7 @@ def run(zpath,neu):
         np.save(cache,X)
     X=np.load(cache)
     n=len(fit);t=len(test);Y=np.array([data[s][1] for s in ids])
+    if features_only:return X,Y,n,test
     mean=X[:n].mean(0);sd=X[:n].std(0);sd[sd<1e-6]=1
     Z=(X-mean)/sd
     for length in [X.shape[1]-64,X.shape[1]]:
