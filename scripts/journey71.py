@@ -54,6 +54,12 @@ def check():
         mob.locator('#three').click()
         expect(mob.locator('#detail')).to_contain_text('35 套')
         assert mob.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
+        mob.goto(url.replace('desk7','compare9'))
+        mob.locator('#edge').click()
+        expect(mob.locator('#status')).to_contain_text('触限')
+        for k in range(5):
+            mob.locator(f'[data-k="{k}"]').click()
+            assert mob.evaluate("document.documentElement.scrollWidth<=innerWidth+1")
         mob.close()
         size=dict(width=1440,height=810)
         ctx=browser.new_context(viewport=size,record_video_dir=OUT,record_video_size=size,locale='zh-CN',timezone_id='Asia/Shanghai')

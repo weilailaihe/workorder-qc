@@ -22,4 +22,3 @@ def audit_group(group,call):
         if r['block'] is not None:r['block']=sorted(set(r['block'])|set(r['local']))
         r['needsHuman']=True
     return responses
-

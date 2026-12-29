@@ -1,5 +1,7 @@
 # 数据来源与使用范围
 
+9.0 可选 OCR 使用 [RapidOCR](https://github.com/RapidAI/RapidOCR) 的 rapidocr_onnxruntime 1.2.3 与 [PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) PP-OCRv3 识别权重（Apache-2.0），通过 [ONNX Runtime](https://github.com/microsoft/onnxruntime)（MIT）在本机推理。依赖由用户环境安装，仓库不含对应权重和字体。示例表由项目程序生成，改写笔迹为模拟。演示采用 Windows 本机合成语音，图像源自本项目界面和模拟材料。
+
 以下署名适用于应用、示例数据、截图及演示视频中的对应材料。调整和分析由本项目完成，原作者未对本项目作出背书。
 
 | 来源 | 许可 | 使用方式 |

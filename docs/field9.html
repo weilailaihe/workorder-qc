@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工单智检 · 现场配对记录</title><link rel="stylesheet" href="desk7.css">
+<header><div class="wrap nav"><a class="brand" href="desk7.html">工单智检</a><nav><a href="compare9.html">首检实证台</a><a href="timing8.html">模拟练习</a></nav></div></header>
+<main class="wrap"><h1>同一人，两张等难度新单</h1>
+<p>先准备两张不同的脱敏工单和独立标准答案。随机安排先后顺序，两次都从接收原表开始，记录至复核完成。模型等待、补拍、复核误报和返工都计时。由观察员操作本页，切换到工作台时继续计时。</p>
+<div class="two"><article><h2 id="stage">开始前登记</h2><div id="setup"><label>参与者代号（仅字母数字）<input id="who" maxlength="12" autocomplete="off"></label>
+<label>配对编号<input id="pair" maxlength="12" autocomplete="off"></label>
+<label><input type="checkbox" id="consent">参与者同意记录，已备好两张未见新单</label></div>
+<p id="time" role="status"></p><button class="hot" id="go">分配顺序</button>
+<div id="outcome" hidden><label>本单经独立核对的结果<select id="result"><option value="">请选择</option><option>正确</option><option>漏检</option><option>其他错误</option></select></label>
+<label>其中误报复核与返工用时（秒）<input type="number" min="0" id="redo"></label><button id="commit">确认本单</button></div>
+<button id="stop" hidden>记录中止</button><p id="message" role="alert"></p></article>
+<article><h2>本机记录</h2><p id="stats"></p><button id="export">导出匿名原始记录</button>
+<p>本页不采集工单内容。每组均由同一名参与者按分配顺序完成，A、B 代表两张预先选定的新单。中止组和错误单保留记录。只用两单均正确的完整配对估算时间差，同时单列错误与中止。</p>
+<small>导出后由组织者核对真实身份、非开发者资格、配对难度和签字。未核实的数据不能作为企业收益。</small></article></div></main><script src="field9.js"></script></html>

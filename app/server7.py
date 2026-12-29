@@ -6,7 +6,7 @@ from flask import redirect,Flask,request,jsonify,send_from_directory,send_file,R
 from work7 import normalize,inspect_rows,pack,Stop,convert
 from work8 import pipeline,compare_source,parse_source
 from team6 import parse_order
-from auditor9 import review
+from review9 import review
 from flow5 import text
 from gateways import MAIN,access,current
 from meter7 import Meter
@@ -256,7 +256,7 @@ def create_app(folder,keys=None,test_meter=None):
     @app.post('/v7/audit')
     @auth
     def second_opinion(role):
-        from auditor9 import prompt,audit_group
+        from review9 import prompt,audit_group
         import requests
         import hashlib
         p=request.json
@@ -285,7 +285,7 @@ def create_app(folder,keys=None,test_meter=None):
                 return {}
             traces.append(trace)
             return output
-        key=hashlib.sha256(pack([order['id'],order['rev'],record,current(),'v9.0']).encode()).hexdigest()
+        key=hashlib.sha256(pack([order['id'],order['rev'],record,current(),'v9.0-r1']).encode()).hexdigest()
         with lock:
             if key in reviewing:raise Stop('同一版草稿正在核查，稍后重取结果')
             reviewing.add(key)

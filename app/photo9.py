@@ -57,4 +57,3 @@ def parse_photo(b):
 if __name__=='__main__':
     import sys,json
     print(json.dumps(parse_photo(Path(sys.argv[1]).read_bytes()),ensure_ascii=False,indent=2))
-

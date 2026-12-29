@@ -5,6 +5,9 @@ on:
     branches: [main]
     paths:
       - 'docs/desk7.*'
+      - 'docs/compare9.*'
+      - 'docs/hold9.json'
+      - 'docs/reports9.json'
       - 'docs/check81.*'
       - 'docs/trace71.js'
       - 'docs/lab8.*'

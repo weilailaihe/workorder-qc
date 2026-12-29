@@ -73,11 +73,12 @@ function create(rows=[['97.525','97.575','97.586'],['83.500','83.540','83.491']]
  for(const key of ['sheet71','steel71'])if($(key))$(key).onclick=()=>modal.close();
  bindPhoto8();
  if(sid){
-   $('rows').parentElement.insertAdjacentHTML('beforebegin','<details><summary>本机识别新表 · 无云端调用</summary>四行等宽框表，表头 MIN、MAX、ACT，单位 mm。请先清空或保存未提交内容。<input type="file" id="ocr9" accept="image/png,image/jpeg"><div id="match9"></div></details>');
+   $('rows').parentElement.insertAdjacentHTML('beforebegin','<details><summary>本机识别新表 · 无云端调用</summary>四行等宽框表，表头 MIN、MAX、ACT，单位 mm。请先清空或保存未提交内容。<a href="probe9-0.jpg" target="_blank" download>下载脱敏样表</a><input type="file" id="ocr9" accept="image/png,image/jpeg"><div id="match9"></div></details>');
    $('ocr9').onchange=async function(){
      const file=this.files[0], box=$('match9');
      if(!file)return;
-     this.disabled=true;box.textContent='正在本机核对原表…';
+     this.disabled=true;$('rows').value='';draftId='';resume=false;requestId=crypto.randomUUID();if($('raw'))$('raw').value='';
+     box.textContent='正在本机核对原表…';
      try{
        if(file.size>350000)throw Error('图片须小于350 KB');
        const src=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(file)});
@@ -202,7 +203,7 @@ async function eye(){
 function timed(){
  let records=JSON.parse(localStorage.getItem('timed7')||'[]');
  view.innerHTML=`<div class="row"><h1>人工复核计时实验</h1><a class="button hot" href="lab8.html">查看新一轮盲测与冲突记录 ↗</a></div><div class="two"><article><h2>找出全部待核行</h2><p>按参与编号交替安排人工和辅助条件。按下开始后计时，逐行确认超限与边界。页面隐藏将标记中断。仅测复核子任务，不代表整单工时。</p>${field('volunteer','匿名参与编号，勿填姓名','P01')}${btn('start','开始任务',true)}<div id="task"></div></article><article><h2>本浏览器的实际提交</h2><p>不同编号按相反顺序体验。每人完成 12 题。用时含核对及改选，错误与中断保留。</p><div id="stats"></div>${btn('times','下载原始记录')} ${btn('erase','清除记录')}</article></div>`;
- view.insertAdjacentHTML('beforeend','<article><h2>完整流程对照</h2><a href="timing8.html">记录从首检到归档的两组用时 ↗</a></article>');function stats(){let data=records.filter(r=>!r.interrupted);$('stats').innerHTML=table(['条件','次数','正确','平均秒数'],['人工','辅助'].map(g=>{const a=data.filter(r=>r.arm===g);return tr([g,a.length,a.filter(r=>r.ok).length,a.length?(a.reduce((v,r)=>v+r.seconds,0)/a.length).toFixed(2):'—'])}))+`<p>共 ${records.length} 次提交，含 ${records.length-data.length} 次中断。</p>`}stats();
+ view.insertAdjacentHTML('beforeend','<article><h2>完整流程对照</h2><a href="timing8.html">记录六步模拟练习 ↗</a></article>');function stats(){let data=records.filter(r=>!r.interrupted);$('stats').innerHTML=table(['条件','次数','正确','平均秒数'],['人工','辅助'].map(g=>{const a=data.filter(r=>r.arm===g);return tr([g,a.length,a.filter(r=>r.ok).length,a.length?(a.reduce((v,r)=>v+r.seconds,0)/a.length).toFixed(2):'—'])}))+`<p>共 ${records.length} 次提交，含 ${records.length-data.length} 次中断。</p>`}stats();
  click('start',()=>{
   let id=$('volunteer').value.trim();if(!/^P[0-9]{2,4}$/.test(id))throw Error('请输入 P 加 2 至 4 位数字');
   let k=records.filter(r=>r.id===id&&!r.interrupted).length;if(k>=12)throw Error('该编号已完成 12 题');
