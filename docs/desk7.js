@@ -114,7 +114,7 @@ function main(){
  <div class="actions">${action&&can?btn('action',action==='送审'?'填写复测并送审':action,true):''}${action==='退回'&&can?'<button id="archive" '+(risk?'disabled':'class="hot"')+'>归档</button>':''}${btn('rep','8D 报告')}${btn('match','查相似记录')}</div>
  ${o.ai?eventsUI(o.ai.events):''}</article><article><div class="row"><h2>流转记录</h2><b class="tag">版本 ${o.rev}</b></div><div class="steps">${['待签收','整改中','待复核','已归档'].map(x=>`<span class="${x===o.state?'active':''}">${x}</span>`).join('')}</div>${historyHTML(o)}
  <div class="line"><b>${sid?'账号权限独立校验':'演练提示'}</b><p>${sid?'切换账号后继续同一张工单。':'签收后按首测值送审，观察拦截。退回后用新记录号再测，核对两轮记录。'}</p></div></article></div>`:`<article><h2>${sid?'还没有工单':'登录本机账号'}</h2><p>${sid?'检验员点击“录入新单”即可建单。':'右上角登录后开始，口令由本机终端提供。'}</p></article>`}
- <article><div class="row"><h2>六角色协作 · 脱敏主站回放</h2><a href="evidence7.html">公开测试记录 ↗</a></div><div id="play">加载记录…</div></article>`;
+ <article><div class="row"><h2>六角色协作 · 脱敏主站回放</h2><a href="proof72.html#paired">60 张同题对照 ↗</a></div><div id="play">加载记录…</div></article>`;
  click('trial',trial);click('add',()=>create());click('walk',()=>{if(!o)return create();$('rep').scrollIntoView({block:'center',behavior:'smooth'});warn(o.state==='已归档'?'请录入新单或切换未归档工单':'下一步 · '+action)});
  if(o){$('choice').onchange=e=>{active=e.target.value;main()};click('rep',()=>report(o));click('match',()=>cardsPage(o.station+' '+o.issue));if($('action'))click('action',()=>act(o,action));if($('archive'))click('archive',()=>act(o,'归档'));snapshots(o)}
  load('demo7.json').then(d=>{if($('play'))$('play').innerHTML=`<p>${esc(d.input.station)} · ${esc(d.input.note)}　${d.tokens} tokens · 约 ¥${d.cost.toFixed(5)} · ${d.seconds} 秒</p>`+rowTable({rows:d.input.rows,decision:verdict(d.input.rows)})+eventsUI(d.events)}).catch(()=>{if($('play'))$('play').innerHTML='<a href="order.html">打开离线工单记录</a>'})
@@ -180,7 +180,7 @@ async function eye(){
 }
 function timed(){
  let records=JSON.parse(localStorage.getItem('timed7')||'[]');
- view.innerHTML=`<div class="row"><h1>人工复核计时实验</h1><a class="button hot" href="evidence7.html">查看模型实测记录 ↗</a></div><div class="two"><article><h2>找出全部待核行</h2><p>按参与编号交替安排人工和辅助条件。按下开始后计时，逐行确认超限与边界。页面隐藏将标记中断。仅测复核子任务，不代表整单工时。</p>${field('volunteer','匿名参与编号，勿填姓名','P01')}${btn('start','开始任务',true)}<div id="task"></div></article><article><h2>本浏览器的实际提交</h2><p>不同编号按相反顺序体验。每人完成 12 题。用时含核对及改选，错误与中断保留。</p><div id="stats"></div>${btn('times','下载原始记录')} ${btn('erase','清除记录')}</article></div>`;
+ view.innerHTML=`<div class="row"><h1>人工复核计时实验</h1><a class="button hot" href="proof72.html#paired">查看五组对照与 8D 盲测 ↗</a></div><div class="two"><article><h2>找出全部待核行</h2><p>按参与编号交替安排人工和辅助条件。按下开始后计时，逐行确认超限与边界。页面隐藏将标记中断。仅测复核子任务，不代表整单工时。</p>${field('volunteer','匿名参与编号，勿填姓名','P01')}${btn('start','开始任务',true)}<div id="task"></div></article><article><h2>本浏览器的实际提交</h2><p>不同编号按相反顺序体验。每人完成 12 题。用时含核对及改选，错误与中断保留。</p><div id="stats"></div>${btn('times','下载原始记录')} ${btn('erase','清除记录')}</article></div>`;
  function stats(){let data=records.filter(r=>!r.interrupted);$('stats').innerHTML=table(['条件','次数','正确','平均秒数'],['人工','辅助'].map(g=>{const a=data.filter(r=>r.arm===g);return tr([g,a.length,a.filter(r=>r.ok).length,a.length?(a.reduce((v,r)=>v+r.seconds,0)/a.length).toFixed(2):'—'])}))+`<p>共 ${records.length} 次提交，含 ${records.length-data.length} 次中断。</p>`}stats();
  click('start',()=>{
   let id=$('volunteer').value.trim();if(!/^P[0-9]{2,4}$/.test(id))throw Error('请输入 P 加 2 至 4 位数字');

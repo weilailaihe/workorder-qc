@@ -218,7 +218,7 @@ def create_app(folder,keys=None,test_meter=None):
     @app.post('/v7/audit')
     @auth
     def second_opinion(role):
-        from batch72 import prompt,audit_group
+        from evidence72 import prompt,audit_group
         p=request.json
         if role!=2 or not isinstance(p,dict) or p.get('consent') is not True:raise PermissionError
         with closing(database(path)) as db:

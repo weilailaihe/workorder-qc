@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>工单智检 · 从一张图到复核队列</title><link rel="stylesheet" href="desk7.css">
 <style>article{min-width:0}th,td{padding:.55em;text-align:right}th:first-child,td:first-child{text-align:left}.match{background:#e2f4ec;color:#13513d;font-weight:bold}.miss{background:#ffefed;color:#a61424}.axis{display:flex;overflow:hidden;border-radius:5px;height:16px;background:#ced4da}.axis span{background:#ac1e30}input[type=range]{accent-color:#ac1e30;width:100%}summary{cursor:pointer;font-weight:bold}.mono{font-variant-numeric:tabular-nums}.metric{white-space:nowrap}article p{margin-block:.6rem}html{scroll-padding-top:120px}</style></head>
-<body><header><div class="wrap nav"><a class="brand" href="desk7.html">工单智检</a><nav><a href="desk7.html#eye">上传钢板图</a><a href="evidence7.html">早期记录</a><a href="video.html">90 秒演示</a></nav></div></header>
+<body><header><div class="wrap nav"><a class="brand" href="desk7.html">工单智检</a><nav><a href="desk7.html#eye">上传钢板图</a><a href="#paired">工单与 8D</a><a href="evidence7.html">早期记录</a><a href="video.html">90 秒演示</a></nav></div></header>
 <main class="wrap mono"><p class="red">07.2　/　工业图像复核</p><h1>哪些异常会排到队尾？</h1>
 <div class="three">
 <article><small>冷轧钢板　·　同一留出集</small><div class="metric">587 / 634</div>核分类器判对 92.6%。原树模型判对 560 张。两者都只区分七种缺陷。</article>
@@ -19,4 +19,4 @@
 <article><h2>冷轧钢板 · CR7-DET</h2><div class="scroll"><table id="plate"></table></div><p>3040 张训练图，634 张按文件编号隔离的缺陷图。去除旧版留出样本，留有编号间隔。参数仅在训练集内选择。<a href="steel72.json" download>逐图记录</a></p></article>
 <article><h2>剥线铜束 · Stripped Wire Dataset v2</h2><div class="scroll"><table id="wire"></table></div><p>同类按时间顺序分五折，训练时剔除验证图前后两张。相邻拍摄及背景的影响仍可能存在。<a href="wire72.json" download>逐图记录</a></p></article>
 <p>数据来源及许可证见 <a href="https://github.com/weilailaihe/workorder-qc/blob/main/NOTICE.md">使用说明</a>。测试没有生产放行效力。</p></main>
-<script src="proof72.js"></script></body></html>
+<script src="proof72.js"></script><script src="trials72.js"></script></body></html>

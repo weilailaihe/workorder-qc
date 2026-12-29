@@ -30,6 +30,8 @@ jobs:
           node --check docs/review72.js
           node --check docs/kernel72.js
           node --check docs/proof72.js
+          node --check docs/trials72.js
+          python -B -X utf8 scripts/replay72.py
           python -B -X utf8 scripts/service72.py
           node --check docs/trace71.js
           python -B -X utf8 scripts/check71.py

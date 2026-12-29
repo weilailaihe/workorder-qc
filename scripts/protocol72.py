@@ -34,7 +34,7 @@ def live(host,headers,item,gold,stop=False,reaudit=False):
     start=time.monotonic()
     s=requests.Session();s.trust_env=False
     def post(role,route,p,code=200):
-        res=s.post(host+'/v7/'+route,headers=headers[role],json=p,timeout=12)
+        res=s.post(host+'/v7/'+route,headers=headers[role],json=p,timeout=240 if route=='audit' else 12)
         assert res.status_code==code,(route,res.status_code)
         return res.json()
     draft=None
@@ -55,6 +55,13 @@ def live(host,headers,item,gold,stop=False,reaudit=False):
         return post(role,'change',dict(action=action,requestId=str(uuid.uuid4()),**extra),code)
     a=change(0,'创建',rows=[r+['mm'] for r in item['rows']],station=item['station'],issue=item['note'],due='2027-01-07',draftId=draft)
     assert a['ai']['rows']==a['rows']
+    yield from complete(a,post,start,reaudit)
+
+def complete(a,post,start,reaudit=True):
+    """Continue a saved order at revision 1, without duplicating creation or the original draft."""
+    if a['rev']!=1 or a['state']!='待签收':raise ValueError('需要未签收的首检工单')
+    def change(role,action,code=200,**extra):
+        return post(role,'change',dict(action=action,requestId=str(uuid.uuid4()),**extra),code)
     idx=a['id']
     if reaudit:
         original=a['ai']['events'][-1]['result']['draft']

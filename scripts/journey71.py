@@ -92,6 +92,9 @@ def check():
         mark('实测结果')
         p.goto(url.replace('desk7','proof72'))
         expect(p.locator('#trade')).to_contain_text('优先查看')
+        expect(p.locator('#totals')).to_contain_text('加独立审核')
+        assert p.locator('#individual tr').count()==61
+        expect(p.locator('#usage')).to_contain_text('主站')
         pause(1300);p.locator('#gate').focus();p.keyboard.press('ArrowRight');pause(1300)
         mark('回本门槛')
         p.goto(url+'#board');p.locator('#vol').scroll_into_view_if_needed()

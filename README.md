@@ -4,6 +4,16 @@
 
 模型把 20.004 mm 判在公差内，图纸下限却是 20.005 mm。工单智检把这 1 微米的差异追溯到原表，再记录同一张工单上的两次复测。
 
+## 7.2　哪一张工单被系统误拦了？
+
+[60 张同题对照与 8D 审核](https://weilailaihe.github.io/workorder-qc/proof72.html#paired) · [图像复核](https://weilailaihe.github.io/workorder-qc/proof72.html) · [复算与局限](docs/acceptance72.md) · [本机部署](docs/workflow7.md)
+
+从 41 号工单开始。“恢复供电后同件复测”是一项计划。早期系统却当成复测结果，拦下了整单。现在可以对照原稿、错误段号和修正记录。
+
+- 主站实测 60 张新合成工单，56 张首次走完两轮复测。另 30 张加入主管核查，首次完成 21 张，9 张等待超时后从数据库续办完成。
+- 三套 8D 合成题各 200 份。C 组模型与规则合并后原序匹配 200 份，重排 200 份，单独审核 36/40。A、B 的失误和原始回答一并公开。
+- 钢板同一划分从 560/634 提高到 587/634。线束断股仍只有 33/68，禁止以分类结果自动放行。没有将合成工单、角色演练或算法耗时用作企业节省工时的证据。
+
 ## 7.1　第一次复测仍然触限，主管能直接归档吗？
 
 [评审指南和架构图](docs/acceptance71.md) · [两笔主站调用凭证](https://weilailaihe.github.io/workorder-qc/desk7.html#trace) · [图像筛查阈值实验](https://weilailaihe.github.io/workorder-qc/evidence7.html#vision71)
