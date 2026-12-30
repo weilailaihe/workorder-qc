@@ -1,8 +1,17 @@
 # 工单智检 · 制造业质量异常分析助手
 
-**[在线试用](https://weilailaihe.github.io/workorder-qc/desk7.html)**　·　[90 秒演示](https://weilailaihe.github.io/workorder-qc/video.html)　·　[五种读表方法与复测记录](docs/bench.md)　·　[下载源码](https://github.com/weilailaihe/workorder-qc/archive/refs/heads/main.zip)
+**[在线试用](https://weilailaihe.github.io/workorder-qc/lab91.html)**　·　[90 秒演示](https://weilailaihe.github.io/workorder-qc/video.html)　·　[五种读表方法与复测记录](docs/bench.md)　·　[下载源码](https://github.com/weilailaihe/workorder-qc/archive/refs/heads/main.zip)
 
 模型把 20.004 mm 判在公差内，图纸下限却是 20.005 mm。工单智检把这 1 微米的差异追溯到原表，再记录同一张工单上的两次复测。
+
+## 9.1　两次读值相同，如何发现共同错读？
+
+**[核对原件](https://weilailaihe.github.io/workorder-qc/lab91.html)** · [复现步骤与失败明细](docs/acceptance91.md) · [导入样表](docs/gauge91.csv) · [三角色工作台](https://weilailaihe.github.io/workorder-qc/desk7.html)
+
+- 将两次读值都设成 20.014，量具原件保持 20.004。系统提示差 10 微米，要求另取原件。这个情境是故障注入，以下历史案例记录的是另一类计算失误。
+- 按风险追加二读。本批 150 张历史表全部触发二读，暂未观察到路由节费。可在核验台调整人工复核成本，查看工位何时能回本。
+- 内部 450 个跨源冲突全部被拦截，100 个对照均通过核对。200 张模拟新表首轮读对 117 张，修订回放读对 149 张。另测 50 张读对 38 张，其余暂停。另组 100 份报告首轮有 20 份漏标，人工终审仍然必要。
+- 公开版不发起付费调用。本机版支持 SQLite、分权操作和可选云端协作。尚无外部盲测、真实人工节省或赛区模型归属证明。
 
 ## 9.0　深度思考答对了，为什么还要复算？
 

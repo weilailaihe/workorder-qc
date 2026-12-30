@@ -1,0 +1,2 @@
+part,serial,batch,drawing,effective,point,nominal,minus,plus,critical,gauge,measured,at,root
+B20,S9001,B16,V3,2026-09-01,M01,20.025,0.020,0.020,1,G7,20.004,2026-12-12T11:30:00+08:00,G7-1

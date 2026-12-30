@@ -19,11 +19,29 @@ def parse_photo(b):
     gray=cv2.cvtColor(img,cv2.COLOR_BGR2GRAY)
     lines=cv2.adaptiveThreshold(gray,255,cv2.ADAPTIVE_THRESH_GAUSSIAN_C,cv2.THRESH_BINARY_INV,45,10)
     hulls,_=cv2.findContours(cv2.bitwise_and(lines, np.uint8(gray<146)*255),cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)
-    if not hulls:return result
-    h=max(hulls,key=cv2.contourArea)
-    if cv2.contourArea(h)<.30*gray.size:return result
-    pts=cv2.approxPolyDP(h,.02*cv2.arcLength(h,True),True).reshape(-1,2)
-    if len(pts)!=4:return result
+    def outline(hulls):
+        if hulls:
+            h=max(hulls,key=cv2.contourArea)
+            pts=cv2.approxPolyDP(h,.02*cv2.arcLength(h,True),True).reshape(-1,2)
+            if len(pts)==4 and cv2.contourArea(h)>.30*gray.size:return pts
+    pts=outline(hulls)
+    if pts is None:
+        def centres(axis,count):
+            marks=np.where((gray<120).mean(axis)>.65)[0]
+            groups=np.split(marks,np.where(np.diff(marks)>1)[0]+1)
+            if len(groups)!=count:return
+            c=[int(np.mean(z)) for z in groups]
+            if min(np.diff(c))>0.9*max(np.diff(c)):return c
+        xx,yy=centres(0,4),centres(1,6)
+        if xx and yy:pts=np.array([[x,y] for y in (yy[0],yy[-1]) for x in (xx[0],xx[-1])])
+    if pts is None:
+        # Join broken frame edges, retaining the original pixels for OCR.
+        for threshold in (166,199):
+            binary=cv2.bitwise_and(lines,np.uint8(gray<threshold)*255)
+            joined=cv2.morphologyEx(binary,cv2.MORPH_CLOSE,np.ones((15,15),np.uint8))
+            pts=outline(cv2.findContours(joined,cv2.RETR_EXTERNAL,cv2.CHAIN_APPROX_SIMPLE)[0])
+            if pts is not None:break
+    if pts is None:return result
     pts=pts[pts[:,1].argsort()]
     quad=np.float32([*sorted(pts[:2],key=lambda x:x[0]),*sorted(pts[2:],key=lambda x:x[0])])
     grid=cv2.warpPerspective(img,cv2.getPerspectiveTransform(quad,np.float32([[0,0],[960,0],[0,500],[960,500]])),(960,500))

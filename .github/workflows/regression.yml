@@ -60,6 +60,11 @@ jobs:
         run: python -B -X utf8 scripts/check_studio.py
       - name: Frozen comparisons and review recovery
         run: |
+          node --check docs/lab91.js
+          node --check docs/pair91.js
+          node --check docs/import91.js
+          python scripts/evidence91.py
+          python scripts/check91.py
           python scripts/numbers9.py
           python scripts/reports9.py
           python scripts/transport9.py

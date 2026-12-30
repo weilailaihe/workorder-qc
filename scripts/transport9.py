@@ -1,6 +1,6 @@
 """Recreate network failures around a saved inspection. Never calls the network."""
 from pathlib import Path
-import sys,tempfile,requests,json,uuid,secrets,base64,time
+import sys,hashlib,tempfile,requests,json,uuid,secrets,base64,time
 R=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(R/'app'))
 from server7 import create_app,PROFILES
@@ -32,7 +32,10 @@ def run(ocr=False):
                 b=dict(image=base64.b64encode((R/f'docs/probe9-{k}.jpg').read_bytes()).decode())
                 post(2,'photo9',b,403)
                 got=post(0,'photo9',b)
-                assert got['rows']==json.loads((R/'docs/hold9.json').read_bytes())[k]['read']
+                frozen=json.loads((R/'docs/hold9.json').read_bytes())[k]
+                assert hashlib.sha256(base64.b64decode(b['image'])).hexdigest()==frozen['sha256']
+                assert got['rows']==frozen['expected'] if got['rows'] else not frozen['read']
+                if frozen['kind']==3:assert not got['rows']
             post(0,'photo9',dict(image='not_an_image'),400)
         for case,events,error in [('S6028',history['back']['18'],requests.exceptions.SSLError),('S6043',history['form'][33],requests.ReadTimeout)]:
             rows=events[2]['rows']
