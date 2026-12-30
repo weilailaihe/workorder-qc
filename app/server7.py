@@ -4,9 +4,10 @@ from pathlib import Path
 from contextlib import closing
 from flask import redirect,Flask,request,jsonify,send_from_directory,send_file,Response
 from work7 import normalize,inspect_rows,pack,Stop,convert
+from proof91 import verify as verify91,decode_file
 from work8 import pipeline,compare_source,parse_source
 from team6 import parse_order
-from review9 import review
+from review91 import review
 from flow5 import text
 from gateways import MAIN,access,current
 from meter7 import Meter
@@ -76,6 +77,16 @@ def change(db,id,role,p):
             if any(k in p for k in ('claim','gauge','reference','prior','maintenance','photoRef','serviceId')) and basis and source!=basis:
                 raise Stop('对照资料已变更，请重新核查')
             source=basis or source
+        if p.get('proof91') is not None:
+            obj['proof91']=verify91(rows,p['proof91'])
+        if 'ai' in obj and obj['ai'].get('proof91'):
+            prev=obj['ai']['proof91']
+            if 'proof91' in obj and any(obj['proof91'][k]!=prev[k] for k in ('sha256','part','serial','batch','drawing','root')):
+                raise Stop('独立凭证已变化，请重审')
+            obj['proof91']=prev
+        if 'proof91' in obj:
+            marker=obj['proof91']['sha256']
+            if db.execute("SELECT 1 FROM orders WHERE json_extract(data,'$.proof91.sha256')=?",(marker,)).fetchone():raise Stop('量具记录已用于其他工单')
         obj['source']=source
     else:
         state,actor,target=STAGES[action]
@@ -236,6 +247,14 @@ def create_app(folder,keys=None,test_meter=None):
             q['confirmed']=request.json.get('confirmed') is True
             q['gate'].set()
         return jsonify(ok=True)
+    @app.post('/v7/import91')
+    @auth
+    def load_records(role):
+        if role!=0:raise PermissionError
+        try:
+            records=decode_file(request.json)
+        except Exception:raise Stop('文件解析失败，请核对模板、有效日期、测点顺序与单位')
+        return jsonify(records=records)
     @app.post('/v7/photo9')
     @auth
     def preview_photo(role):
@@ -249,14 +268,14 @@ def create_app(folder,keys=None,test_meter=None):
                 im.verify()
         except Exception:raise ValueError('图片不可用')
         try:
-            from photo9 import parse_photo
+            from photo91 import parse_photo
             return jsonify(parse_photo(buf))
         except ImportError:raise Stop('本机未安装可选 OCR 依赖，请手工核对')
         except Exception:raise Stop('无法完成识别，请核对原件')
     @app.post('/v7/audit')
     @auth
     def second_opinion(role):
-        from review9 import prompt,audit_group
+        from review91 import prompt,audit_group
         import requests
         import hashlib
         p=request.json
@@ -285,7 +304,7 @@ def create_app(folder,keys=None,test_meter=None):
                 return {}
             traces.append(trace)
             return output
-        key=hashlib.sha256(pack([order['id'],order['rev'],record,current(),'v9.0-r1']).encode()).hexdigest()
+        key=hashlib.sha256(pack([order['id'],order['rev'],record,current(),'v9.1']).encode()).hexdigest()
         with lock:
             if key in reviewing:raise Stop('同一版草稿正在核查，稍后重取结果')
             reviewing.add(key)
@@ -314,6 +333,17 @@ def create_app(folder,keys=None,test_meter=None):
         if role!=0:raise PermissionError
         if request.json.get('consent') is not True:raise PermissionError
         item=parse_order(request.json)
+        evidence=request.json.get('proof91')
+        if item['mode']=='sheet' and request.json.get('auto91') is True:
+            from proof91 import validate as check91
+            band=request.json.get('band91',2)
+            if type(band)!=int or not 1<=band<=100:raise ValueError('预警带')
+            critical=request.json.get('critical91') is True
+            if evidence is not None:
+                records=check91(evidence['records'])
+                if records[0]['serial']!=item['serial']:raise Stop('工件编号与表号不符')
+                critical=critical or any(r['critical']=='1' for r in records)
+            item.update(auto91=True,critical91=critical,low91=request.json.get('low91') is True,band91=band)
         job=uuid.uuid4().hex
         owner=request.headers['X-Session']
         source=parse_source(request.json)
@@ -322,7 +352,7 @@ def create_app(folder,keys=None,test_meter=None):
             if not item['rows']:raise ValueError('缺测点')
             item['rows']=normalize([r+['mm'] for r in item['rows']])
         import hashlib,requests
-        scope=hashlib.sha256(pack([owner,current(),item,source]).encode()).digest()
+        scope=hashlib.sha256(pack([owner,current(),item,source,evidence]).encode()).digest()
         resume=request.json.get('resume') is True
         def stream():
             with lock:
@@ -356,6 +386,7 @@ def create_app(folder,keys=None,test_meter=None):
                 repairs=[]
                 def checked(*args):
                     return guarded(invoke,repairs,*args)
+                proof=None
                 for event in pipeline(item,checked):
                     if repairs:
                         event['repairs']=list(repairs)
@@ -365,6 +396,14 @@ def create_app(folder,keys=None,test_meter=None):
                         if all(rows):
                             event['source']=source
                             issues=compare_source(rows,source)
+                            if evidence is not None:
+                                proof=verify91(rows,evidence)
+                                event['recordDigest']=proof['sha256']
+                            elif item.get('auto91'):
+                                from proof91 import risk
+                                measures=[[convert(v,'mm') for v in row] for row in rows]
+                                if item['critical91'] or item['low91'] or risk(measures,item['band91']):
+                                    issues.append('高风险读数需要量具原始记录与独立图纸核对')
                             if issues:
                                 yield pack(dict(event,conflicts=issues))+'\n'
                                 raise Stop('；'.join(issues))
@@ -389,6 +428,7 @@ def create_app(folder,keys=None,test_meter=None):
                     if event['step']=='ready':
                         results=next(x for x in events if x['step']=='compute')
                         data=dict(station=item['station'],note=item['note'],rows=results['rows'],events=events)
+                        if proof:data['proof91']=proof
                         with closing(database(path)) as db,db:db.execute('INSERT INTO draft VALUES(?,?)',(job,pack(data)))
                         event['draftId']=job
                     yield pack(event)+'\n'

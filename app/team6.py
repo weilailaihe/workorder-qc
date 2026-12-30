@@ -79,15 +79,29 @@ def order_events(obj,invoke=gateway,advanced=False,legacy=False):
     if obj['mode']=='sheet':
         def read(m):
             return invoke(m,instruction(1),500,obj['image'])
-        with ThreadPoolExecutor(2) as pool:both=list(pool.map(read,'DQ'))
+        routing_info={}
+        if obj.get('auto91'):
+            from form5 import parse
+            from proof91 import risk
+            q=read('Q')
+            parsed=[parse(q[0],obj['serial'],obj['order'],i) for i in range(4)]
+            reasons=[]
+            if obj.get('critical91'):reasons.append('关键测点')
+            if obj.get('low91'):reasons.append('原图质量存疑')
+            if risk(parsed,obj['band91']):reasons.append('近限、越限或缺值')
+            both=[read('D'),q] if reasons else [q]
+            routing_info=dict(reasons=reasons or ['普通表，首读完整且远离限值'],models='DQ' if reasons else 'Q',
+                band=obj['band91'],fee=sum(v[1].get('yuan',0) for v in both))
+        else:
+            with ThreadPoolExecutor(2) as pool:both=list(pool.map(read,'DQ'))
         def compare(answers):
             return [pair(answers[0][0],answers[1][0],obj['serial'],obj['order'],i) for i in range(4)]
-        results=compare(both)
+        results=compare(both) if len(both)==2 else parsed
         raw=base64.b64decode(obj['image'].split(',')[1])
         flagged=whiteout(raw,obj['order'])
         if flagged is None:raise Stop('版式不匹配，请手工核对列序后录入')
         for i in flagged:results[i]=None
-        yield dict(step='read',cells=results,flagged=flagged,traces=[z[1] for z in both])
+        yield dict(step='read',cells=results,flagged=flagged,traces=[z[1] for z in both],**({'routing':routing_info} if routing_info else {}))
         if obj.get('gain') and None in results:
             buf=enhance(raw)
             if len(buf)>350000:raise Stop('增强图过大，请改用原图或补拍')
