@@ -11,7 +11,7 @@ def reader():
     weights=Path(rapid.__file__).parent/'models/ch_PP-OCRv3_rec_infer.onnx'
     return TextRecognizer(dict(model_path=str(weights),use_cuda=False,rec_img_shape=[3,48,320],rec_batch_num=15))
 
-def parse_photo(b):
+def parse_photo(b,*,inch=False):
     from team6 import inspect_rows
     img=cv2.imdecode(np.frombuffer(b,np.uint8),cv2.IMREAD_COLOR)
     result={'pending':True,'reason':'未找到完整表框','rows':[]}
@@ -70,12 +70,16 @@ def parse_photo(b):
     texts=[t.strip() for t,_ in a[:15]]
     names=texts[:3]
     if sorted(names)!=['ACT','MAX','MIN']:return dict(result,reason='表头待核')
-    if not all(re.fullmatch(r'[0-9]{1,3}\.[0-9]{3}',t) for t in texts[3:]):
+    pattern=r'[0-9]{1,3}\.[0-9]{4}' if inch else r'[0-9]{1,3}\.[0-9]{3}'
+    if not all(re.fullmatch(pattern,t) for t in texts[3:]):
         return dict(result,reason='空白或小数格式存疑')
     if min(float(p) for _,p in a)<.52:return dict(result,reason='字符置信度低')
     rows=[[texts[i+names.index(n)] for n in ('MIN','MAX','ACT')] for i in range(3,15,3)]
     if any(not 0<float(lo)<float(hi) or float(v)<=0 for lo,hi,v in rows):
         return dict(result,reason='读数范围存疑')
+    if inch:
+        from pin92 import inspect
+        return dict(pending=False,reason='英寸结果仅用于复核，不写回毫米工单',rows=rows,decision=inspect(rows))
     return dict(pending=False,reason='请逐项对照原件',rows=rows,decision=inspect_rows(rows))
 
 if __name__=='__main__':

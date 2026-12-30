@@ -4,10 +4,11 @@ from pathlib import Path
 from contextlib import closing
 from flask import redirect,Flask,request,jsonify,send_from_directory,send_file,Response
 from work7 import normalize,inspect_rows,pack,Stop,convert
-from proof91 import verify as verify91,decode_file
+from proof91 import decode_file
+from trace92 import verify as verify91,reserve,retest
 from work8 import pipeline,compare_source,parse_source
 from team6 import parse_order
-from review91 import review
+from review92 import review
 from flow5 import text
 from gateways import MAIN,access,current
 from meter7 import Meter
@@ -81,12 +82,13 @@ def change(db,id,role,p):
             obj['proof91']=verify91(rows,p['proof91'])
         if 'ai' in obj and obj['ai'].get('proof91'):
             prev=obj['ai']['proof91']
-            if 'proof91' in obj and any(obj['proof91'][k]!=prev[k] for k in ('sha256','part','serial','batch','drawing','root')):
+            if 'proof91' in obj and any(obj['proof91'].get(k)!=prev.get(k) for k in ('sha256','part','serial','batch','drawing','root','lineage')):
                 raise Stop('独立凭证已变化，请重审')
             obj['proof91']=prev
         if 'proof91' in obj:
             marker=obj['proof91']['sha256']
             if db.execute("SELECT 1 FROM orders WHERE json_extract(data,'$.proof91.sha256')=?",(marker,)).fetchone():raise Stop('量具记录已用于其他工单')
+            reserve(db,obj['proof91'],id)
         obj['source']=source
     else:
         state,actor,target=STAGES[action]
@@ -100,8 +102,14 @@ def change(db,id,role,p):
             checks=readings(obj['rows'],p['checks'])
             record=text(p['record'],50)
             if any(z['record']==record for z in obj['rounds']):raise ValueError('复测记录号已用')
+            if obj.get('proof91'):retest(obj['proof91'],obj['rounds'],record,p.get('gauge'),p.get('independent'))
             obj['rounds'].append(dict(record=record,gauge=text(p['gauge'],40),method=text(p['method'],140),checks=checks,at=now(),comment=message))
+            if obj.get('proof91'):obj['rounds'][-1]['independent']=True
             obj['checks']=checks
+        if action=='归档' and obj.get('proof91'):
+            if not obj['rounds'] or not obj['rounds'][-1].get('independent'):raise Stop('缺少独立复测，只能退回')
+            if p.get('confirmedOrigin') is not True:raise Stop('主管须复核原件来源后归档')
+            obj['confirmedOrigin']=True
         if action=='归档' and (not obj['rounds'] or not all(c['ok'] for c in readings(obj['rows'],obj['checks']))):
             raise Stop('复测区间触限或证据不完整，只能退回')
         obj['state']=target
@@ -247,6 +255,13 @@ def create_app(folder,keys=None,test_meter=None):
             q['confirmed']=request.json.get('confirmed') is True
             q['gate'].set()
         return jsonify(ok=True)
+    @app.post('/v7/inches')
+    @auth
+    def verify_inches(role):
+        if role!=0:raise PermissionError
+        from pin92 import load_csv
+        try:return jsonify(items=load_csv(request.json['csv'],request.json.get('band',2)))
+        except Exception:raise Stop('请核对英寸表头、行号、预警带与四位小数')
     @app.post('/v7/import91')
     @auth
     def load_records(role):
@@ -275,7 +290,7 @@ def create_app(folder,keys=None,test_meter=None):
     @app.post('/v7/audit')
     @auth
     def second_opinion(role):
-        from review91 import prompt,audit_group
+        from review92 import prompt,audit_group
         import requests
         import hashlib
         p=request.json
@@ -304,7 +319,7 @@ def create_app(folder,keys=None,test_meter=None):
                 return {}
             traces.append(trace)
             return output
-        key=hashlib.sha256(pack([order['id'],order['rev'],record,current(),'v9.1']).encode()).hexdigest()
+        key=hashlib.sha256(pack([order['id'],order['rev'],record,current(),'v9.2']).encode()).hexdigest()
         with lock:
             if key in reviewing:raise Stop('同一版草稿正在核查，稍后重取结果')
             reviewing.add(key)

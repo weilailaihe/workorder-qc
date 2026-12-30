@@ -110,7 +110,8 @@ function rowTable(o){return table(['测点','下限','上限','首检 mm','偏�
 function act(o,action){
  const retest=action==='送审';
  show(`<h2>${o.id} · ${action}</h2>${rowTable(o)}${retest&&!sid?'<p>演练数据已自动填入。真实复测须由工程师逐项录入。</p>':''}${retest?o.rows.map((r,i)=>`<div class="two">${field('v'+i,'第 '+(i+1)+' 行复测 mm',sid?'':o.rounds.length?((+r[0]+ +r[1])/2).toFixed(3):r[2])}${field('u'+i,'不确定度 μm',sid?'':'2')}</div>`).join('')+field('gauge','量具编号',sid?'':'G022')+field('record','唯一记录号',sid?'':'R0'+(o.rounds.length+1))+field('method','复测方法',sid?'':'同件换量具交叉复测') :''}${field('comment','操作依据',sid?'':({'签收':'核对工装更换时间和量具状态','送审':'提交本轮复测数据，请主管复核','退回':'仍有读数触限，需补充复测','归档':'证据核对完成，仅归档记录'})[action])}<div class="actions">${btn('do','确认'+action,true)}</div>`);
- click('do',()=>{let p={action,id:o.id,rev:o.rev,...requireFields(retest?['gauge','record','method','comment']:['comment'])};if(retest)p.checks=o.rows.map((r,i)=>({value:$('v'+i).value.trim(),u:$('u'+i).value.trim()}));return save(p)})
+ if(sid&&o.proof91&&(retest||action==='归档'))$('comment').parentElement.insertAdjacentHTML('beforebegin','<label><input type="checkbox" id="ind92">'+(retest?'已用不同量具独立复测，记录号未复用':'已查验首检和复测原件、量具及其来源')+'</label>');
+ click('do',()=>{let p={action,id:o.id,rev:o.rev,...requireFields(retest?['gauge','record','method','comment']:['comment'])};if($('ind92'))p[retest?'independent':'confirmedOrigin']=$('ind92').checked;if(retest)p.checks=o.rows.map((r,i)=>({value:$('v'+i).value.trim(),u:$('u'+i).value.trim()}));return save(p)})
 }
 
 const historyHTML=o=>o.trail.slice().reverse().map(t=>`<div class="line"><strong>v${t.rev}　${esc(t.action)} · ${esc(t.role)}</strong><small>${esc(new Date(t.at).toLocaleString())}</small><br>${esc(t.comment)} ${sid?`<button class="compact" data-rev="${t.rev}">快照</button>`:''}</div>`).join('');

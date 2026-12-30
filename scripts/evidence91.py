@@ -32,6 +32,9 @@ def faults():
                 if k==7 and i%2:a[2]=bundle['records'][0]['measured']=mm(z+10)
                 data=dict(action='创建',rows=[a+['mm']],station='轴套',issue='试验',due='2027-01-20',proof91=bundle)
                 if k==6:
+                    # Each historical repeat test starts with its own empty ledger.
+                    db.close()
+                    db=database(':memory:')
                     with db:change(db,None,0,data)
                 try:
                     if k==6:
