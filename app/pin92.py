@@ -1,6 +1,5 @@
 """Exact fixed point for standalone inch imports, never converted to rounded mm rows."""
 import re,csv,io
-from proof91 import risk
 def nm(v):
     if not isinstance(v,str) or not re.fullmatch(r'\d{1,3}(?:\.\d{1,4})?',v):raise ValueError('英寸值最多四位小数')
     i,_,f=v.partition('.')
@@ -26,4 +25,3 @@ def load_csv(s,band=2):
         if not re.fullmatch('[A-Za-z0-9_.-]{1,35}',point) or point in ids:raise ValueError('测点编号无效或重复')
         ids.append(point);rows.append(row)
     return [dict(point=p,source=r,**item) for p,r,item in zip(ids,rows,inspect(rows,band))]
-

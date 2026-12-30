@@ -8,7 +8,7 @@ from proof91 import decode_file
 from trace92 import verify as verify91,reserve,retest
 from work8 import pipeline,compare_source,parse_source
 from team6 import parse_order
-from review92 import review
+from claims92 import review
 from flow5 import text
 from gateways import MAIN,access,current
 from meter7 import Meter
@@ -290,7 +290,7 @@ def create_app(folder,keys=None,test_meter=None):
     @app.post('/v7/audit')
     @auth
     def second_opinion(role):
-        from review92 import prompt,audit_group
+        from claims92 import prompt,audit_group
         import requests
         import hashlib
         p=request.json
@@ -319,7 +319,7 @@ def create_app(folder,keys=None,test_meter=None):
                 return {}
             traces.append(trace)
             return output
-        key=hashlib.sha256(pack([order['id'],order['rev'],record,current(),'v9.2']).encode()).hexdigest()
+        key=hashlib.sha256(pack([order['id'],order['rev'],record,current(),'v9.2-final']).encode()).hexdigest()
         with lock:
             if key in reviewing:raise Stop('同一版草稿正在核查，稍后重取结果')
             reviewing.add(key)

@@ -4,6 +4,14 @@
 
 模型把 20.004 mm 判在公差内，图纸下限却是 20.005 mm。工单智检把这 1 微米的差异追溯到原表，再记录同一张工单上的两次复测。
 
+## 9.2　两台机床各有十根钢销越限，排查顺序一样吗？
+
+[查看三台机床的测量数据](https://weilailaihe.github.io/workorder-qc/lab91.html#6) · [参加五组复核试验](https://weilailaihe.github.io/workorder-qc/study92.html) · [复现方法与限制](docs/acceptance92.md)
+
+- 使用 NIST/SEMATECH 案例的 180 个英寸值，精确比较后有 20 个越限、4 个触限。三台机床的均值与原案例表格一致。2 号机均值偏离目标更大，3 号机波动最大。可逐点核对或导入同格式英寸表。
+- 同一批原始值按每四点分组，45 组中 18 组进入二读条件。数据是公开测量值，分组及图片为本项目重排。没有实测云端节费。8 份公开公告衍生的 48 条内部测试中，首轮 43 条匹配，回放 48 条。
+- 本机附量具凭证工单增加来源链比对、跨工单复用检查、换量具复测及签认。尚未获得第三方盲测或真人工时收益。上方视频为 9.1 工作流演示。
+
 ## 9.1　两次读值相同，如何发现共同错读？
 
 **[核对原件](https://weilailaihe.github.io/workorder-qc/lab91.html)** · [复现步骤与失败明细](docs/acceptance91.md) · [导入样表](docs/gauge91.csv) · [三角色工作台](https://weilailaihe.github.io/workorder-qc/desk7.html)

@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id),main=document.querySelector('section'),nav=document.querySelector('nav');
-const tabs=['01　原件核对','02　模型选择','03　测试记录','04　工时试验','05　回本测算'];
+const tabs=['01　原件核对','02　模型选择','03　测试记录','04　工时试验','05　回本测算','06　公开数据验证'];
 const el=(id,label,v,t='text')=>' <label>'+label+'<input id="'+id+'" type="'+t+'" value="'+v+'"></label>';
 const table=(labels,rows,selected=-1)=>'<div class="scroll"><table><thead><tr>'+labels.split('|').map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,j)=>'<tr class="'+(j===selected?'selected':'')+'">'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 const buttons=(arr,id,k=0)=>'<div class="tabs">'+arr.map((n,j)=>'<button class="'+(k===j?'on':'')+'" data-'+id+'="'+j+'">'+n+'</button>').join('')+'</div>';
@@ -12,9 +12,9 @@ function mm(n){return (n/1000).toFixed(3)}
 function top91(t,s){main.innerHTML='<h1>'+t+'</h1><div class="sub">'+s+'</div>'}
 const demo=['共同错读','单点越限','旧版图纸','常规首检'];
 function check91(k=0){
- top91('两个 AI 都读错了，谁能发现？','YC-009　/　轴套首检　·　人为注入错误，两次读取均来自同一张表。量具记录与生效图纸另行提供。');
+ top91('如果两个 AI 同时抄错，谁能发现？','YC-009　/　这里模拟共同错读。主站历史回执中，两次均读对 20.004，却算错了与下限的关系。');
  const x=['20.014','20.004','20.025','20.025'][k],g=k<2?'20.004':'20.025';
- main.innerHTML+=buttons(demo,'case',k)+'<div class="grid"><article><h2>01　核对三份记录 <small>　M01　/　mm</small></h2><div class="fields">'+el('q','千问读值',x)+el('d','DeepSeek 读值',x)+el('g','量具 G7 原值',g)+el('l','表内下限','20.005')+el('h','表内上限','20.045')+el('rev','表内图号',k===2?'V2':'V3')+'</div><p id="spec"></p><details><summary>编辑图纸与来源</summary><div class="fields">'+el('part','工件型号','B20')+el('sn','工件号','S9001')+el('batch','批号','B16')+el('root','原表来源','FORM-1')+el('official','有效图号','V3')+el('eff','生效日期','2026-09-01','date')+el('n','公称值','20.025')+el('minus','下偏差绝对值','0.020')+el('plus','上偏差绝对值','0.020')+'</div></details><div id="drop">拖入一行量具记录　<a download href="gauge91.csv">下载样表</a><input type="file" id="file" accept=".csv,.json"><small id="src"></small></div></article><article><h2>02　独立复算 <small>　整数微米</small></h2><div id="out" aria-live="polite"></div><div class="row"><button class="hot" id="export">导出核验单</button><button id="reset">重置</button><a href="desk7.html#case">进入工单 →</a></div></article></div>';
+ main.innerHTML+=buttons(demo,'case',k)+'<div class="grid"><article><h2>01　核对三份记录 <small>　M01　/　mm</small></h2><div class="fields">'+el('q','千问读值',x)+el('d','DeepSeek 读值',x)+el('g','量具 G7 原值',g)+el('l','表内下限','20.005')+el('h','表内上限','20.045')+el('rev','表内图号',k===2?'V2':'V3')+'</div><p id="spec"></p><label><input id="copy92" type="checkbox"> 两份记录来自同一原件，或量具值为转抄</label><details><summary>编辑图纸与来源</summary><div class="fields">'+el('part','工件型号','B20')+el('sn','工件号','S9001')+el('batch','批号','B16')+el('root','原表来源','FORM-1')+el('official','有效图号','V3')+el('eff','生效日期','2026-09-01','date')+el('n','公称值','20.025')+el('minus','下偏差绝对值','0.020')+el('plus','上偏差绝对值','0.020')+'</div></details><div id="drop">拖入一行量具记录　<a download href="gauge91.csv">下载样表</a><input type="file" id="file" accept=".csv,.json"><small id="src"></small></div></article><article><h2>02　独立复算 <small>　整数微米</small></h2><div id="out" aria-live="polite"></div><div class="row"><button class="hot" id="export">导出核验单</button><button id="reset">重置</button><a href="desk7.html#case">进入工单 →</a></div></article></div>';
  let record={part:'B20',serial:'S9001',batch:'B16',drawing:'V3',effective:'2026-09-01',point:'M01',nominal:'20.025',minus:'0.020',plus:'0.020',critical:'1',gauge:'G7',measured:g,at:'2026-12-12T11:30:00+08:00',root:'G7-1'},imported=false,report,invalid=false;
  function compute(){
   report=null;$('export').disabled=true;
@@ -27,7 +27,8 @@ function check91(k=0){
    const problems=[];
    if(f.part!==record.part||f.sn!==record.serial||f.batch!==record.batch)problems.push('工件或批次不一致');
    if(f.rev!==f.official||record.drawing!==f.official||record.effective!==f.eff||record.at.slice(0,10)<f.eff)problems.push('图纸版本或生效时间不同');
-   if(f.root.toLowerCase()===record.root.toLowerCase())problems.push('两份记录同源');
+   const norm=v=>v.normalize('NFKC').toLowerCase().replace(/[ ._-]/g,'');
+   if($('copy92').checked||norm(f.root)===norm(record.root))problems.push('两份记录同源');
    if(l!==lo||h!==hi||n!==um(record.nominal)||a!==um(record.minus)||b!==um(record.plus))problems.push('图纸参数与表单不符');
    if(q!==d)problems.push('两次读值不同');
    if(z!==q||z!==d)problems.push('读值与量具相差 '+Math.max(Math.abs(q-z),Math.abs(d-z))+' μm');
@@ -38,7 +39,7 @@ function check91(k=0){
    $('src').textContent=(imported?'本地导入':'模拟录入')+' · '+record.gauge+' / '+record.root+' · '+record.at.slice(0,10);
    if(invalid)throw Error('导入失败。请核对样表字段与格式，或重置。');
    $('out').innerHTML=table('来源|微米|按生效图纸',['千问','DeepSeek','量具原件'].map((t,j)=>[t,[q,d,z][j],status([q,d,z][j])]),2)+'<div class="hint '+(!problems.length&&!deviation?'ok':'')+'"><strong class="big">'+action+'</strong><br>'+(problems.join('，')||'记录一致，仍需复核')+'。'+(deviation?'量具越限 '+deviation+' μm。':'')+'</div><p>若表单和量具都抄自同一份错误记录，系统可能无法发现。关键尺寸须核对原件或独立复测。</p>';
-   report={type:'模拟核验，不能放行',form:f,record:{...record,measured:f.g},imported,problems,lo,hi,deviation,action,time:new Date().toISOString()};$('export').disabled=false
+   report={commonSource:$('copy92').checked,type:'模拟核验，不能放行',form:f,record:{...record,measured:f.g},imported,problems,lo,hi,deviation,action,time:new Date().toISOString()};$('export').disabled=false
   }catch(e){$('out').textContent='暂停 · '+e.message}
  }
  async function file(f){
@@ -87,9 +88,9 @@ function roi91(){
 function start91(){
  nav.innerHTML=tabs.map((s,j)=>'<button data-page="'+j+'">'+s+'</button>').join('');
  function go(){
-  let k=/^#[1-5]$/.test(location.hash)?Number(location.hash[1])-1:0;
+  let k=/^#[1-6]$/.test(location.hash)?Number(location.hash[1])-1:0;
   for(let b of nav.children){b.classList.toggle('on',+b.dataset.page===k);b.onclick=()=>location.hash=+b.dataset.page+1}
-  $('err').textContent='';[check91,route91,results91,pair91,roi91][k]();window.scrollTo(0,0)
+  $('err').textContent='';[check91,route91,results91,pair91,roi91,bench92][k]();window.scrollTo(0,0)
  }
  window.onhashchange=go;go()
 }

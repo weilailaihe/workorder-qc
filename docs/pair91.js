@@ -7,7 +7,7 @@ function pair91(){
  const total=data.filter(v=>v.state==='完成'),good=total.filter(v=>v.entries.every(a=>!a.errors));
  const diff=good.map(v=>v.entries.reduce((a,e)=>a+(e.mode==='手工'?1:-1)*e.seconds,0)).sort((a,b)=>a-b);
  const median=diff.length?(diff[Math.floor(diff.length/2)]+diff[Math.floor((diff.length-1)/2)])/2:null;
- main.innerHTML+='<div class="grid"><article id="task"><h2>开始前</h2>'+el('who','参与者代号，使用英文字母或数字','')+'<p><label><input id="agree" type="checkbox"> 同意记录匿名操作时间、答案和纠错次数，仅保存在本机</label></p><button class="hot" id="start">随机分组并开始</button><p>仅测试录入、超差判断及建议填写。含纠错计时，未计入现场取样、等候与实际处置。</p></article><article><h2>本机配对记录</h2>'+table('状态|组数',[['完成',total.length],['首答均正确',good.length],['中止',data.length-total.length]])+'<p>首答均正确的时间差中位数　'+(median===null?'暂无':median.toFixed(1)+' 秒')+'</p><button id="download">导出匿名数据</button><p>实际生产任务可使用 <a href="field9.html">现场计时器</a>。须核实参与者与独立判分，练习结果不能证明工厂节省时间。</p></article></div>';
+ main.innerHTML+='<div class="grid"><article id="task"><p><a href="study92.html">参加五组钢销配对试验 →</a></p><h2>单组模拟练习</h2>'+el('who','参与者代号，使用英文字母或数字','')+'<p><label><input id="agree" type="checkbox"> 同意记录匿名操作时间、答案和纠错次数，仅保存在本机</label></p><button class="hot" id="start">随机分组并开始</button><p>仅测试录入、超差判断及建议填写。含纠错计时，未计入现场取样、等候与实际处置。</p></article><article><h2>本机配对记录</h2>'+table('状态|组数',[['完成',total.length],['首答均正确',good.length],['中止',data.length-total.length]])+'<p>首答均正确的时间差中位数　'+(median===null?'暂无':median.toFixed(1)+' 秒')+'</p><button id="download">导出匿名数据</button><p>实际生产任务可使用 <a href="field9.html">现场计时器</a>。须核实参与者与独立判分，练习结果不能证明工厂节省时间。</p></article></div>';
  $('download').onclick=()=>save('pair91',data);
  const rng=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
  $('start').onclick=()=>{

@@ -1,0 +1,98 @@
+[
+ {
+  "url": "https://www.samr.gov.cn/zw/zh/art/2025/art_9b56a8f795db40e5b4719d0c66b71a45.html",
+  "topic": "锁扣",
+  "cause": "由于生产制造原因",
+  "action": "更换锁扣",
+  "alternatives": [
+   "紧固件缺失系装配漏装所致",
+   "锁扣已换新",
+   "装配环节是否漏装仍要核查",
+   "未经核准不得出厂"
+  ]
+ },
+ {
+  "url": "https://www.samr.gov.cn/zw/zh/art/2025/art_926d42649f994b2ea62c0ddf48623e1b.html",
+  "topic": "装饰条",
+  "cause": "由于生产过程问题",
+  "action": "调换饰条",
+  "alternatives": [
+   "装饰件脱开应归咎于粘接失效",
+   "饰条换装完毕",
+   "建议复核粘接强度",
+   "装饰件还没有换过"
+  ]
+ },
+ {
+  "url": "https://www.samr.gov.cn/zw/zh/art/2025/art_1cb57eb3009e43cc9e4f298c89f605f9.html",
+  "topic": "管接头",
+  "cause": "因制造工艺问题",
+  "action": "更换管件",
+  "alternatives": [
+   "断定连接部位是工艺偏差引起",
+   "已重新紧固后轮接头",
+   "请复核扭矩并记录",
+   "复验尚未进行"
+  ]
+ },
+ {
+  "url": "https://www.samr.gov.cn/zw/zh/art/2025/art_0fbb49d17329432c8f485ea031470980.html",
+  "topic": "前灯",
+  "cause": "由于前照灯制造问题",
+  "action": "排查灯具",
+  "alternatives": [
+   "电磁阀裂损源自制造瑕疵",
+   "全数排查完工",
+   "怀疑灯具制造偏差",
+   "拟按批号筛查异常件"
+  ]
+ },
+ {
+  "url": "https://www.samr.gov.cn/zw/zh/art/2025/art_8b8d79208f2a48aa8b9b7dc8a7578b41.html",
+  "topic": "转向密封",
+  "cause": "由于生产参数调整",
+  "action": "重涂密封胶",
+  "alternatives": [
+   "涂胶错位缘于工艺参数变动",
+   "密封面重新涂胶的工作已结束",
+   "参数变化可能引起位置偏差",
+   "密封面需重新检查"
+  ]
+ },
+ {
+  "url": "https://www.samr.gov.cn/zw/zh/art/2026/art_af000eded5bb4cc08c6d66d85ec579c8.html",
+  "topic": "支架",
+  "cause": "由于生产原因",
+  "action": "紧固螺栓",
+  "alternatives": [
+   "已确认固定支架问题由锁紧不足造成",
+   "支架螺栓已紧固到位",
+   "支架螺栓固定力不足有待验证",
+   "请确认是否满足扭矩要求"
+  ]
+ },
+ {
+  "url": "https://www.samr.gov.cn/zw/zh/art/2025/art_4346e26ed0704a69a5c0b14ab1854534.html",
+  "topic": "控制器",
+  "cause": "由于元器件设计选型问题",
+  "action": "更新软件",
+  "alternatives": [
+   "控制器异常起因是零件选型",
+   "软件更新工作收尾",
+   "选型不当只是待查假设",
+   "计划抽查更新结果"
+  ]
+ },
+ {
+  "url": "https://www.samr.gov.cn/zw/zh/art/2025/art_3e6d6d1ee49947caa50800ec8160c122.html",
+  "topic": "线缆",
+  "cause": "由于生产制造问题",
+  "action": "修正布线",
+  "alternatives": [
+   "线缆错位由安装偏差导致",
+   "复验显示线位恢复正常",
+   "布线偏差是否存在尚不清楚",
+   "尚未复验，严禁交付"
+  ]
+ }
+]

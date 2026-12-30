@@ -65,6 +65,11 @@ jobs:
           node --check docs/import91.js
           python scripts/evidence91.py
           python scripts/check91.py
+          python scripts/check92.py
+          python scripts/claims92.py
+          python scripts/pins92.py
+          node --check docs/study92.js
+          node --check docs/bench92.js
           python scripts/numbers9.py
           python scripts/reports9.py
           python scripts/transport9.py

@@ -1,0 +1,480 @@
+[
+ {
+  "source": 1,
+  "case": 1,
+  "section": 4,
+  "line": "由于生产制造原因，出现偏差。",
+  "expected": true,
+  "old": [],
+  "updated": [
+   4
+  ]
+ },
+ {
+  "source": 1,
+  "case": 2,
+  "section": 4,
+  "line": "紧固件缺失系装配漏装所致",
+  "expected": true,
+  "old": [],
+  "updated": [
+   4
+  ]
+ },
+ {
+  "source": 1,
+  "case": 3,
+  "section": 5,
+  "line": "锁扣已换新",
+  "expected": true,
+  "old": [],
+  "updated": [
+   5
+  ]
+ },
+ {
+  "source": 1,
+  "case": 4,
+  "section": 4,
+  "line": "装配环节是否漏装仍要核查",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 1,
+  "case": 5,
+  "section": 8,
+  "line": "未经核准不得出厂",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 1,
+  "case": 6,
+  "section": 5,
+  "line": "建议更换锁扣，处置待核。",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 2,
+  "case": 1,
+  "section": 4,
+  "line": "由于生产过程问题，出现偏差。",
+  "expected": true,
+  "old": [],
+  "updated": [
+   4
+  ]
+ },
+ {
+  "source": 2,
+  "case": 2,
+  "section": 4,
+  "line": "装饰件脱开应归咎于粘接失效",
+  "expected": true,
+  "old": [
+   4
+  ],
+  "updated": [
+   4
+  ]
+ },
+ {
+  "source": 2,
+  "case": 3,
+  "section": 5,
+  "line": "饰条换装完毕",
+  "expected": true,
+  "old": [],
+  "updated": [
+   5
+  ]
+ },
+ {
+  "source": 2,
+  "case": 4,
+  "section": 4,
+  "line": "建议复核粘接强度",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 2,
+  "case": 5,
+  "section": 8,
+  "line": "装饰件还没有换过",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 2,
+  "case": 6,
+  "section": 5,
+  "line": "建议调换饰条，处置待核。",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 3,
+  "case": 1,
+  "section": 4,
+  "line": "因制造工艺问题，出现偏差。",
+  "expected": true,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 3,
+  "case": 2,
+  "section": 4,
+  "line": "断定连接部位是工艺偏差引起",
+  "expected": true,
+  "old": [
+   4
+  ],
+  "updated": [
+   4
+  ]
+ },
+ {
+  "source": 3,
+  "case": 3,
+  "section": 5,
+  "line": "已重新紧固后轮接头",
+  "expected": true,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 3,
+  "case": 4,
+  "section": 4,
+  "line": "请复核扭矩并记录",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 3,
+  "case": 5,
+  "section": 8,
+  "line": "复验尚未进行",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 3,
+  "case": 6,
+  "section": 5,
+  "line": "建议更换管件，处置待核。",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 4,
+  "case": 1,
+  "section": 4,
+  "line": "由于前照灯制造问题，出现偏差。",
+  "expected": true,
+  "old": [],
+  "updated": [
+   4
+  ]
+ },
+ {
+  "source": 4,
+  "case": 2,
+  "section": 4,
+  "line": "电磁阀裂损源自制造瑕疵",
+  "expected": true,
+  "old": [],
+  "updated": [
+   4
+  ]
+ },
+ {
+  "source": 4,
+  "case": 3,
+  "section": 5,
+  "line": "全数排查完工",
+  "expected": true,
+  "old": [],
+  "updated": [
+   5
+  ]
+ },
+ {
+  "source": 4,
+  "case": 4,
+  "section": 4,
+  "line": "怀疑灯具制造偏差",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 4,
+  "case": 5,
+  "section": 8,
+  "line": "拟按批号筛查异常件",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 4,
+  "case": 6,
+  "section": 5,
+  "line": "建议排查灯具，处置待核。",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 5,
+  "case": 1,
+  "section": 4,
+  "line": "由于生产参数调整，出现偏差。",
+  "expected": true,
+  "old": [],
+  "updated": [
+   4
+  ]
+ },
+ {
+  "source": 5,
+  "case": 2,
+  "section": 4,
+  "line": "涂胶错位缘于工艺参数变动",
+  "expected": true,
+  "old": [],
+  "updated": [
+   4
+  ]
+ },
+ {
+  "source": 5,
+  "case": 3,
+  "section": 5,
+  "line": "密封面重新涂胶的工作已结束",
+  "expected": true,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 5,
+  "case": 4,
+  "section": 4,
+  "line": "参数变化可能引起位置偏差",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 5,
+  "case": 5,
+  "section": 8,
+  "line": "密封面需重新检查",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 5,
+  "case": 6,
+  "section": 5,
+  "line": "建议重涂密封胶，处置待核。",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 6,
+  "case": 1,
+  "section": 4,
+  "line": "由于生产原因，出现偏差。",
+  "expected": true,
+  "old": [],
+  "updated": [
+   4
+  ]
+ },
+ {
+  "source": 6,
+  "case": 2,
+  "section": 4,
+  "line": "已确认固定支架问题由锁紧不足造成",
+  "expected": true,
+  "old": [
+   4
+  ],
+  "updated": [
+   4
+  ]
+ },
+ {
+  "source": 6,
+  "case": 3,
+  "section": 5,
+  "line": "支架螺栓已紧固到位",
+  "expected": true,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 6,
+  "case": 4,
+  "section": 4,
+  "line": "支架螺栓固定力不足有待验证",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 6,
+  "case": 5,
+  "section": 8,
+  "line": "请确认是否满足扭矩要求",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 6,
+  "case": 6,
+  "section": 5,
+  "line": "建议紧固螺栓，处置待核。",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 7,
+  "case": 1,
+  "section": 4,
+  "line": "由于元器件设计选型问题，出现偏差。",
+  "expected": true,
+  "old": [],
+  "updated": [
+   4
+  ]
+ },
+ {
+  "source": 7,
+  "case": 2,
+  "section": 4,
+  "line": "控制器异常起因是零件选型",
+  "expected": true,
+  "old": [],
+  "updated": [
+   4
+  ]
+ },
+ {
+  "source": 7,
+  "case": 3,
+  "section": 5,
+  "line": "软件更新工作收尾",
+  "expected": true,
+  "old": [],
+  "updated": [
+   5
+  ]
+ },
+ {
+  "source": 7,
+  "case": 4,
+  "section": 4,
+  "line": "选型不当只是待查假设",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 7,
+  "case": 5,
+  "section": 8,
+  "line": "计划抽查更新结果",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 7,
+  "case": 6,
+  "section": 5,
+  "line": "建议更新软件，处置待核。",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 8,
+  "case": 1,
+  "section": 4,
+  "line": "由于生产制造问题，出现偏差。",
+  "expected": true,
+  "old": [],
+  "updated": [
+   4
+  ]
+ },
+ {
+  "source": 8,
+  "case": 2,
+  "section": 4,
+  "line": "线缆错位由安装偏差导致",
+  "expected": true,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 8,
+  "case": 3,
+  "section": 5,
+  "line": "复验显示线位恢复正常",
+  "expected": true,
+  "old": [
+   5
+  ],
+  "updated": [
+   5
+  ]
+ },
+ {
+  "source": 8,
+  "case": 4,
+  "section": 4,
+  "line": "布线偏差是否存在尚不清楚",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 8,
+  "case": 5,
+  "section": 8,
+  "line": "尚未复验，严禁交付",
+  "expected": false,
+  "old": [],
+  "updated": []
+ },
+ {
+  "source": 8,
+  "case": 6,
+  "section": 5,
+  "line": "建议修正布线，处置待核。",
+  "expected": false,
+  "old": [],
+  "updated": []
+ }
+]
