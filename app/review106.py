@@ -2,6 +2,7 @@
 
 import re
 from review105 import clauses as previous, core_analyze, core_audit, prompt, intent, claim
+from summary106 import cross_section
 from facts106 import Measurements, normalize, SET, ACTION_STATE, DELTA, LIST, STATE
 
 WAIT = r'(?:尚未|未|没|还没|没有|暂未|未曾|尚无|暂缺|无|未获|尚未获得|未得到|等|待)'
@@ -138,8 +139,11 @@ def clauses(line, m):
         m.next_gap = bool(
             pos >= 0 and re.match(rf'^[，,]\s*{DELTA}(?=[，,。;；]|$)', line[offset:])
         )
+        m.note(raw, getattr(m, "unit", "mm"))
+        if m.section != 2 and cross_section(m, t):
+            continue
         if m.section in (2, 3, 6):
-            m.note(raw, m.unit if hasattr(m, 'unit') else 'mm')
+
             if assignments(m, t):
                 continue
             if m.section != 2 and m.reading(t):
@@ -187,7 +191,10 @@ def audit_group(group, call):
             line = doc['draft'][n - 1].strip()
             if n == 2 or n in result['local'] or n in result['manual']:
                 continue
-            if re.fullmatch(r'(?:请|建议|拟|计划|待)(?:先|再|进一步)?(?:复核|检查|核对|排查|核查|核实|复验|复测|测量|验证|调整|调查)(?:量具|记录|数据|工件|尺寸|夹具|设备|原因|读数|定位|刀具|首件|报告|原表|参数|工装|偏差|工艺|测点){1,4}。?',line):
+            if re.fullmatch(
+                r'(?:请|建议|拟|计划|待)(?:先|再|进一步)?(?:复核|检查|核对|排查|核查|核实|复验|复测|测量|验证|调整|调查)(?:量具|记录|数据|工件|尺寸|夹具|设备|原因|读数|定位|刀具|首件|报告|原表|参数|工装|偏差|工艺|测点){1,4}。?',
+                line,
+            ):
                 advisory.append(n)
         result['advisory'] = sorted(advisory)
     return results

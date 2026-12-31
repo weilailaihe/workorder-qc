@@ -5,13 +5,15 @@ import json
 
 
 def contrasts(analyze):
+    check_prior_statements(analyze)
+
     def verify(rows, n, good, bad):
         for text, expected in [(good, []), (bad, [n])]:
             draft = ['待核实。'] * 8
             draft[1] = 'M01实测' + rows[0][-1] + '毫米。'
             draft[n - 1] = text
             a = analyze(rows, draft)
-            json.dumps(a,allow_nan=False)
+            json.dumps(a, allow_nan=False)
             assert a['needsHuman'] and a['local'] == expected and not a['manual'], (
                 text,
                 expected,
@@ -72,3 +74,35 @@ def contrasts(analyze):
         a = analyze(rows, draft)
         assert a['manual'] == [2] and not a['local'], a
     print('PASS', total, 'contrast statements and 2 duplicate reading controls')
+
+
+def check_prior_statements(analyze):
+    """Retain previously disclosed wording, vary only the source cells."""
+    low = ['10.000', '10.020', '9.999']
+    high = ['10.000', '10.020', '10.021']
+    free = ['10.000', '10.020', '10.018']
+    edge = ['10.000', '10.020', '10.020']
+    records = [
+        (3, '本件无触限或越限点。', [free, free], [free, edge]),
+        (4, '本轮无越限项。', [edge, free], [low, free]),
+        (4, '两处越限方向相反。', [high, low, edge], [high, high, edge]),
+        (6, '目前只能确认首件有越限与触限各一处。', [low, edge], [high, low, edge]),
+        (8, '本件存在触限与越限。', [edge, high], [free, high]),
+        (3, '三个测点均限内。', [free, free, free], [edge, free, free]),
+        (
+            2,
+            '第3行与第5行实测等于各自限值，属触限。',
+            [free, free, edge, free, edge],
+            [free, free, free, free, edge],
+        ),
+    ]
+    for n, s, good, bad in records:
+        for rows, expected in [(good, []), (bad, [n])]:
+            draft = ['待核实。'] * 8
+            draft[1] = 'M01实测' + rows[0][2] + '毫米。'
+            draft[n - 1] = s
+            # Give each point a distinct lower tolerance without changing its state.
+            rows = [[f'{10 + j/1000:.3f}', hi, val] for j, (_,hi,val) in enumerate(rows)]
+            a = analyze(rows, draft)
+            assert a['local'] == expected and a['needsHuman'] and not a['manual'], (s, expected, a)
+    print('PASS 14 prior-statement controls with changed source cells')

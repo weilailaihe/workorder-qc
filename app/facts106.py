@@ -1,6 +1,7 @@
 """Bind unnumbered readings and distinguish coordinates, limits and deltas."""
 
 import re
+from summary106 import alias
 from facts105 import (
     Measurements as Previous,
     normalize,
@@ -195,6 +196,8 @@ class Measurements(Previous):
         if self.conditional or self.pending_side:
             return super().clause(raw, unit)
         old, self.edge = self.edge, None
+        if self.section == 2 and not self.unbound and alias(self, t):
+            return
         gap = re.fullmatch(DELTA, t)
         if gap and old:
             self.add_gap(*old, *gap.groups())

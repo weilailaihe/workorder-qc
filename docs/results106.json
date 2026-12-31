@@ -1,6 +1,6 @@
 {
   "version": "10.6",
-  "frozen": "1472d2d703dfe6868ce7a225f1d71aceb25e9950f4698fa3d2574c68358747c7",
+  "frozen": "dff510275a32363d3de0ac595117135c524ba2e5caed605ce961e73a35a7663c",
   "kind": "已揭晓模拟数据。original 为各轮封存预测，replay 为 v10.6 已见题回放。",
   "rounds": [
     {
@@ -3639,9 +3639,7 @@
             5,
             8
           ],
-          "replayPending": [
-            4
-          ]
+          "replayPending": []
         },
         {
           "number": 50,
@@ -3676,9 +3674,7 @@
             6
           ],
           "replay": [],
-          "replayPending": [
-            6
-          ]
+          "replayPending": []
         },
         {
           "number": 52,
@@ -4852,9 +4848,7 @@
           "replay": [
             4
           ],
-          "replayPending": [
-            4
-          ]
+          "replayPending": []
         },
         {
           "number": 130,
@@ -4886,9 +4880,7 @@
             2,
             6
           ],
-          "replayPending": [
-            6
-          ]
+          "replayPending": []
         },
         {
           "number": 132,
@@ -6286,9 +6278,7 @@
             4,
             5
           ],
-          "replayPending": [
-            4
-          ]
+          "replayPending": []
         },
         {
           "number": 34,
@@ -6307,9 +6297,7 @@
             8
           ],
           "replay": [],
-          "replayPending": [
-            3
-          ]
+          "replayPending": []
         },
         {
           "number": 36,
@@ -6320,9 +6308,7 @@
             4
           ],
           "replay": [],
-          "replayPending": [
-            4
-          ]
+          "replayPending": []
         },
         {
           "number": 37,
@@ -6373,9 +6359,7 @@
             2,
             6
           ],
-          "replayPending": [
-            6
-          ]
+          "replayPending": []
         },
         {
           "number": 41,
@@ -6565,9 +6549,7 @@
             3
           ],
           "replay": [],
-          "replayPending": [
-            3
-          ]
+          "replayPending": []
         },
         {
           "number": 54,
@@ -6878,9 +6860,7 @@
             6
           ],
           "replay": [],
-          "replayPending": [
-            4
-          ]
+          "replayPending": []
         },
         {
           "number": 78,
@@ -7266,9 +7246,7 @@
             2,
             4
           ],
-          "replayPending": [
-            6
-          ]
+          "replayPending": []
         },
         {
           "number": 103,
@@ -7846,9 +7824,7 @@
             3
           ],
           "replay": [],
-          "replayPending": [
-            3
-          ]
+          "replayPending": []
         },
         {
           "number": 144,
@@ -8556,9 +8532,7 @@
           "replay": [
             2
           ],
-          "replayPending": [
-            3
-          ]
+          "replayPending": []
         },
         {
           "number": 195,
@@ -8622,9 +8596,7 @@
             6
           ],
           "replay": [],
-          "replayPending": [
-            6
-          ]
+          "replayPending": []
         },
         {
           "number": 200,
@@ -8640,9 +8612,7 @@
           "replay": [
             4
           ],
-          "replayPending": [
-            6
-          ]
+          "replayPending": []
         }
       ]
     },
@@ -8947,9 +8917,7 @@
             7
           ],
           "replay": [],
-          "replayPending": [
-            3
-          ]
+          "replayPending": []
         },
         {
           "number": 22,
@@ -9048,9 +9016,7 @@
             3
           ],
           "replay": [],
-          "replayPending": [
-            3
-          ]
+          "replayPending": []
         },
         {
           "number": 30,
@@ -9256,9 +9222,7 @@
           "replay": [
             4
           ],
-          "replayPending": [
-            8
-          ]
+          "replayPending": []
         },
         {
           "number": 46,
@@ -9283,9 +9247,7 @@
             4
           ],
           "replay": [],
-          "replayPending": [
-            4
-          ]
+          "replayPending": []
         },
         {
           "number": 48,
@@ -9313,10 +9275,7 @@
             4
           ],
           "replay": [],
-          "replayPending": [
-            2,
-            4
-          ]
+          "replayPending": []
         },
         {
           "number": 50,
@@ -9528,7 +9487,6 @@
           ],
           "replayPending": [
             3,
-            4,
             6
           ]
         },
@@ -9692,8 +9650,6 @@
           ],
           "replay": [],
           "replayPending": [
-            3,
-            4,
             6,
             8
           ]
@@ -9758,8 +9714,7 @@
           ],
           "replay": [],
           "replayPending": [
-            3,
-            6
+            3
           ]
         },
         {
@@ -9827,9 +9782,7 @@
             8
           ],
           "replay": [],
-          "replayPending": [
-            8
-          ]
+          "replayPending": []
         },
         {
           "number": 82,
@@ -9953,8 +9906,7 @@
           "replay": [],
           "replayPending": [
             4,
-            7,
-            8
+            7
           ]
         },
         {
@@ -9989,7 +9941,6 @@
           ],
           "replay": [],
           "replayPending": [
-            2,
             4,
             6,
             7
@@ -10007,10 +9958,8 @@
           ],
           "replay": [],
           "replayPending": [
-            3,
             4,
-            5,
-            8
+            5
           ]
         },
         {
@@ -10030,9 +9979,7 @@
             4,
             7
           ],
-          "replayPending": [
-            2
-          ]
+          "replayPending": []
         },
         {
           "number": 95,
@@ -10090,9 +10037,7 @@
             8
           ],
           "replay": [],
-          "replayPending": [
-            8
-          ]
+          "replayPending": []
         },
         {
           "number": 99,
@@ -10386,7 +10331,6 @@
           ],
           "replay": [],
           "replayPending": [
-            3,
             8
           ]
         },
@@ -10592,8 +10536,7 @@
           "replay": [],
           "replayPending": [
             5,
-            6,
-            8
+            6
           ]
         },
         {
@@ -10653,10 +10596,7 @@
             8
           ],
           "replay": [],
-          "replayPending": [
-            2,
-            8
-          ]
+          "replayPending": []
         },
         {
           "number": 141,
@@ -11063,9 +11003,7 @@
           "replay": [
             2
           ],
-          "replayPending": [
-            2
-          ]
+          "replayPending": []
         },
         {
           "number": 171,
@@ -11190,9 +11128,7 @@
             6
           ],
           "replay": [],
-          "replayPending": [
-            3
-          ]
+          "replayPending": []
         },
         {
           "number": 181,
@@ -11466,9 +11402,7 @@
             3,
             7
           ],
-          "replayPending": [
-            7
-          ]
+          "replayPending": []
         }
       ]
     }
