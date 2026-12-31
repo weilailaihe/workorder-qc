@@ -16,7 +16,7 @@ async function openLab(){
     $('why').textContent='实测 '+x+' μm，允许区间 20005 至 20045 μm。请检查量具校准状态和测量不确定度。'};
    $('mm').oninput=calc;$('edge').onclick=()=>{$('mm').value='20.005';calc()};calc()
   }else if(k===1){
-   view.innerHTML='<h1>深度思考答对了，为什么还要复算？</h1><p>125 张模拟表，1,000 个测点。同图、同提示词，要求逐行判定。两种常规模式把其中 16 处超差都判为区间内。</p><section>'+table(['方案','判定匹配','超差检出','误报','耗时中位数','模型费 / 表'],summary.methods)+'<p><strong>双读复算的模型费低 '+summary.saving+'%</strong>　相对深度思考，每张节约约 0.0072 元。复算可逐行核对，缺失的 72 项转人工。</p><small>费用按历史单价估算。双读耗时按每张两次调用的较慢值估算，不含后续流程。单模型读数加复算在这批表上也达到相同结果。</small></section><p>为什么保留双读？另测 25 张低清表，两次读数有 3 处分歧。系统提醒人工回查，未增加超差检出。</p>'
+   view.innerHTML='<h1>深度思考答对了，为什么还要复算？</h1><p>125 张模拟表，375 次历史调用，1,000 个测点。同图、同提示词，要求逐行判定。两种常规模式把其中 16 处超差都判为区间内。</p><section>'+table(['方案','判定匹配','超差检出','误报','耗时中位数','模型费 / 表'],summary.methods)+'<p><strong>双读复算的模型费低 '+summary.saving+'%</strong>　相对深度思考，每张节约约 0.0072 元。复算可逐行核对，两条路径的 72 项原始读数都为空。深度思考正确识别了缺值，仍需补测。</p><small>费用按历史单价估算。双读耗时按每张两次调用的较慢值估算，不含后续流程。单模型读数加复算在这批表上也达到相同结果。</small></section><p>为什么保留双读？另测 25 张低清表，两次读数有 3 处分歧。系统提醒人工回查，未增加超差检出。</p>'
   }else if(k===2){
    view.innerHTML='<h1>50 张新模拟表，35 张读对，15 张转人工</h1><p>本机 OCR 读取四行毫米表，核对两种图像处理结果。以下是冻结后测试记录，可切换照片核查每个读数。</p><div class="row">'+types.map((s,i)=>'<button data-t="'+i+'">'+s+'</button>').join('')+'<select aria-label="样本" id="item"></select></div><section class="two"><div><img id="orig" alt="本组模拟首检原件"><small id="explain"></small></div><div id="ocr"></div></section>';
    const pick=()=>{let a=samples[Number($('item').value)],b=$('orig');

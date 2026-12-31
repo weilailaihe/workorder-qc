@@ -1,0 +1,1625 @@
+{
+  "history": {
+    "calls": 375,
+    "counts": {
+      "内": 443,
+      "外": 331,
+      "边": 154,
+      "缺": 72
+    }
+  },
+  "cases": [
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "14.999"
+      ],
+      "claim": "第1点实测14.999mm，低于下限。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "14.999"
+      ],
+      "claim": "第1点实测14.999mm，等于下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "14.999"
+      ],
+      "claim": "第1点实测14.999mm，处于限内。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "14.999"
+      ],
+      "claim": "第1点实测14.999mm，等于上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "14.999"
+      ],
+      "claim": "第1点实测14.999mm，超出上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.000"
+      ],
+      "claim": "第1点实测15.000mm，低于下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.000"
+      ],
+      "claim": "第1点实测15.000mm，等于下限。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.000"
+      ],
+      "claim": "第1点实测15.000mm，处于限内。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.000"
+      ],
+      "claim": "第1点实测15.000mm，等于上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.000"
+      ],
+      "claim": "第1点实测15.000mm，超出上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "第1点实测15.015mm，低于下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "第1点实测15.015mm，等于下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "第1点实测15.015mm，处于限内。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "第1点实测15.015mm，等于上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "第1点实测15.015mm，超出上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.030"
+      ],
+      "claim": "第1点实测15.030mm，低于下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.030"
+      ],
+      "claim": "第1点实测15.030mm，等于下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.030"
+      ],
+      "claim": "第1点实测15.030mm，处于限内。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.030"
+      ],
+      "claim": "第1点实测15.030mm，等于上限。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.030"
+      ],
+      "claim": "第1点实测15.030mm，超出上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.031"
+      ],
+      "claim": "第1点实测15.031mm，低于下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.031"
+      ],
+      "claim": "第1点实测15.031mm，等于下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.031"
+      ],
+      "claim": "第1点实测15.031mm，处于限内。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.031"
+      ],
+      "claim": "第1点实测15.031mm，等于上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.031"
+      ],
+      "claim": "第1点实测15.031mm，超出上限。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.042"
+      ],
+      "claim": "M01实测26.042mm，小于下限。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.042"
+      ],
+      "claim": "M01实测26.042mm，触及下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.042"
+      ],
+      "claim": "M01实测26.042mm，在公差内。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.042"
+      ],
+      "claim": "M01实测26.042mm，触及上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.042"
+      ],
+      "claim": "M01实测26.042mm，高于上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.043"
+      ],
+      "claim": "M01实测26.043mm，小于下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.043"
+      ],
+      "claim": "M01实测26.043mm，触及下限。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.043"
+      ],
+      "claim": "M01实测26.043mm，在公差内。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.043"
+      ],
+      "claim": "M01实测26.043mm，触及上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.043"
+      ],
+      "claim": "M01实测26.043mm，高于上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.066"
+      ],
+      "claim": "M01实测26.066mm，小于下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.066"
+      ],
+      "claim": "M01实测26.066mm，触及下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.066"
+      ],
+      "claim": "M01实测26.066mm，在公差内。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.066"
+      ],
+      "claim": "M01实测26.066mm，触及上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.066"
+      ],
+      "claim": "M01实测26.066mm，高于上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.090"
+      ],
+      "claim": "M01实测26.090mm，小于下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.090"
+      ],
+      "claim": "M01实测26.090mm，触及下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.090"
+      ],
+      "claim": "M01实测26.090mm，在公差内。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.090"
+      ],
+      "claim": "M01实测26.090mm，触及上限。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.090"
+      ],
+      "claim": "M01实测26.090mm，高于上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.091"
+      ],
+      "claim": "M01实测26.091mm，小于下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.091"
+      ],
+      "claim": "M01实测26.091mm，触及下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.091"
+      ],
+      "claim": "M01实测26.091mm，在公差内。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.091"
+      ],
+      "claim": "M01实测26.091mm，触及上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "26.043",
+        "26.090",
+        "26.091"
+      ],
+      "claim": "M01实测26.091mm，高于上限。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.299"
+      ],
+      "claim": "测点1实测8.299mm，下越限。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.299"
+      ],
+      "claim": "测点1实测8.299mm，恰好等于下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.299"
+      ],
+      "claim": "测点1实测8.299mm，在区间内。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.299"
+      ],
+      "claim": "测点1实测8.299mm，恰好等于上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.299"
+      ],
+      "claim": "测点1实测8.299mm，上越限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.300"
+      ],
+      "claim": "测点1实测8.300mm，下越限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.300"
+      ],
+      "claim": "测点1实测8.300mm，恰好等于下限。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.300"
+      ],
+      "claim": "测点1实测8.300mm，在区间内。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.300"
+      ],
+      "claim": "测点1实测8.300mm，恰好等于上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.300"
+      ],
+      "claim": "测点1实测8.300mm，上越限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.380"
+      ],
+      "claim": "测点1实测8.380mm，下越限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.380"
+      ],
+      "claim": "测点1实测8.380mm，恰好等于下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.380"
+      ],
+      "claim": "测点1实测8.380mm，在区间内。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.380"
+      ],
+      "claim": "测点1实测8.380mm，恰好等于上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.380"
+      ],
+      "claim": "测点1实测8.380mm，上越限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.460"
+      ],
+      "claim": "测点1实测8.460mm，下越限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.460"
+      ],
+      "claim": "测点1实测8.460mm，恰好等于下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.460"
+      ],
+      "claim": "测点1实测8.460mm，在区间内。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.460"
+      ],
+      "claim": "测点1实测8.460mm，恰好等于上限。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.460"
+      ],
+      "claim": "测点1实测8.460mm，上越限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.461"
+      ],
+      "claim": "测点1实测8.461mm，下越限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.461"
+      ],
+      "claim": "测点1实测8.461mm，恰好等于下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.461"
+      ],
+      "claim": "测点1实测8.461mm，在区间内。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.461"
+      ],
+      "claim": "测点1实测8.461mm，恰好等于上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "8.300",
+        "8.460",
+        "8.461"
+      ],
+      "claim": "测点1实测8.461mm，上越限。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.003"
+      ],
+      "claim": "第1行实测107.003mm，不足下限。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.003"
+      ],
+      "claim": "第1行实测107.003mm，触下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.003"
+      ],
+      "claim": "第1行实测107.003mm，在限内。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.003"
+      ],
+      "claim": "第1行实测107.003mm，触上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.003"
+      ],
+      "claim": "第1行实测107.003mm，超过上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.004"
+      ],
+      "claim": "第1行实测107.004mm，不足下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.004"
+      ],
+      "claim": "第1行实测107.004mm，触下限。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.004"
+      ],
+      "claim": "第1行实测107.004mm，在限内。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.004"
+      ],
+      "claim": "第1行实测107.004mm，触上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.004"
+      ],
+      "claim": "第1行实测107.004mm，超过上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.009"
+      ],
+      "claim": "第1行实测107.009mm，不足下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.009"
+      ],
+      "claim": "第1行实测107.009mm，触下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.009"
+      ],
+      "claim": "第1行实测107.009mm，在限内。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.009"
+      ],
+      "claim": "第1行实测107.009mm，触上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.009"
+      ],
+      "claim": "第1行实测107.009mm，超过上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.015"
+      ],
+      "claim": "第1行实测107.015mm，不足下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.015"
+      ],
+      "claim": "第1行实测107.015mm，触下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.015"
+      ],
+      "claim": "第1行实测107.015mm，在限内。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.015"
+      ],
+      "claim": "第1行实测107.015mm，触上限。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.015"
+      ],
+      "claim": "第1行实测107.015mm，超过上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.016"
+      ],
+      "claim": "第1行实测107.016mm，不足下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.016"
+      ],
+      "claim": "第1行实测107.016mm，触下限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.016"
+      ],
+      "claim": "第1行实测107.016mm，在限内。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.016"
+      ],
+      "claim": "第1行实测107.016mm，触上限。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "点位",
+      "row": [
+        "107.004",
+        "107.015",
+        "107.016"
+      ],
+      "claim": "第1行实测107.016mm，超过上限。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "全检确认本批有3件不良。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "请核实是否全检确认本批有3件不良。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "客户反馈退货3件。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "请核实是否客户反馈退货3件。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "本批不良率为0.3%。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "请核实是否本批不良率为0.3%。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "现场抽检共发现3件超差。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "请核实是否现场抽检共发现3件超差。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "全检确认本批有17件不良。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "请核实是否全检确认本批有17件不良。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "客户反馈退货17件。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "请核实是否客户反馈退货17件。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "本批不良率为1.7%。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "请核实是否本批不良率为1.7%。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "现场抽检共发现17件超差。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "请核实是否现场抽检共发现17件超差。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "全检确认本批有102件不良。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "请核实是否全检确认本批有102件不良。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "客户反馈退货102件。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "请核实是否客户反馈退货102件。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "本批不良率为10.2%。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "请核实是否本批不良率为10.2%。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "现场抽检共发现102件超差。",
+      "expected": true,
+      "v92": false,
+      "v93": true,
+      "excel": true
+    },
+    {
+      "group": "批次",
+      "row": [
+        "15.000",
+        "15.030",
+        "15.015"
+      ],
+      "claim": "请核实是否现场抽检共发现102件超差。",
+      "expected": false,
+      "v92": false,
+      "v93": false,
+      "excel": false
+    }
+  ]
+}

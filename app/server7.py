@@ -8,7 +8,7 @@ from proof91 import decode_file
 from trace92 import verify as verify91,reserve,retest
 from work8 import pipeline,compare_source,parse_source
 from team6 import parse_order
-from claims92 import review
+from review106 import analyze
 from flow5 import text
 from gateways import MAIN,access,current
 from meter7 import Meter
@@ -154,7 +154,7 @@ def create_app(folder,keys=None,test_meter=None):
     if not math.isfinite(cap) or not 0<=cap<=12:raise ValueError('预算须在0至12元')
     meter=test_meter or Meter(folder/'meter.sqlite',cap,{'live':cap})
     if keys is None:
-        keys=[os.environ.get('QC_ROLE_'+str(i)) or secrets.token_urlsafe(18) for i in range(3)]
+        keys=[os.environ.get('QC_ROLE_'+str(i)) or secrets.token_hex(18) for i in range(3)]
         for i,k in enumerate(keys):
             if not os.getenv('QC_ROLE_'+str(i)):print(ROLE[i],k,flush=True)
     if len(set(keys))!=3 or min(map(len,keys))<14:raise ValueError('角色密码需独立且至少14字符')
@@ -290,7 +290,7 @@ def create_app(folder,keys=None,test_meter=None):
     @app.post('/v7/audit')
     @auth
     def second_opinion(role):
-        from claims92 import prompt,audit_group
+        from review106 import prompt,audit_group
         import requests
         import hashlib
         p=request.json
@@ -303,8 +303,8 @@ def create_app(folder,keys=None,test_meter=None):
         if not isinstance(p['draft'],list) or len(p['draft'])!=8:raise ValueError('需要八段')
         record=dict(id='A1',docs=[order['station'],dict(rows=order['rows'],state='仅有首检数据，无处置、复测、原因及授权凭证')],draft=[text(s,350) for s in p['draft']])
         if p.get('localOnly') is True:
-            why=review(order['rows'],record['draft'])
-            return jsonify(rev=order['rev'],localOnly=True,reasons=why,local=sorted(why),needsHuman=True)
+            result=analyze(order['rows'],record['draft'])
+            return jsonify(rev=order['rev'],localOnly=True,**result)
         traces=[]
         job=uuid.uuid4().hex
         faults=[]
@@ -319,7 +319,7 @@ def create_app(folder,keys=None,test_meter=None):
                 return {}
             traces.append(trace)
             return output
-        key=hashlib.sha256(pack([order['id'],order['rev'],record,current(),'v9.2-final']).encode()).hexdigest()
+        key=hashlib.sha256(pack([order['id'],order['rev'],record,current(),'v10.6-evidence']).encode()).hexdigest()
         with lock:
             if key in reviewing:raise Stop('同一版草稿正在核查，稍后重取结果')
             reviewing.add(key)
@@ -436,9 +436,13 @@ def create_app(folder,keys=None,test_meter=None):
                             yield pack(events[-1])+'\n'
                             continue
                     if event['step']=='writer':
-                        event['checks']=review(rows,event['draft'])
+                        event['evidenceReview']=analyze(rows,event['draft'])
+                        event['checks']=event['evidenceReview']['reasons']
                     if event['step']=='ready':
-                        if review(rows,event['result']['draft']):raise Stop('本地核查发现未获支持的断言，请人工复核')
+                        final=analyze(rows,event['result']['draft'])
+                        event['evidenceReview']=final
+                        if final['local']:raise Stop('本地核查发现未获支持的断言，请人工复核')
+                        if final['manual']:raise Stop('请人工确认未能解析的段落 '+','.join('D'+str(k) for k in final['manual']))
                     events.append(event)
                     if event['step']=='ready':
                         results=next(x for x in events if x['step']=='compute')

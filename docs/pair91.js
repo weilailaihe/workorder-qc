@@ -1,13 +1,14 @@
 'use strict';
 function pair91(){
- top91('同一个人，完成两张不同的工单','匿名配对实验　/　每单核对四个测点并填写 8D 的问题描述和处置建议。两种方法随机排序，离开页面记中止。');
+ top91('工单智检比 Excel 多解决了什么？','现有练习只比较手动录入和预填复核。两种操作的差异同时包含抄录和判断，无法单独衡量 AI 的贡献。');
+ main.innerHTML+=fieldPlan92()+`<div class="hint"><b>已做的可用性测试</b>　项目方 1 人完成 10 张钢销表，另有 1 次中止。首次尝试漏填读数，完成场次中有 1 单漏选处置。由此改进录入提示和处置提醒。</div>`;
  let key='qc-lab91',data=JSON.parse(localStorage.getItem(key)||'[]');
  const write=()=>localStorage.setItem(key,JSON.stringify(data));
  for(const v of data)if(v.state==='计时中')v.state='中止';write();
  const total=data.filter(v=>v.state==='完成'),good=total.filter(v=>v.entries.every(a=>!a.errors));
  const diff=good.map(v=>v.entries.reduce((a,e)=>a+(e.mode==='手工'?1:-1)*e.seconds,0)).sort((a,b)=>a-b);
  const median=diff.length?(diff[Math.floor(diff.length/2)]+diff[Math.floor((diff.length-1)/2)])/2:null;
- main.innerHTML+='<div class="grid"><article id="task"><p><a href="study92.html">参加五组钢销配对试验 →</a></p><h2>单组模拟练习</h2>'+el('who','参与者代号，使用英文字母或数字','')+'<p><label><input id="agree" type="checkbox"> 同意记录匿名操作时间、答案和纠错次数，仅保存在本机</label></p><button class="hot" id="start">随机分组并开始</button><p>仅测试录入、超差判断及建议填写。含纠错计时，未计入现场取样、等候与实际处置。</p></article><article><h2>本机配对记录</h2>'+table('状态|组数',[['完成',total.length],['首答均正确',good.length],['中止',data.length-total.length]])+'<p>首答均正确的时间差中位数　'+(median===null?'暂无':median.toFixed(1)+' 秒')+'</p><button id="download">导出匿名数据</button><p>实际生产任务可使用 <a href="field9.html">现场计时器</a>。须核实参与者与独立判分，练习结果不能证明工厂节省时间。</p></article></div>';
+ main.innerHTML+='<div class="grid"><article id="task"><p><a href="study92.html">体验钢销录入与复核 →</a></p><h2>两单操作练习</h2>'+el('who','参与者代号，使用英文字母或数字','')+'<p><label><input id="agree" type="checkbox"> 同意记录匿名操作时间、答案和纠错次数，仅保存在本机</label></p><button class="hot" id="start">随机分组并开始</button><p>仅测试录入、超差判断及建议填写。含纠错计时，未计入现场取样、等候与实际处置。</p></article><article><h2>两单练习记录</h2>'+table('状态|组数',[['完成',total.length],['首答均正确',good.length],['中止',data.length-total.length]])+'<p>首答均正确的时间差中位数　'+(median===null?'暂无':median.toFixed(1)+' 秒')+'</p><button id="download">导出匿名数据</button><p>工具备用 ·  <a href="field9.html">两单计时器</a>。仅支持两单配对，不能直接完成三组工程师对照。</p></article></div>';
  $('download').onclick=()=>save('pair91',data);
  const rng=n=>crypto.getRandomValues(new Uint32Array(1))[0]%n;
  $('start').onclick=()=>{

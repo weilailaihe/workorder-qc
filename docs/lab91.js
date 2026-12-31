@@ -1,11 +1,22 @@
 'use strict';
 const $=id=>document.getElementById(id),main=document.querySelector('section'),nav=document.querySelector('nav');
-const tabs=['01　原件核对','02　模型选择','03　测试记录','04　工时试验','05　回本测算','06　公开数据验证'];
+const tabs=['01　原件核对','02　模型选择','03　测试记录','04　工时验证','05　回本测算','06　公开数据验证','07　报告核对'];
 const el=(id,label,v,t='text')=>' <label>'+label+'<input id="'+id+'" type="'+t+'" value="'+v+'"></label>';
 const table=(labels,rows,selected=-1)=>'<div class="scroll"><table><thead><tr>'+labels.split('|').map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map((r,j)=>'<tr class="'+(j===selected?'selected':'')+'">'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>';
 const buttons=(arr,id,k=0)=>'<div class="tabs">'+arr.map((n,j)=>'<button class="'+(k===j?'on':'')+'" data-'+id+'="'+j+'">'+n+'</button>').join('')+'</div>';
 function save(name,data){
  let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+function fieldPlan92(){
+ return `<article class="plan92">
+ <h2>理想验证方案　<small>工程师整单对照 · 尚未开展</small></h2>
+ <p>目前无法安排独立质量工程师参与，因此无法在实际工作流程中完成对照和独立验收。工单智检相对 Excel 能节省多少工时，仍待验证。</p>
+ <details><summary>如何排除少抄数字带来的影响？</summary>
+ <p>让同一位工程师按随机顺序处理三张难度相近、从未见过的脱敏工单。各组均可复制、粘贴和导入数据，享有相同的原件与历史库访问权限，采用统一验收标准。</p>
+ <ol><li>常规人工组使用日常检索工具和报告模板。</li><li>Excel 组增加公式、批量导入和固定规则校验。</li><li>工单智检组可使用上述工具，再用系统核对证据、检索案例、生成 8D 草稿，最终由人签认。</li></ol>
+ <p>独立复核者在不知道工具分组的情况下，先检查漏检、错判、无依据归因和退回。再比较质量达标工单从接收到签认的用时，单列抄录、模型等待、补证和返工。</p>
+ <p>重点比较工单智检与 Excel。另用相同格式、已校对的数据排除重复录入，观察两组在核对证据和修改报告上是否仍有差异。</p>
+ </details></article>`
 }
 function um(s){if(!/^\d{1,3}(\.\d{1,3})?$/.test(s)||+s<=0)throw Error('毫米值须为正数，最多三位小数');return Math.round(+s*1000)}
 function mm(n){return (n/1000).toFixed(3)}
@@ -62,7 +73,7 @@ function check91(k=0){
 }
 function route91(j=0){
  top91('哪一单值得多读一次？','选取输入条件，查看处理路径。下方按历史模型单价折算，仅含读表，不含审核、人工或部署。');
- main.innerHTML+=buttons(['量具导出','清晰标准表','普通照片','关键尺寸','低清照片','靠近限值'],'route',j)+'<div class="grid"><article><h2>125 张模拟首检表　/　1,000 个测点</h2>'+table('方法|全对点数|待核|元 / 张',[['千问单读复算',928,72,'0.00145'],['DeepSeek 单读复算',928,72,'0.00268'],['双读复算',928,72,'0.00413'],['深度思考直算',1000,0,'0.01138']],j<2?-1:j===2?0:2)+'<p>四组都找到了 331 处越限。常规模型直接判断时，共同漏判 16 处。千问单读复算比深度思考少花 87.2% 模型费。</p><a href="compare9.html">查看原始模型对照 →</a></article><article><h2>本单建议</h2><div class="hint"><b class="big">'+['本地解析','本机 OCR','千问首读','追加二读','追加二读','追加二读'][j]+'</b><br>'+['CSV、Excel 或 JSON 直接核对','限定四行框表，识别存疑则暂停','假定完整、非关键且远离边界','关键尺寸须另核量具记录','图像有疑问，保留原件并补拍','预警带默认 2 μm，可按工序设置'][j]+'。读表约 ¥'+(j<2?'0':j===2?'0.00145':j===4?'0.00327':'0.00413')+' / 张。</div><p>低清 200 点中，千问误报 1 点、待核 18 点，双读误报 0 点、待核 20 点。DeepSeek 单读误报 0 点、待核 17 点。</p><p>本批 150 张历史表全部触发二读，未验证动态路由能降低总费用。</p></article></div>';
+ main.innerHTML+=buttons(['量具导出','清晰标准表','普通照片','关键尺寸','低清照片','靠近限值'],'route',j)+'<div class="grid"><article><h2>125 张模拟首检表　/　1,000 个测点</h2>'+table('方法|有数判对|缺值|元 / 张',[['千问单读复算',928,72,'0.00145'],['DeepSeek 单读复算',928,72,'0.00268'],['双读复算',928,72,'0.00413'],['深度思考直算',928,72,'0.01138']],j<2?-1:j===2?0:2)+'<p>125 张表共 375 次历史调用。深度思考正确识别了 72 处缺值，仍需补测。四组均检出 331 处越限。常规模型直接判断时，共同漏判 16 处。千问单读复算比深度思考少花 87.2% 模型费。</p><a href="compare9.html">查看原始模型对照 →</a></article><article><h2>本单建议</h2><div class="hint"><b class="big">'+['本地解析','本机 OCR','千问首读','追加二读','追加二读','追加二读'][j]+'</b><br>'+['CSV、Excel 或 JSON 直接核对','限定四行框表，识别存疑则暂停','假定完整、非关键且远离边界','关键尺寸须另核量具记录','图像有疑问，保留原件并补拍','预警带默认 2 μm，可按工序设置'][j]+'。读表约 ¥'+(j<2?'0':j===2?'0.00145':j===4?'0.00327':'0.00413')+' / 张。</div><p>低清 200 点中，千问误报 1 点、待核 18 点，双读误报 0 点、待核 20 点。DeepSeek 单读误报 0 点、待核 17 点。</p><p>本批 150 张历史表全部触发二读，未验证动态路由能降低总费用。</p></article></div>';
  for(let b of main.querySelectorAll('[data-route]'))b.onclick=()=>route91(+b.dataset.route)
 }
 
@@ -73,14 +84,14 @@ function results91(k=0){
  $('pick').onchange=e=>results91(e.target.selectedIndex)
 }
 function roi91(){
- top91('每单至少省下多久，工位才能回本？','测算假设，可逐项调整。用配对试验的净时间差时，将下方已计入的额外工时设为零。');
- const fields=[['采用量 / 月',210],['时薪 / 元',60],['预计省时 / 秒',180],['月费 / 元',300],['部署 / 元',3000],['摊销月数',12],['培训 / 元',0],['设备 / 元',0],['月维护 / 元',0],['模型费 / 单',0.015],['转人工率 %',0],['每次补证 / 秒',90],['误报率 %',0],['每次复核 / 秒',60],['平均返工 / 秒',0]];
+ top91('每单至少省下多久，工位才能回本？','以下数值均为情景假设。工程师整单对照尚未开展，不能用抄录练习的时间差估算收益。');
+ const fields=[['采用量 / 月',210],['时薪 / 元',60],['假设整单省时 / 秒',180],['月费 / 元',300],['部署 / 元',3000],['摊销月数',12],['培训 / 元',0],['设备 / 元',0],['月维护 / 元',0],['模型费 / 单',0.015],['转人工率 %',0],['每次补证 / 秒',90],['误报率 %',0],['每次复核 / 秒',60],['平均返工 / 秒',0]];
  main.innerHTML+='<div class="grid"><article><h2>一个工位的成本假设</h2><div class="fields">'+fields.map(([l,x],i)=>el('v'+i,l,x,'number')).join('')+'</div><div class="row"><button id="high">试算 30% 转人工</button><button id="base">恢复基础假设</button></div></article><article id="balance"></article></div>';
  function update(){
   let a=fields.map((_,i)=>$('v'+i).valueAsNumber),[n,w,s,r,d,m,t,e,u,c,h,p,f,y,z]=a;
   if(a.some(v=>!Number.isFinite(v)||v<0)||!n||!w||!m||h>100||f>100||![m,n].every(Number.isInteger)){$('balance').textContent='采用量、摊销月数须为正整数，时薪须为正数，比例不能超过 100%。';return}
   let fixed=r+u+(d+t+e)/m,cost=fixed+c*n,need=cost*3600/w/n,net=s-h*p/100-f*y/100-z,gain=net*w/3600-c,room=s-f*y/100-z-need;
-  $('balance').innerHTML='<h2>试算月结余　/　元</h2><strong class="big">'+(gain*n-fixed).toFixed(2)+'</strong><div class="hint">每单需净省 <b>'+need.toFixed(2)+' 秒</b>，假设净省 '+net.toFixed(1)+' 秒。</div>'+table('指标|计算结果',[['每月总成本',cost.toFixed(2)+' 元'],['回本最低单量',gain>0?Math.ceil(fixed/gain)+' 单':'无法覆盖变动成本'],['转人工率上限',room<0?'零转人工仍不足':(p?Math.min(100,100*room/p):100).toFixed(1)+'%']])+'<p>净省时扣除补证、误报复核和返工。各项须分开计时，避免重复。这里只计人工时间价值，尚无企业收益实测。</p><a href="#4">参加配对试验 →</a>';
+  $('balance').innerHTML='<h2>试算月结余　/　元</h2><strong class="big">'+(gain*n-fixed).toFixed(2)+'</strong><div class="hint">每单需净省 <b>'+need.toFixed(2)+' 秒</b>，假设净省 '+net.toFixed(1)+' 秒。</div>'+table('指标|计算结果',[['每月总成本',cost.toFixed(2)+' 元'],['回本最低单量',gain>0?Math.ceil(fixed/gain)+' 单':'无法覆盖变动成本'],['转人工率上限',room<0?'零转人工仍不足':(p?Math.min(100,100*room/p):100).toFixed(1)+'%']])+'<p>净省时扣除补证、误报复核和返工。各项须分开计时，避免重复。这里只计人工时间价值，尚无企业收益实测。</p><a href="#4">查看工时验证方案 →</a>';
  }
  for(let i of main.querySelectorAll('input'))i.oninput=update;
  $('high').onclick=()=>{$('v10').value=30;update()};$('base').onclick=roi91;update()
@@ -88,9 +99,9 @@ function roi91(){
 function start91(){
  nav.innerHTML=tabs.map((s,j)=>'<button data-page="'+j+'">'+s+'</button>').join('');
  function go(){
-  let k=/^#[1-6]$/.test(location.hash)?Number(location.hash[1])-1:0;
+  let k=/^#[1-7]$/.test(location.hash)?Number(location.hash[1])-1:0;
   for(let b of nav.children){b.classList.toggle('on',+b.dataset.page===k);b.onclick=()=>location.hash=+b.dataset.page+1}
-  $('err').textContent='';[check91,route91,results91,pair91,roi91,bench92][k]();window.scrollTo(0,0)
+  $('err').textContent='';[check91,route91,results91,pair91,roi91,bench92,report93][k]();window.scrollTo(0,0)
  }
  window.onhashchange=go;go()
 }

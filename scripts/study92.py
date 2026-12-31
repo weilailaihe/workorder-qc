@@ -51,7 +51,7 @@ def score(sessions,*,automated_check=False):
             eligible.append(delta);clean.append(delta)
         people.append(dict(有效对数=len(eligible),首答均正确秒差中位数=median(eligible)))
     if automated_check:return {'automated':True,'pairs':len(diff),'eligible':len(clean)}
-    return dict(说明='仅钢销首检小任务。身份、独立性须另验，不能折算整单收益。时间差为手工减辅助。',统计=total,
+    return dict(说明='钢销操作可用性测试。手工减辅助的时间差包含免抄录的影响，无法单独衡量 AI 贡献或整单收益。身份与独立性须另验。',统计=total,
         含返工与切出秒差中位数=median(diff),含返工无切出秒差中位数=median(all_valid),首答均正确且无切出对数=len(clean),
         首答均正确且无切出秒差中位数=median(clean),分人统计=people)
 def median(a):return round(stats.median(a),2) if a else None

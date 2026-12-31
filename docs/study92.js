@@ -20,7 +20,31 @@ function home92(){
   if(pair.every(x=>x.attempts.length===1&&!x.focusLoss))delta.push(pair.reduce((n,x)=>n+x.seconds*(x.mode==='手工'?1:-1),0))
  }
  const both=median92(delta);
- main.innerHTML='<h1>同一个人，复核 10 张英寸表</h1><div class="grid"><article><h2>操作说明</h2><p>每张表有四个点。按原表逐行填写或核对读值，标明限内、触限或越限，并选择处置建议。实测等于任一限值时按触限处理。读数单位为英寸，保留四位小数。</p><p>辅助方式预填读值和判断。两种方式都须核对并选择处置。每单点开始后计时，纠错时间计入。切出页面会留痕，刷新或离开记中止。</p>'+el('participant','匿名代号（英文字母或数字，每人首次参加一次）','')+'<p><label><input type="checkbox" id="consent"> 同意在本机保存匿名答题记录与计时，未预先查看测试答案</label></p><button id="start" class="hot">分配任务</button></article><article><h2>本机记录</h2>'+table('项目|结果',[['完成 / 中止',complete.length+' / '+(list92.length-complete.length)],['首答均正确且未切出',delta.length+' 对'],['手工减辅助时间中位数',both===null?'暂无':both.toFixed(2)+' 秒']])+'<p>结果未核验参与者身份。即使复核变快，也无法直接推断整单工时或工厂节省。辅助方式使用结构化原值，未测试图片误读或云端等待。</p><button id="export">导出全部匿名记录</button></article></div>';
+ const rows=complete.flatMap(t=>t.entries);
+ const first=rows.filter(x=>x.attempts.length===1).length;
+ const missing=rows.filter(x=>!x.attempts[0].action).length;
+ main.innerHTML=`<h1>录入与复核，哪一步容易遗漏？</h1>
+ <p class="sub">本练习直接使用结构化原值。预填同时省去了抄写和部分判断，时间差无法单独归因于 AI，也不能用于估算整单收益。</p>
+ <div class="grid"><article><h2>操作说明</h2>
+ <p><b>手工</b>　将原表实测值逐行填入右侧空格，保留四位小数和末尾的零，再选择每行判定。</p>
+ <p><b>辅助</b>　逐行核对已填的读数和判定。两种方式都要亲自选择本单处置。</p>
+ <p>每单开始后计时，含纠错时间。切出页面会留痕，刷新或离开记中止。</p>
+ ${el('participant','匿名代号（英文字母或数字，每人首次参加一次）','')}
+ <p><label><input type="checkbox" id="consent"> 同意在本机保存匿名答题记录与计时，未预先查看测试答案</label></p>
+ <button id="start" class="hot">分配任务</button></article>
+ <article><h2>本机练习记录</h2>
+ ${table('项目|结果',[
+  ['完成 / 中止',complete.length+' / '+(list92.length-complete.length)+' 场'],
+  ['首答正确',rows.length?first+' / '+rows.length+' 单':'暂无'],
+  ['需要纠错',rows.length-first+' 单'],
+  ['其中首答漏选处置',missing+' 单']
+ ])}
+ <p>按完整场次统计工单。中止记录另存，参与者身份未经核实。</p>
+ <button id="export">导出全部匿名记录</button>
+ <details><summary>查看操作时间差</summary>
+ <p>首答均正确且未切出共 ${delta.length} 对。${both===null?'暂无配对时间差。':'手工减辅助的时间差中位数为 '+both.toFixed(2)+' 秒。'}</p>
+ <small>计时仅覆盖四点表的操作，不含图片识别、模型等待、报告修改与签认。</small></details>
+ </article></div>${fieldPlan92()}`;
  $('export').onclick=()=>save('pin-study92',list92);
  $('start').onclick=()=>{
   const who=$('participant').value.trim().toUpperCase();
@@ -45,7 +69,14 @@ function task92(){
  const rec=run92.current={sheet,mode,pair,focusLoss:0,started:new Date().toISOString(),attempts:[]};
  const choices=['限内','触限','越限'];
  const select=(i,v)=>'<select aria-label="第'+(i+1)+'行判断" id="s'+i+'"><option value="">选择</option>'+choices.map(s=>'<option '+(auto&&s===v?'selected':'')+'>'+s+'</option>').join('')+'</select>';
- main.innerHTML='<h1>'+mode+'核对　·　第 '+(run92.entries.length+1)+' 单</h1><article>'+table('测点|下限|上限|原表实测|登记实测（英寸）|判定',rows.map((r,i)=>[r.point,...r.source,'<input style="width:105px" aria-label="第'+(i+1)+'行读值" inputmode="decimal" id="x'+i+'" value="'+(auto?r.source[2]:'')+'">',select(i,r.status)]))+'<p>等于上下限时选择触限。触限或越限均须隔离复测。核对完毕后再确认。</p><div class="row"><select id="action"><option value="">选择处置</option><option>隔离复测</option><option>常规复核</option></select><button class="hot" id="done">确认本单</button><button id="abort">中止</button></div></article>';
+ const hint=auto?'逐行核对预填的读数和判定。':'照原表逐行填入实测值，保留四位小数，再选判定。例如 0.1200 要保留末尾的零。';
+ const heading=auto?'核对预填值':'填入实测值';
+ const form=rows.map((r,i)=>[r.point,...r.source,'<input aria-label="第'+(i+1)+'行实测值" inputmode="decimal" style="width:105px" id="x'+i+'" value="'+(auto?r.source[2]:'')+'">',select(i,r.status)]);
+ main.innerHTML=`<h1>${mode}核对　·　第 ${run92.entries.length+1} 单</h1>
+ <article class="study92"><p>${hint} 实测等于任一限值时选触限。</p>
+ ${table('测点|下限|上限|原表实测|'+heading+'（英寸）|判定',form)}
+ <p>触限或越限均须隔离复测。核对后，请选择本单处置。</p>
+ <div class="row"><label for="action"><b>本单处置（必选）</b></label><select id="action"><option value="">请选择处置</option><option>隔离复测</option><option>常规复核</option></select><button class="hot" id="done">确认本单</button><button id="abort">中止</button></div></article>`;
  store92();tick92=performance.now();
  $('abort').onclick=()=>{interrupt92();home92()};
  $('done').onclick=()=>{
@@ -55,7 +86,17 @@ function task92(){
   const errors=rows.filter((r,i)=>r.source[2]!==submitted[i][0]||r.status!==submitted[i][1]).length;
   const missed=rows.filter((r,i)=>r.margin<=0&&['限内',''].includes(submitted[i][1])).length;
   rec.attempts.push({elapsed,submitted,action,errors,missed});
-  if(errors||action!==expected){store92();$('err').textContent='读值、判断或处置有误，请核对四位小数并重新提交，计时继续。';return}
+  if(errors||action!==expected){
+   store92();
+   const empty=submitted.findIndex(([value])=>!value);
+   const missing=submitted.findIndex(([,status])=>!status);
+   const target=empty>=0?'x'+empty:missing>=0?'s'+missing:!action?'action':null;
+   const tip=empty>=0?'请填写第 '+(empty+1)+' 行实测值，保留四位小数。':
+    missing>=0?'请选择第 '+(missing+1)+' 行判定。':!action?'请先选择本单处置。':'请核对四位小数、判定和处置。';
+   $('err').textContent=tip+'计时继续。';
+   if(target)$(target).focus();
+   return
+  }
   rec.seconds=elapsed;rec.redo=elapsed-rec.attempts[0].elapsed;run92.entries.push(rec);delete run92.current;store92();ready92()
  }
 }

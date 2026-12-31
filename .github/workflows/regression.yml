@@ -66,6 +66,8 @@ jobs:
           python scripts/evidence91.py
           python scripts/check91.py
           python scripts/check92.py
+          python scripts/check93.py
+          node --check docs/report93.js
           python scripts/claims92.py
           python scripts/pins92.py
           node --check docs/study92.js

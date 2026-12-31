@@ -1,0 +1,124 @@
+"""Known-data regression only. Do not run on a pending blind set."""
+
+import sys
+from pathlib import Path
+import blind103 as protocol
+
+protocol.guarded()
+from review103 import analyze
+
+import re
+from decimal import Decimal
+
+
+def perturb(q):
+    # Only explicit ordinal followed by its own exact mm reading. No answer inference from IDs.
+    rx = re.compile(
+        r'(?:[Mm]0*(\d{1,2})|第(\d{1,2})(?:测点|点|行|处)|(\d{1,2})号点?)\s*(?:实测|为|读数|是|测得|:|：|值|尺寸|实际值|\s)*?(\d+\.\d{3})(?!\d)(?=\s*(?:毫米|[mM][mM]|[，,。；;、]|$|触|低于|限内|超|越|在|等于|高于))'
+    )
+    for m in rx.finditer(q['draft'][1]):
+        i = int(m[1] or m[2] or m[3])
+        if not 1 <= i <= len(q['rows']) or q['rows'][i - 1][2] != m[4]:
+            continue
+        x = Decimal(m[4])
+        if x <= Decimal('0.001') or x >= Decimal('9999.999'):
+            continue
+        for sign in (-1, 1):
+            d = q['draft'][:]
+            d[1] = d[1][: m.start(4)] + format(x + sign * Decimal('.001'), '.3f') + d[1][m.end(4) :]
+            yield i, d
+
+
+def mutate(qs, by_id, analyze):
+    rows = []
+    for q in qs:
+        if 2 in by_id[q['id']]['gold']:
+            continue
+        for i, d in perturb(q):
+            r = analyze(q['rows'], d)
+            hit = any(
+                f['section'] == 2
+                and f['field'] == '实测'
+                and f['point'] == f'M{i:02}'
+                and f['verdict'] == '矛盾或缺证'
+                for f in r['facts']
+            )
+            rows.append(dict(id=q['id'], point=i, hit=hit, claim=d[1], manual=2 in r['manual']))
+    return rows
+
+
+SCORES = [
+    'b846ebb8ddb81331037c05074e42242c98b074034e9dfe0c0e52a8fea103c545',
+    'c5610ea536345f2b7caa9468718466bdec3c8ec9fcf5e17886a214f33fc77efe',
+]
+
+
+def replay(source, expected):
+    raw = (source / 'score.json').read_bytes()
+    assert protocol.digest(raw) == expected
+    score = protocol.load(raw)
+    commit = (source / 'commit.json').read_bytes()
+    assert protocol.digest(commit) == score['commit']
+    questions, hashes = protocol.sets(source / '题干', False)
+    assert hashes == protocol.load(commit)['questions']
+    assert protocol.digest((source / 'predictions.json').read_bytes()) == score['prediction']
+    results = {q['id']: analyze(q['rows'], q['draft']) for q in questions}
+    ref = {r['id']: r for r in score['rows']}
+    assert set(results) == set(ref)
+    rows = []
+    for q in questions:
+        k = q['id']
+        a = results[k]
+        r = ref[k]
+        assert a['needsHuman']
+        for f in a['facts']:
+            if f.get('readingUm') is not None:
+                i = int(f['point'][1:]) - 1
+                assert [int(Decimal(x) * 1000) for x in q['rows'][i]] == [
+                    f['lowerUm'],
+                    f['upperUm'],
+                    f['readingUm'],
+                ]
+                if 'deltaUm' in f:
+                    assert f['deltaUm'] == f['readingUm'] - f['boundUm']
+        rows.append(
+            dict(
+                id=k,
+                first=r['risk'],
+                gold=r['gold'],
+                manual=a['manual'],
+                risk=a['local'],
+                facts=a['facts'],
+            )
+        )
+    stats = dict(
+        reports=len(rows),
+        exact=sum(d['risk'] == d['gold'] for d in rows),
+        strict=sum(not d['manual'] and d['risk'] == d['gold'] for d in rows),
+        manual=sum(bool(d['manual']) for d in rows),
+        FP=sum(not d['gold'] and bool(d['risk']) for d in rows),
+        FN=sum(bool(d['gold']) and not d['risk'] for d in rows),
+        d2=sum(2 in d['risk'] and 2 in d['gold'] for d in rows),
+        d2total=sum(2 in d['gold'] for d in rows),
+    )
+    probes = mutate(questions, ref, analyze)
+    print('Known results', stats, 'mutations', sum(z['hit'] for z in probes), '/', len(probes))
+    return dict(source=expected, counts=stats, rows=rows, mutations=probes)
+
+
+def main(a, b, dest):
+    code = protocol.frozen()
+    rounds = [replay(p, h) for p, h in zip([a, b], SCORES)]
+    dest.mkdir(parents=True, exist_ok=True)
+    print(
+        protocol.seal(
+            dest / 'replay103.json',
+            protocol.packed(dict(kind='两轮已见题回放与人工构造变体', code=code, rounds=rounds)),
+        )
+    )
+
+
+if __name__ == '__main__':
+    if len(sys.argv) != 4 or not __debug__:
+        raise SystemExit("python scripts/replay103.py <首轮目录> <第二轮目录> <新输出目录>")
+    main(*map(Path, sys.argv[1:]))
