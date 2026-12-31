@@ -3,6 +3,7 @@
 import re
 from review105 import clauses as previous, core_analyze, core_audit, prompt, intent, claim
 from summary106 import cross_section
+from context106 import explicit
 from facts106 import Measurements, normalize, SET, ACTION_STATE, DELTA, LIST, STATE
 
 WAIT = r'(?:尚未|未|没|还没|没有|暂未|未曾|尚无|暂缺|无|未获|尚未获得|未得到|等|待)'
@@ -131,6 +132,7 @@ def assignments(m, t):
 
 def clauses(line, m):
     offset = 0
+    prior = ""
     for raw in previous(line, m):
         t = normalize(raw)
         pos = line.find(raw, offset)
@@ -140,6 +142,9 @@ def clauses(line, m):
             pos >= 0 and re.match(rf'^[，,]\s*{DELTA}(?=[，,。;；]|$)', line[offset:])
         )
         m.note(raw, getattr(m, "unit", "mm"))
+        preceding, prior = prior, t
+        if explicit(m, t, preceding):
+            continue
         if m.section != 2 and cross_section(m, t):
             continue
         if m.section in (2, 3, 6):

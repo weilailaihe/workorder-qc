@@ -334,6 +334,9 @@ def verify_new():
 
 def run():
     from checks106 import contrasts
+    from context_checks106 import verify as verify_context
+
+    verify_context(analyze)
 
     contrasts(analyze)
     import probes105, matrix105
