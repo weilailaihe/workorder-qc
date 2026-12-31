@@ -9,7 +9,7 @@ import sys
 from blind106 import frozen, guarded
 
 ROOT = Path(__file__).resolve().parents[1]
-checks = ('check91', 'check92', 'check93', 'workflow81', 'check106')
+checks = ('service72','check8', 'check91', 'check92', 'check93', 'workflow81', 'check106')
 
 
 if __name__ == '__main__':

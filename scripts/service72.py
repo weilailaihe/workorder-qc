@@ -54,9 +54,12 @@ def run():
         post(2,'audit',dict(test,draft=d[:5]),400)
         assert meter.count==0
         x=post(2,'audit',test)['result']
-        assert x['block']==[] and x['before']==[2] and x['needsHuman'] and x['retried'] and meter.count==2
+        # Correct local conversion does not clear an independent model objection.
+        assert x['local']==[] and x['before']==[2] and x['block']==[2], x
+        assert x['needsHuman'] and x['retried'] and meter.count==2
         d[1]='第1行实测20.005毫米。'
-        assert post(2,'audit',test)['result']['block']==[2]
+        changed=post(2,'audit',test)['result']
+        assert changed['local']==[2] and changed['block']==[2] and meter.count==3,changed
         assert c.get('/v7/orders',headers=h[2],base_url=origin).get_json()==[a]
         post(1,'change',dict(action='签收',id=a['id'],comment='待复测',rev=1))
         post(1,'change',dict(action='送审',id=a['id'],comment='整改后',rev=2,checks=[dict(value='20.015',u='1')],record='R',gauge='G',method='M'))

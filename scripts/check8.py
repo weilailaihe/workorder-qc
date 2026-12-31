@@ -13,7 +13,7 @@ class Fake:
         if self.calls==1:raise requests.Timeout()
         return {'A1':{'block':[1]}},dict(model='test',tokens=0,yuan=0)
 base='http://127.0.0.1:5197'
-keys=[secrets.token_urlsafe(24) for _ in PROFILES]
+keys=[secrets.token_hex(24) for _ in PROFILES]
 meter=Fake()
 def login():
     c=create_app(tmp,keys,meter).test_client()
@@ -57,6 +57,7 @@ with tempfile.TemporaryDirectory() as tmp:
     body=dict(id=o['id'],rev=1,consent=True,draft=['建议先核查量具。']*8)
     a=send(2,'audit',body)
     assert a['result']['advisory']==[1] and a['result']['needsHuman'] and not a['cached'] and meter.calls==2
+    assert a['result']['before']==[1] and a['result']['block']==[1]
     send=login()
     assert send(2,'audit',body)['cached'] and meter.calls==2
     body['draft'][0]='建议核查，主管已批准发货。'

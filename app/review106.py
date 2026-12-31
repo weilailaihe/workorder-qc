@@ -178,4 +178,16 @@ def review(rows, draft):
 
 
 def audit_group(group, call):
-    return core_audit(group, call, analyzer=analyze)
+    results = core_audit(group, call, analyzer=analyze)
+    # Older clients display prospective statements separately. This is a
+    # display hint only. Never remove a remote objection from block.
+    for doc, result in zip(group, results):
+        advisory = []
+        for n in result['before'] or []:
+            line = doc['draft'][n - 1].strip()
+            if n == 2 or n in result['local'] or n in result['manual']:
+                continue
+            if re.fullmatch(r'(?:请|建议|拟|计划|待)(?:先|再|进一步)?(?:复核|检查|核对|排查|核查|核实|复验|复测|测量|验证|调整|调查)(?:量具|记录|数据|工件|尺寸|夹具|设备|原因|读数|定位|刀具|首件|报告|原表|参数|工装|偏差|工艺|测点){1,4}。?',line):
+                advisory.append(n)
+        result['advisory'] = sorted(advisory)
+    return results
