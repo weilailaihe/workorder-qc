@@ -8,7 +8,7 @@ const click=(id,fn)=>$(id).onclick=async()=>{try{await fn()}catch(e){warn(e.mess
 const roleNames=['检验员','工艺工程师','质量主管'], users=['inspect','process','review'];
 const local=location.port==='5197'&&['localhost','127.0.0.1'].includes(location.hostname);
 const date=(d=0)=>new Date(Date.now()+d*86400000).toLocaleDateString('sv-SE');
-let sid='',role=-1,online=false,orders=[],active='',page,loaded,lib,control,notice;
+let contestMode=false,sid='',role=-1,online=false,orders=[],active='',page,loaded,lib,control,notice;
 const view=$('view'),modal=$('modal'),dbKey='qc7-simulation';
 function warn(m){if(modal.open){$('warning').textContent=m;return}clearTimeout(notice);$('toast').textContent=m;$('toast').hidden=false;notice=setTimeout(()=>$('toast').hidden=true,4200)}
 function show(s){$('warning').textContent='';$('dialogBody').innerHTML=s;if(!modal.open)modal.showModal()}
@@ -23,8 +23,8 @@ function download(data,name){let a=document.createElement('a');a.href=URL.create
 function login(){
  if(!local){show('<h2>公开演练 · 无需账号</h2><p>本页面在当前浏览器保存模拟工单。请勿录入业务原件或密钥。真实分权和模型调用需在本机服务运行。</p><p><a href="https://github.com/weilailaihe/workorder-qc#readme">下载本机版与启动说明 ↗</a></p>'+btn('clear','恢复模拟样例'));click('clear',()=>{if(confirm('仅重置本浏览器的 v7 演练工单？')){localStorage.removeItem(dbKey);active='';modal.close();render()}});return}
  show('<h2>本机工作区</h2><p>使用启动终端提供的角色口令。退出后仍保留已保存的数据库记录。</p><label>角色账号<select id="who">'+roleNames.map((t,i)=>`<option value="${i}">${t} · ${users[i]}</option>`).join('')+'</select></label>'+field('pass','角色口令（请勿输入平台密钥）','','password')+'<div class="actions">'+btn('enter','登录',true)+(sid?btn('exit','退出账号'):'')+'</div>');
- click('enter',async()=>{const d=await api('login',{user:users[+$('who').value],password:$('pass').value});if(sid)await api('logout',{});sid=d.sid;role=d.role;online=d.online;modal.close();await render()});
- if(sid)click('exit',async()=>{await api('logout',{});sid='';role=-1;online=false;orders=[];modal.close();render()})
+ click('enter',async()=>{const d=await api('login',{user:users[+$('who').value],password:$('pass').value});if(sid)await api('logout',{});sid=d.sid;role=d.role;online=d.online;contestMode=d.contest===true;modal.close();await render()});
+ if(sid)click('exit',async()=>{await api('logout',{});sid='';role=-1;online=false;contestMode=false;orders=[];modal.close();render()})
 }
 $('login').onclick=login;
 const unit=(s,u)=>{let a=Number(s)*({mm:1000,'μm':1,um:1,cm:10000}[u]);if(!/^\d{1,9}(\.\d{1,6})?$/.test(s)||!(a>0&&a<1e7&&Math.abs(a-Math.round(a))<1e-7))throw Error('请输入正值，精度至整微米。');return Math.round(a)};

@@ -4,12 +4,12 @@ from contextlib import ExitStack
 from unittest.mock import patch
 from random import Random
 from decimal import Decimal
-import blind106 as blind
+import blind11 as blind
 
 blind.guarded()
 import check101, check102
 from check93 import draft
-from review106 import analyze, review, audit_group
+from review11 import analyze, review, audit_group
 from check101 import mm
 from check102 import run_case
 
@@ -344,7 +344,7 @@ def run():
     matrix105.check(analyze)
     probes105.check(analyze)
     verify_new()
-    print('frozen v10.6', blind.frozen())
+    print('frozen v11.0', blind.frozen())
     with patch.multiple(
         check102, blind=blind, analyze=analyze, review=review, audit_group=audit_group
     ):

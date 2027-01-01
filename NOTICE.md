@@ -41,3 +41,11 @@
 8.0 使用相同来源的钢板与线束数据。新增检测表、工单、8D 和排查卡均为程序生成的模拟材料。生成式 AI 参与开发、测试、文案和演示制作。实验范围见 docs/acceptance8.md。
 
 8.1 新增的 strand81-0.jpg 至 strand81-5.jpg 为 Albert Scheck、Patrick Bründl 发布的 [Stripped Wire Dataset v2](https://zenodo.org/records/16686806) 原始图块，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 使用。页面旋转、局部放大和标记为本项目新增。实验使用 torchvision ResNet18 冻结特征。预训练权重不随项目发布。线性模型、分组结果和流程测试由本项目生成，见 [复现实验](docs/acceptance81.md)。
+
+## v15.0 本机语义核查
+
+通过 [llama.cpp](https://github.com/ggml-org/llama.cpp/blob/master/LICENSE)（MIT）在本机使用 [Qwen3.5-9B](https://huggingface.co/Qwen/Qwen3.5-9B)（基座 Apache-2.0）Q6_K 量化权重。不在本材料分发量化文件、CUDA 或推理运行库。具体文件摘要由 app/runtime14.py 及 scripts/runtime14.json 核验。演示是项目自制页面，数据来自脱敏历史调用记录和模拟测量表。生成式 AI 用于读表、8D 草稿、语义复核、开发和模拟测试。历史主站模型与本机模型分开统计。
+
+## v16.0 模型与评测
+
+OpenCSG 赛事模型 `hackathon/DeepSeek-V4.1-Flash-1214` 用于模拟文本表、8D 核证联调和合成语言材料。统计基于脱敏回执。本机复核仍使用上述 Qwen 和 llama.cpp 运行方案。开发过程使用生成式 AI 辅助程序实现、测试设计和材料编写。九组受控题公开原始输入和参考。其他组只提供脱敏段号及摘要。跨写法结果来自 M 阶段，本次 N 版未完成该组测试。视频中工单交接画面取自本项目既有工作台演练。演示采用合成语音，无外部音乐。无生产工单、客户资料或工厂收益承诺。

@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>工单智检 · 五轮复验</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.7 "Microsoft YaHei",system-ui;color:#23232a;background:#f6f5f3;margin:0;border-top:7px solid #a71625}main{max-width:1100px;padding:30px 4%;margin:auto}header{letter-spacing:.1em;font-weight:bold;color:#a71625}h1{line-height:1.35;font-size:clamp(23px,4vw,36px);margin:.45em 0}h2{font-size:20px;margin-top:1.6em}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:20px 0}.cards div,article,details{background:white;border:1px solid #e2dcd8;border-radius:10px;padding:15px}b{display:block;color:#a71625;font-size:26px}p{margin:9px 0}article{overflow:auto}table{border-collapse:collapse;width:100%;white-space:nowrap}th,td{padding:10px;text-align:center;border-bottom:1px solid #eee}th{color:#780f1b}small{color:#635e5a}input,select,button{padding:10px;border:1px solid #c9bcbd;background:white;border-radius:6px;font:inherit;max-width:100%}details{margin:8px 0;overflow-wrap:anywhere}summary,button{cursor:pointer}button{color:white;background:#941927}button:disabled{opacity:.4}summary{font-weight:bold}strong{color:#961424}output{padding:0 10px}td{font-variant-numeric:tabular-nums}
+</style><main><header>工单智检　/　V12.0　·　离线复验</header>
+<h1>第五轮的 3 份漏报已识别，仍有 35 份需要解释</h1>
+<p>以下均为开发时已知的模拟题。第五轮冻结首测仍为 175 / 200，更新后重跑为 198 / 200。两次使用相同原始标签。</p>
+<section class="cards"><div>五轮风险段完全匹配<b>997 / 1000</b>旧版 974 份</div><div>匹配且无待解释段<b>940 / 1000</b>旧版 868 份</div><div>整份误报 / 漏报<b>2 / 0</b>旧版 19 / 3</div><div>有待解释段<b>57 份</b>其中 27 份无风险提示</div></section>
+<h2>同一批题，v11.0 → v12.0</h2><article><table><thead><tr><th>每轮 200 份</th><th>完全匹配</th><th>严格匹配</th><th>含待核</th><th>误报</th><th>漏报</th><th>只待核</th></tr></thead><tbody><tr><th>第1轮</th><td>200 → 200</td><td>198 → 198</td><td>2 → 2</td><td>0 → 0</td><td>0 → 0</td><td>1 → 1</td></tr><tr><th>第2轮</th><td>200 → 200</td><td>191 → 191</td><td>9 → 9</td><td>0 → 0</td><td>0 → 0</td><td>6 → 6</td></tr><tr><th>第3轮</th><td>200 → 200</td><td>197 → 197</td><td>3 → 3</td><td>0 → 0</td><td>0 → 0</td><td>2 → 2</td></tr><tr><th>第4轮</th><td>199 → 199</td><td>191 → 191</td><td>8 → 8</td><td>1 → 1</td><td>0 → 0</td><td>5 → 5</td></tr><tr><th>第5轮</th><td>175 → 198</td><td>91 → 163</td><td>96 → 35</td><td>18 → 1</td><td>3 → 0</td><td>49 → 13</td></tr></tbody></table></article>
+<small>严格匹配要求全部风险段与原标一致且没有待解释段。只待核指未提示风险但仍需解释。所有报告均需主管复核。</small>
+<h2>三份原标分歧，均按不匹配计分</h2>
+<article><p><strong>第 4 轮 · 10-dWrWMi</strong>　原表第 2 点实测 120.041 mm，超过上限 1 μm，原稿将其写成 120.040 mm 触限。原标无风险，程序标 D2、D3。</p>
+<p><strong>第 5 轮 · 10-HXN73C</strong>　第 5 点 20.002 mm 在 20.000 至 20.013 mm 之内。D2 说低于下限，D3 又列为越限。原标仅标 D2。</p>
+<p><strong>第 5 轮 · 10-TE6F7D</strong>　12.418 mm 比下限 12.400 mm 高 18 μm，原稿说低于下限。原标无风险，程序标 D2。</p></article>
+<h2>哪些变化经得住复算</h2><p>2,622 次读数增减 1 μm、394 次追加矛盾断言均触发预期提示。另用 1,000 对人工构造的对照句检查端点、整改依据、审批顺序、批次外推和越权放行。</p>
+<p>这些测试说明已检查的关系会随输入改变。开放表述、行业简称和不完整记录仍有风险，不能据此推算真实工厂准确率或免签放行。</p></main></html>

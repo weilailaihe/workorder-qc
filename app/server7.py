@@ -8,7 +8,10 @@ from proof91 import decode_file
 from trace92 import verify as verify91,reserve,retest
 from work8 import pipeline,compare_source,parse_source
 from team6 import parse_order
-from review106 import analyze
+if os.getenv('QC14_RUNTIME'):
+    from review14 import analyze
+else:
+    from review13 import analyze
 from flow5 import text
 from gateways import MAIN,access,current
 from meter7 import Meter
@@ -210,7 +213,7 @@ def create_app(folder,keys=None,test_meter=None):
             q.append(time.monotonic());return jsonify(error='账号或口令错误'),401
         sid=secrets.token_urlsafe(28)
         tokens[sid]=(i,time.monotonic()+3600)
-        return jsonify(sid=sid,role=i,online=bool(access() and os.getenv('QC_ALLOW_AI')=='1' and cap>0),route=current())
+        return jsonify(sid=sid,role=i,online=bool(access() and os.getenv('QC_ALLOW_AI')=='1' and cap>0 and (os.getenv('QC_PROFILE')!='contest' or i==2)),route=current(),contest=os.getenv('QC_PROFILE')=='contest')
     @app.post('/v7/logout')
     def logout():
         tokens.pop(request.headers.get('X-Session'),None)
@@ -287,10 +290,30 @@ def create_app(folder,keys=None,test_meter=None):
             return jsonify(parse_photo(buf))
         except ImportError:raise Stop('本机未安装可选 OCR 依赖，请手工核对')
         except Exception:raise Stop('无法完成识别，请核对原件')
+    @app.post('/v7/sheet16')
+    @auth
+    def check_sheet16(role):
+        from sheet16 import inspect_form
+        if role!=0:raise PermissionError
+        p=request.json
+        if not isinstance(p,dict):raise ValueError
+        if p.get('mode')=='offline':return jsonify(inspect_form(p))
+        if not (p.get('consent') is True and cap>0 and os.getenv('QC_ALLOW_AI')=='1' and access()):
+            raise Stop('外部读表未启用，仍可使用本机抄件核对')
+        if os.getenv('QC_PROFILE')=='contest':raise Stop('赛事模式禁止上传图片')
+        token=('read16',request.headers.get('X-Session'))
+        with lock:
+            if token in active:raise Stop('读表核对进行中')
+            active.add(token)
+        try:
+            job='read16-'+uuid.uuid4().hex
+            return jsonify(inspect_form(p,lambda *a:meter.call(job,'live',*a)))
+        finally:
+            with lock:active.discard(token)
     @app.post('/v7/audit')
     @auth
     def second_opinion(role):
-        from review106 import prompt,audit_group
+        from review13 import prompt,audit_group
         import requests
         import hashlib
         p=request.json
@@ -300,11 +323,85 @@ def create_app(folder,keys=None,test_meter=None):
         if not row:raise ValueError('工单不存在')
         order=json.loads(row[0])
         if order['rounds'] or order['rev']!=p.get('rev'):raise Stop('只允许复测前的最新首检版本')
-        if not isinstance(p['draft'],list) or len(p['draft'])!=8:raise ValueError('需要八段')
-        record=dict(id='A1',docs=[order['station'],dict(rows=order['rows'],state='仅有首检数据，无处置、复测、原因及授权凭证')],draft=[text(s,350) for s in p['draft']])
+        transcript=p.get('purpose')=='transcript'
+        if transcript:
+            if p.get('localOnly') is True or p.get('contest') is not True or p.get('consent') is not True:raise PermissionError
+            if not isinstance(p.get('lines'),str) or any(k not in ('id','rev','consent','contest','purpose','lines') for k in p):
+                raise ValueError('请仅提供脱敏的测量抄件')
+            import transcript16 as tr
+            tr.check_ids(p['lines'],order['rows'])
+        else:
+            if 'purpose' in p:raise ValueError('核证类型无效')
+            if not isinstance(p['draft'],list) or len(p['draft'])!=8:raise ValueError('需要八段')
+            record=dict(id='A1',docs=[order['station'],dict(rows=order['rows'],state='仅有首检数据，无处置、复测、原因及授权凭证')],draft=[text(s,350) for s in p['draft']])
         if p.get('localOnly') is True:
-            result=analyze(order['rows'],record['draft'])
+            local_scope=[str(path),order['id'],order['rev'],order['station'],role]
+            kwargs=dict(scope=local_scope,refresh=p.get('refresh') is True)if analyze.__module__=='review14'else {}
+            if p.get('brief16') is True:
+                if any(k not in ('id','rev','draft','localOnly','brief16') for k in p):
+                    raise ValueError('本机初筛和模型核查不能混用')
+                import fast16
+                result=dict(fast16.review(None,order['rows'],record['draft'],mode='triage'),fast16=True)
+            elif p.get('focus16') is True:
+                import review14,fast16
+                try:result=dict(fast16.review(review14.engine,order['rows'],record['draft']),fast16=True)
+                except Exception as ex:raise Stop('本机分段核查不可用，请使用程序预检并人工复核。') from ex
+            elif p.get('quickEvidenceAI') is True:
+                import review14
+                from evidencequick14 import suggest
+                if analyze.__module__!='review14' or review14.engine is None:
+                    raise ValueError('本机模型未配置，仍可只用程序快速预检')
+                try:
+                    result=dict(suggest(review14.engine,record['draft']),needsHuman=True)
+                except Exception as ex:
+                    raise ValueError('本机凭证速查不可用，不产生审核结论') from ex
+            elif p.get('evidencePreview') is True:
+                from preview14 import preview
+                result=preview(order['rows'],record['draft'])
+            elif p.get('measurementsOnly') is True:
+                from clauses14 import first_pass
+                result=first_pass(order['rows'])
+            else:
+                result=analyze(order['rows'],record['draft'],**kwargs)
+            with closing(database(path)) as db:
+                latest=db.execute('SELECT data FROM orders WHERE id=?',(order['id'],)).fetchone()
+            if not latest or json.loads(latest[0])!=order:raise Stop('核查期间原单改变，请重载工单后重新核查')
             return jsonify(rev=order['rev'],localOnly=True,**result)
+        if os.getenv('QC_PROFILE')=='contest' or p.get('contest') is True:
+            import contest16 as h
+            if not (h.enabled() and p.get('contest') is True and p.get('consent') is True and
+                    os.getenv('QC_ALLOW_AI')=='1' and cap>0 and access()):
+                raise Stop('需启用专用模式并逐次同意发送脱敏数据')
+            if transcript:
+                prompt16=tr.question(p['lines'])
+                key=h.fingerprint(order,pack([tr.SCHEME,prompt16,order['rows']]))
+            else:
+                prompt16=h.question(order['rows'],record['draft'])
+                key=h.fingerprint(order,pack([prompt16,record['draft'],order['rows']]))
+            with lock:
+                if key in reviewing:raise Stop('同一版本正在审核')
+                reviewing.add(key)
+            try:
+                with closing(database(path)) as db:
+                    old=db.execute('SELECT body FROM audit8 WHERE id=?',(key,)).fetchone()
+                    if old:
+                        latest=db.execute('SELECT data FROM orders WHERE id=?',(order['id'],)).fetchone()
+                        if not latest or json.loads(latest[0])!=order:raise Stop('原单已变化，请重载后核证')
+                        return jsonify(**json.loads(old[0]),cached=True)
+                obj,trace=meter.contest('audit16-'+uuid.uuid4().hex,prompt16,h.MAX_OUT) if prompt16 else ({},None)
+                reviewed=(tr.review(order['rows'],p['lines'],obj) if transcript
+                    else h.combine(order['rows'],record['draft'],obj))
+                body=dict(result=reviewed,traces=[trace] if trace else [],rev=order['rev'],contest=True)
+                with closing(database(path)) as db,db:
+                    db.execute('BEGIN IMMEDIATE')
+                    latest=db.execute('SELECT data FROM orders WHERE id=?',(order['id'],)).fetchone()
+                    if not latest or json.loads(latest[0])!=order:raise Stop('原单已变化，请重载后核证')
+                    db.execute('INSERT OR IGNORE INTO audit8 VALUES(?,?)',(key,pack(body)))
+                return jsonify(**body,cached=False)
+            except Stop:raise
+            except Exception as exc:raise Stop('未获取完整核证结果，请转人工') from exc
+            finally:
+                with lock:reviewing.discard(key)
         traces=[]
         job=uuid.uuid4().hex
         faults=[]
@@ -319,7 +416,7 @@ def create_app(folder,keys=None,test_meter=None):
                 return {}
             traces.append(trace)
             return output
-        key=hashlib.sha256(pack([order['id'],order['rev'],record,current(),'v10.6.1-evidence-3']).encode()).hexdigest()
+        key=hashlib.sha256(pack([order['id'],order['rev'],record,current(),'v15.0-semantics-1']).encode()).hexdigest()
         with lock:
             if key in reviewing:raise Stop('同一版草稿正在核查，稍后重取结果')
             reviewing.add(key)
@@ -345,6 +442,7 @@ def create_app(folder,keys=None,test_meter=None):
     @app.post('/v7/live')
     @auth
     def live(role):
+        if os.getenv("QC_PROFILE")=="contest":raise Stop("赛事模式仅向质量主管开放 8D 与抄件核证")
         if role!=0:raise PermissionError
         if request.json.get('consent') is not True:raise PermissionError
         item=parse_order(request.json)

@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>工单智检 · 一微米的分歧</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f7f6f4;color:#25201e;font:16px/1.65 "Microsoft YaHei",sans-serif}main,header div{width:min(1080px,93%);margin:auto}header{background:white;border-top:5px solid #af1827}header div,nav{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header div{padding:16px 0}b,em{color:#a61523;font-style:normal}header b{font-size:22px}small,footer{color:#68605e}h1{font-size:clamp(26px,4vw,42px);line-height:1.28;margin:28px 0 8px}p{margin:6px 0 15px}article,details{border:1px solid #e6dfdb;background:white;border-radius:14px;padding:clamp(15px,2.3vw,28px);margin-top:14px}h2{font-size:20px;margin:0 0 12px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}article+article{border-top:4px solid #af1827}button,input{font:inherit;background:white;border-radius:7px;border:1px solid #d8c9c4;padding:8px 12px;color:inherit}button{cursor:pointer;font-size:15px}button:hover,button[aria-pressed=true]{background:#a61523;color:white}input{width:100%;font-size:22px;font-variant-numeric:tabular-nums}nav{justify-content:flex-start;margin:12px 0}label{display:block;min-width:0}output{display:block;font-size:26px;color:#a61523;font-weight:bold;line-height:1.45;margin:12px 0}#proof{background:#faf3f2;border-left:3px solid #b3202c;padding:12px}summary{font-weight:bold;cursor:pointer}table{width:100%;border-collapse:collapse;margin:12px 0;font-variant-numeric:tabular-nums}td,th{text-align:left;padding:9px;border-bottom:1px solid #eee}th{background:#f7f6f4}section{overflow:auto}footer{padding:24px 0 38px;font-size:14px}@media(max-width:730px){main>.grid{display:block}table{min-width:580px}article .grid{gap:8px}button{padding:7px}input{padding:6px;font-size:18px}}#review{border-top:4px solid #af1827}#review .grid{margin-top:20px}#review .grid>div{padding:15px 18px;border:1px solid #eadfda;border-radius:10px}#review nav{display:flex;margin:10px 0}#decision{background:#faf3f2;border-left:3px solid #b3202c;padding:10px 15px;margin:16px 0;font-weight:bold}#quote,#claim{font-size:18px;font-weight:bold}#review button{font-size:14px;padding:6px 10px}@media(max-width:730px){#review .grid{grid-template-columns:1fr}}@media(min-width:731px){#claim{margin-top:57px}}</style>
+<header><div><b>工单智检　/　首检复核</b><small>盐城站　·　v15.0　·　离线交互演示</small></div></header><main>
+<h1>两次读数一致，为什么还要拦下这件轴套？</h1>
+<p>检验员核对量具原件，工艺工程师查偏差，质量主管决定是否复测。试着改动 1 微米，看工单如何变化。</p>
+<div class="grid"><article><h2>01　核对原件</h2><small>模拟首检　/　YC-009　/　M02　/　允许区间 20.005 至 20.045 mm</small>
+<nav id="presets"></nav><div class="grid"><label>量具原件 · mm<input id="x" inputmode="decimal" maxlength="10"></label><label>两份抄件 · mm<input id="y" inputmode="decimal" maxlength="10"></label></div>
+<small>首例引用两条历史模型读数。其余切换及手工修改均为模拟，假设两份抄件相同。</small></article>
+<article aria-live="polite"><h2>02　复算与处置</h2><output id="state"></output><p id="proof"></p><div id="next"></div></article></div>
+<article id="review"><h2>03　核对 8D 草稿中的两句话</h2>
+<p>另一张模拟工单的三件实测值为 71.225、71.250、71.275 mm。三件均在公差内，复验记录为空。</p>
+<div class="grid"><div><b>D2　问题描述</b>
+<nav id="order" aria-label="选择比较的工件"></nav><nav id="relation" aria-label="选择跨度关系"></nav>
+<p id="quote"></p><div role="status"><b id="judge"></b><p id="math"></p></div></div>
+<div><b>D6　纠正措施验证</b><nav id="phase" aria-label="选择复验状态"></nav><p id="claim"></p>
+<div role="status"><b id="check"></b><p id="why"></p></div></div></div>
+<div id="decision" role="status"></div><small>限定句式的本地复算演示，不能审核任意文本。完整工作台另用本机模型核查复杂陈述，质量主管负责签认。</small></article>
+<article><h2>04　同一张表，三次主站调用　<small>历史回放</small></h2><p>轴套 M02 的公称值为 20.025 mm，公差 ±0.020 mm。三次都读到 20.004 mm，比下限低 1 μm。</p><section><table><thead><tr><th>模型</th><th>原判</th><th>用时</th><th>输入 / 输出 tokens</th><th>回执尾号</th></tr></thead><tbody><tr><td>DeepSeek 常规</td><td>区间内</td><td>4.802 秒</td><td>586 / 190</td><td>74719b</td></tr><tr><td>千问常规</td><td>区间内</td><td>5.458 秒</td><td>908 / 224</td><td>3cb0b2</td></tr><tr><td>DeepSeek 深度思考</td><td>超差</td><td>7.72 秒</td><td>612 / 962</td><td>e7ef2b</td></tr></tbody></table></section>
+<b>为什么保留程序复算？</b> 深度思考直判在这批模拟测点上全对，不能保证新样本。读数和公差来源可靠时，整数微米复算可重复、可追溯。两份抄件同时读错，仍需独立量具原件才能发现。</article>
+<details><summary>对照 1,000 个模拟测点与单表成本</summary><section><table><thead><tr><th>读表方案</th><th>判定匹配</th><th>越限检出</th><th>单表用时</th><th>单表费用</th></tr></thead><tbody><tr><td>DeepSeek 常规</td><td>818/1000</td><td>285/331</td><td>5.62 秒</td><td>¥0.00268</td></tr><tr><td>千问常规</td><td>829/1000</td><td>252/331</td><td>6.95 秒</td><td>¥0.00145</td></tr><tr><td>DeepSeek 深度思考</td><td>1000/1000</td><td>331/331</td><td>10.49 秒</td><td>¥0.01138</td></tr><tr><td>常规双读＋复算</td><td>928 对，72 转人工</td><td>331/331</td><td>约 7.16 秒</td><td>¥0.00413</td></tr></tbody></table></section><small>历史口径。双读耗时为估算，72 个缺失项转人工。费用仅计读表，未含报告、部署、电力及人工。未实测企业工时收益。</small></details>
+<details><summary>同一批 120 份报告，待核从 38 份降到 11 份</summary><p>开发回放保留原模型输出，仅调整审核规则。风险段与参考答案完全匹配的有 120 份，其中 109 份没有待核项。原来分别是 101 份、73 份。旧题回放不代表新题准确率。</p>另取同组 8 份口语模拟报告，各冷启动一次，批处理耗时从 334.23 秒降至 125.31 秒。仍有 1 份待核。完整推理可能超过一分钟。</details>
+<details><summary>模型接入、赛期进展与 AI 使用说明</summary><p>已有基础为工单录入、异常照片和 8D 草稿。赛期迭代增加了独立原件比对、公差复算、执行凭证审核和新题测试。历史 OpenCSG 主站通过服务端 /aigateway/v1/chat/completions 调用 qwen3.8-flash 和 deepseek-v4.1-flash-1017 读表。拟通过盐城社区绑定账号的授权接口接入读表，模型以社区开放清单为准。主站记录不能单独证明赛区归属。</p>生成式 AI 用于读表、草稿、辅助开发与模拟命题。本机 Qwen3.5-9B 用于语义复核。本页数据来自脱敏回执和本地验收记录，无外部请求，无密钥。</details>
+<footer>仅用于质量复核提示。没有独立原件、图纸版本或执行凭证时请补证。系统不自动签批、放行或关闭工单。</footer></main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), cases=[['越限 1 μm','20.004','20.004'],['刚好触限','20.005','20.005'],['共同错读','20.004','20.014'],['严格限内','20.014','20.014']];
+function um(v){const m=/^(\d{1,5})(?:\.(\d{1,3}))?$/.exec(v.trim());return m?Number(m[1])*1000+Number((m[2]||'').padEnd(3,'0')):null}
+function inspect(x,y){
+ if(x===null||y===null)return ['数据待补','请输入毫米数，最多三位小数。','未形成处置意见。'];
+ const low=20005,high=20045,edge=x===low||x===high,over=x<low||x>high;
+ const how=over?(x<low?'低于下限 ':'高于上限 ')+Math.max(low-x,x-high)+' μm':edge?'触及'+(x===low?'下':'上')+'限':'严格限内，距最近边界 '+Math.min(x-low,high-x)+' μm';
+ return [x!==y?'抄件与原件相差 '+Math.abs(y-x)+' μm':how,'原件 '+x+' μm，允许区间 [20005, 20045] μm。'+(x===y?'两份抄件与原件一致。':'按原件复算，'+how+'。'),x!==y?'暂停采信抄件，核实工件身份、图纸和原始导出记录。'+(edge||over?'同时隔离复测。':''):edge||over?'隔离复测。请将复测单关联至原件，主管核验前保持工单打开。':'该点无需因尺寸隔离。仍需核查其余测点及 8D 证据。']
+}
+function update(k){const answer=inspect(um(el('x').value),um(el('y').value));['state','proof','next'].forEach((id,i)=>el(id).textContent=answer[i]);Array.from(el('presets').children).forEach((b,j)=>b.setAttribute('aria-pressed',String(k===j)))}
+function select(i){el('x').value=cases[i][1];el('y').value=cases[i][2];update(i)}
+cases.forEach(([label],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>select(i);el('presets').append(b)});for(const id of ['x','y'])el(id).oninput=()=>update(-1);select(0)
+
+const row=['71.225','71.250','71.275'], setting={order:0,relation:0,phase:1};
+const groups={order:['第 1 与第 3 件','第 1 与第 2 件'],relation:['不到 40 μm','至少 40 μm'],phase:['计划复验','复验合格']};
+function check8d(){
+ const j=setting.order?1:2,span=Math.abs(um(row[j])-um(row[0])),ok=setting.relation?span>=40:span<40,done=setting.phase;
+ const write=(id,val)=>el(id).textContent=val;
+ write('quote','“第一件与第'+(j===2?'三':'二')+'件的跨度'+(setting.relation?'至少':'不到')+'四十微米。”');
+ write('judge',ok?'D2 与原表一致':'D2 与原表冲突');
+ write('math',row[j]+' − '+row[0]+' = '+(span/1000).toFixed(3)+' mm，即 '+span+' μm。'+(ok?'':'请更正原句或核查测点。'));
+ write('claim',done?'“三件均已复验合格。”':'“计划对三件安排复验。”');
+ write('check',done?'D6 缺少复验凭证':'D6 仅陈述计划');
+ write('why',done?'首检结果不能证明复验已完成。请补交复验单和量具读数。':'保留复验任务。复验单回传之前，不能将任务标为完成。');
+ write('decision',(!ok||done)?'退回修订　·　'+[!ok?'核实 D2 跨度':'',done?'补交 D6 复验单':''].filter(Boolean).join('，'):'等待复验　·　当前两句没有冲突，仍需复验和主管签认。');
+ for(const key of Object.keys(groups))Array.from(el(key).children).forEach((b,j)=>b.setAttribute('aria-pressed',String(setting[key]===j)));
+}
+for(const [key,labels] of Object.entries(groups))labels.forEach((v,i)=>{const b=document.createElement('button');b.textContent=v;b.onclick=()=>{setting[key]=i;check8d()};el(key).append(b)});
+check8d();
+</script></html>

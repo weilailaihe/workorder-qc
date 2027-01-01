@@ -13,6 +13,7 @@ function mount91(){
   }catch(e){dest.textContent=e.message}
  };
  $('rows').parentElement.insertAdjacentHTML('beforebegin','<details><summary>量具与图纸核对 · 本机导入</summary><p>1 至 12 行，单位 mm。导入独立记录后可与手录、照片或本机 OCR 的首检值交叉核对。<a href="gauge91.csv" download>下载 CSV 样表</a></p><input type="file" id="met91" accept=".xlsx,.csv,.json"><p id="status91"></p>'+ids.map((k,i)=>field('m91'+k,names[i])).join('')+'<p>按原始编号填写来源链，多个编号用逗号隔开。两份资料若源于同一记录，需重新采集。</p>'+field('sheet92','首检最初来源及转存编号')+field('meter92','量具最初来源及转存编号')+field('drawing92','受控图纸文件编号')+'<label>计量来源<select id="capture92"><option value="unknown">待核实</option><option value="direct">量具直接采集</option><option value="copy">转抄件</option></select></label><label><input id="cert91" type="checkbox"> 已核对量具原件、测点顺序及生效图纸，确认来源独立</label><button id="clear91" type="button">解除附加核对</button></details>');
+ mountSheet16(()=>loading?null:records);
  $('clear91').onclick=()=>{if(!loading){$('met91').value='';records=null;$('cert91').checked=false;$('status91').textContent='已解除，常规手工流程不含跨源核验'}};
  $('met91').onchange=async function(){
   records=null;$('cert91').checked=false;

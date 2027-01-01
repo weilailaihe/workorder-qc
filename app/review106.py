@@ -186,8 +186,8 @@ def review(rows, draft):
     return analyze(rows, draft)['reasons']
 
 
-def audit_group(group, call):
-    results = core_audit(group, call, analyzer=analyze)
+def audit_group(group, call, *, analyzer=analyze):
+    results = core_audit(group, call, analyzer=analyzer)
     # Older clients display prospective statements separately. This is a
     # display hint only. Never remove a remote objection from block.
     for doc, result in zip(group, results):

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工单智检 · 语义审核验证</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f7f8;color:#1a2c3d;font:16px/1.6 system-ui,'Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums}
+header{border-top:5px solid #b21624;background:white;border-bottom:1px solid #e0e3e5}header>div,main{width:min(1160px,94vw);margin:auto}
+header>div,.bar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header>div{padding:14px 0}b,a,.red{color:#ac1020}header b{font-size:21px}
+h1{margin:20px 0 4px;font-size:28px;line-height:1.4}h2{font-size:19px;margin:0 0 10px}
+p{margin:4px 0 10px}small,.muted{font-size:14px;color:#536475}select,button{background:white;color:inherit;border:1px solid #bbc5ce;border-radius:5px;padding:8px 12px;font:inherit;max-width:100%;cursor:pointer}
+button:hover{background:#f8e8e9}button:disabled{opacity:.45}section,.metrics,.filters{background:white;border:1px solid #dfe5ea;border-radius:8px}
+.metrics{display:grid;grid-template-columns:repeat(5,1fr);padding:16px 4px;margin:16px 0}.metrics>div{padding:0 18px;border-right:1px solid #e0e3e5}.metrics>div:last-child{border:none}
+.metrics b{display:block;font-size:28px}.filters{padding:12px}.grid{display:grid;grid-template-columns:1fr 1.15fr;gap:14px;margin:14px 0}section{padding:20px;min-width:0;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:right;padding:7px 4px;border-bottom:1px solid #e2e6ea}td:first-child,th:first-child{text-align:left}
+blockquote{margin:12px 0 16px;background:#fff3f2;border-left:4px solid #b21624;padding:12px 16px}
+.note{border-top:1px solid #e2e6ea;padding:10px 0}.yes{color:#067362}.a{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+summary{cursor:pointer;font-weight:650}footer{margin:20px 0 30px}.scroll{overflow:auto}
+@media(max-width:850px){.metrics{grid-template-columns:1fr 1fr;gap:12px}.metrics>div{border:none;padding:0 10px}.grid{grid-template-columns:1fr}h1{font-size:23px}section{padding:14px}.metrics b{font-size:23px}.a{width:100%}select{max-width:100%}header>div{gap:0}}
+</style>
+<header><div><b>工单智检　<small>v11.0</small></b><span>首检与 8D 报告审核　/　离线复核</span></div></header>
+<main><h1>哪些句子能由原表核实，哪些需要人来判断？</h1>
+<p class="muted">四轮已揭晓模拟报告 · 每轮 100 份正常稿、100 份风险稿 · 同一题目对照 v10.6.1 与 v11.0</p>
+<div class="metrics"><div>待解释报告<b>22</b>上版 102 份</div><div>正常稿额外待核<b>14</b>上版 65 份</div><div>严格匹配<b>777/800</b>上版 697 份</div><div>风险段匹配<b>799/800</b>与上版一致</div><div>整单漏报<b>0</b>与上版一致</div></div>
+<div class="grid"><section><h2>如何理解“第 2 点不用”？</h2>
+<blockquote>第 1、3 点需隔离复测，第 2 点不用。</blockquote>
+<p>系统沿用前句的“隔离复测”，再独立核对第 2 点。若实测值等于上下限或已经越限，则指出矛盾。没有明确前文时保留人工确认。</p>
+<p>识别到建议、计划或禁止，不等于确认动作已经执行。主管保留签认权。</p></section><section><h2>已揭晓模拟报告回放</h2><div class="scroll"><table>
+<tr><th>轮次</th><th>首次盲测匹配</th><th>严格匹配</th><th>待解释</th></tr>
+<tr><td>1</td><td>137</td><td>198</td><td>2</td></tr><tr><td>2</td><td>134</td><td>191</td><td>9</td></tr><tr><td>3</td><td>174</td><td>197</td><td>3</td></tr><tr><td>4</td><td>165</td><td>191</td><td>8</td></tr></table></div>
+<p class="muted">每轮 200 份。严格匹配要求风险段与标签一致且无待解释项。正常稿另有 1 份点号争议，计为误报。</p></section></div>
+<section>本版通过 178 项语义反向变异和 1,922 项微米读数变异。旧题已用于改进程序，不能据此推断新题或真实工位表现。<div class="bar"><a href="desk7.html">返回本机工作台</a><a href="experience106.html">v10.6.1 历史演示</a></div></section></main></html>
