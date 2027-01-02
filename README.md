@@ -4,6 +4,15 @@
 
 [在线工作台](https://weilailaihe.github.io/workorder-qc/v23/) · [改一条原件](https://weilailaihe.github.io/workorder-qc/v23/trace.html) · [90 秒视频](https://weilailaihe.github.io/workorder-qc/v23/video.html) · [10 页 PPT](https://weilailaihe.github.io/workorder-qc/v23/pitch.pptx) · [逐单查错例](https://weilailaihe.github.io/workorder-qc/v23/review.html) · [测试报告](https://github.com/weilailaihe/workorder-qc/blob/main/v23/results.md)
 
+## 只把相关原件交给模型
+
+[思考模式答对 688 件中的 687 件，多追了哪一件？](https://weilailaihe.github.io/workorder-qc/v23/wide.html#strong) 对照六条原始记录，再改一次同号件的读数。测量记录来自内部模拟，模型答复来自指定网关。
+
+
+[对比 2,496 份原件、查看回执与错误案例](https://weilailaihe.github.io/workorder-qc/v23/wide.html)。同一模型每次核对 6 张工单。在 450 张完整配对模拟工单中，整包混排答对 174 单，按主键排序和提示后答对 430 单，程序只保留六份最新原件后答对 436 单。最后一种相较排序整包，估算模型费降低 99.15%。仍须人工复核。完整配对、失败记录和计费方法见[实验报告](https://github.com/weilailaihe/workorder-qc/blob/main/v23/results.md)。
+
+[在 3,400 行表中改一个跨批同号件](https://weilailaihe.github.io/workorder-qc/v23/wide.html#sensors)，把 20.004 毫米改成 20004 微米，检查追查清单是否相同。再试试缺失单位。工作台和独立十进制脚本都能准确计算本次抽查范围。另有[质量系统分工与购买条件](https://github.com/weilailaihe/workorder-qc/blob/main/v23/market.md)。复算补充对照可执行 `python -B -X utf8 v23/verify.py --wide`。
+
 ## 两分钟看完一个班次的交接
 
 1. 在工作台看轴套 M01。纸表、检测导出、报告抄件都是 20.014 mm。采集事件 E9001 为 20.004 mm，比下限低 1 μm。系统保留初测，触限也提示复核。

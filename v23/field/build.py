@@ -31,7 +31,7 @@ def build(write=False):
             for f in folder.iterdir():
                 if f.suffix in ('.js','.json','.tpl')or f.name=='assemble.py':shutil.copyfile(f,t/f.name)
         (t/'dispatch.js').write_text(read(a/'handoff.js')+'\n'+read(a/'shift.js')+'\n'+read(a/'dispatch.js'),'utf8')
-        link='<a href="inspect.html">看模型选错的原件</a>'
+        link='<a href="inspect.html">看错例</a><a href="wide.html">批量实测</a>'
         for f,anchor in [('index.tpl','<a href="review.html">'),('trace.tpl','<a href="review.html">')]:
             (t/f).write_text(read(t/f).replace(anchor,link+anchor,1),'utf8')
         subprocess.run([sys.executable,'-B','-X','utf8','assemble.py'],cwd=t,check=True)
