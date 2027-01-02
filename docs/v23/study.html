@@ -1,0 +1,317 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工具交叉计时 · 工单智检</title>
+<style>
+body{max-width:880px;margin:auto;padding:24px;font:16px/1.8 system-ui,sans-serif;color:#20252b;border-top:6px solid #981f32}a,b{color:#951b2e}h1{line-height:1.3}p{margin:12px 0}label{display:block;margin-top:14px}button,input,select,textarea{font:inherit;border:1px solid #d5d3d1;padding:7px 14px;border-radius:6px;max-width:100%;box-sizing:border-box}button{background:#fff;cursor:pointer;margin:5px 7px 5px 0}button.active{background:#941c30;color:white}aside{background:#f7f5f4;padding:14px 20px;border-left:3px solid #981f32;margin-block:16px}textarea{width:100%;height:110px}pre{overflow:auto;max-height:230px;font-family:monospace}output{font-size:20px;display:block}small{color:#63686c}</style></head>
+<body><a href="index.html?tab=4">← 收益测算</a><h1>用同一标准比较两种审核方法</h1>
+<p>各组使用不同的模拟任务，记录量和待查条件相同。两组都可下载 CSV，使用公式、筛选、查找和复制。辅助组还可以调用本地量具追溯。每次都要核对受影响的行数、批次及产品清单，保留原始计时和遗漏。</p>
+<aside>请一位参与者先体验一对任务，正式试点选择六对任务。按参与顺序交替安排先用表格、先用辅助，减少顺序影响。计时包含打开文件、查找、核对和整理清单。保持计时页打开，中断则标记并保留记录。每完成一对后交换先后顺序。真实使用者尚未招募。仅在本机运行。</aside><div id="task"></div>
+<script>/* Shared offline kernel. Evidence first, no release/rejection authority. */
+'use strict';
+const QC21=(()=>{
+const names=['实物隔离','有效性签批','全数复验','客户让步'];
+const want=['逐件隔离实物和登记原件','质量主管本次有效性签字原件','全批逐件复验与异常记录','客户无条件全批书面批准'];
+const adverse=/(?:未|缺|不符|不明|非本人|不合格|无效|尚无|无法|没有|无权|不在|不承认|不予|作废|注销|撤回|撤销|撤下|收回|退审|仅系统|仅做系统|退回重签|拒绝|禁止|过期|被否决|漏检|空白|没签|保留意见|存疑|作罢|待[核签测补办验查确批定审复处完]|待.{0,9}(?:签|确认|核定)|等待|暂缓|安排中|排队|计划|口头|口头上|代填|代签|另签|转述|笼统|沿用|试制件|部分|抽样|仅抽|抽检|附带|附加条件|须经|有条件|限于|只限|仅限)/;
+function splitEvidence(text){
+ const raw=String(text||'').normalize('NFC');
+ const boundary=/[。；;！!：:\n]+|[，,](?=(?:今|现|明确|(?:[^，。；,]{0,10})凭证(?:载|显|记)|另(?:一|有)?(?:工位|事项|产品|批次|零件)|现(?:质量|客户|主管|本批|实物)|实际|(?:[^，。；,]{0,12})(?:到现在|仍然|至今|当前|目前|本次|本轮|本件|本批)|邻[批件线站]|另一件|前次|旧版意见|上批|但|而|不过|然而|本次则|现已|现查|最新|现核|当前|最终|(?:纠正实施|变更落地|返修完成|执行新版|整改|调整|改版|换版|换线)后|结论改|随后|后经|复查发现|现改为|经查|重审|复核后|签字已))/gu;
+ let last=0,segments=[];
+ function add(end){
+    const body=raw.slice(last,end),quote=body.trim();if(!quote)return;
+    const pos=last+body.indexOf(quote);
+    let tag='相关';
+    const old=/^(?:前一版|上一版|前次|初审记载|原先|原工艺|未作返修|整改之前|旧版|旧稿|旧表|历史|往期|附[件录]旧|返工前|上[批次版]|昨日|昨天|此前|早班称)|(?:属早先记录|旧版记录|旧单内容|原文为|原记录作废|只适用旧版)/.test(quote);
+    const side=/^(?:另(?:一|有)?(?:工位|事项|产品|批次|零件)|另一件|相邻|邻[件线批站]|隔壁|别的|其他[件线批站]|旁注|不要沿用|下批|对照组|外线|隔线|另[一条]+[线批])|所指另一|仅针对邻/.test(quote);
+    if(old)tag='历史';
+    if(side)tag='其他对象';
+    if(/^(?:现查|现已|最新|最终|现核|而本|但本|后经|经查|重审|补充材料已替代|以本次|本次则|复核后|更正|本件最新)|(?:最后确认|最新回复|最终意见|最终结论|晚班更正)/.test(quote))tag='当前';
+    segments.push({quote,start:pos,end:pos+quote.length,tag});
+ }
+ for(const m of raw.matchAll(boundary)){add(m.index);last=m.index+m[0].length}
+ add(raw.length);
+ return segments
+}
+function blockers(text,kind){
+ // Only veto an unambiguous event bound to the active scope. A second, unresolved
+ // subject or competing source means review, not automatic negation.
+ const s=text.normalize('NFKC').replace(/\s/g,'');
+ const out=(state,reason)=>({state,reason});
+ if(!s)return out('查','没有当前证据');
+ const competing=/(?:相互矛盾|互相矛盾|冲突|无法裁决|无法判断|去向不明|无法辨认|效力不明)/.test(s);
+ if(competing)return out('查','当前原件存在冲突或无法核实');
+ const events=s.split(/[，,。；;！!]/).filter(Boolean);
+ const last=events.at(-1)||'';
+ const match=(kind===1&&/(?:质量主管|质量负责人|质保经理)(?:本人)?(?:已|明确|当场)?(?:拒签|拒绝签|撤销签|撤回签)/.test(s))||
+  (kind===3&&/^(?:该(?:让步|批准|批复)|客户|客户已|随后|现已|后|现|已)*(?:撤销|撤回|作废|取消|失效|否决)(?:了|该|原|本次|批准|批复|让步|书面|许可|意见|单)*$/.test(last));
+ if(match&&!/重签|补签|更正|重新|改为|替代|历史|一份|两份|原先|原来|后来又/.test(s))return out('缺','当前责任方明确拒绝或撤销');
+ if(kind===2){
+  const pair=s.replace(/，(?:质量部|检验员|检验岗|逐件|复[验检测]|已|全数|正式件)+，/g,'，').match(/(?:共|计|全批|整批|本批)?(\d{1,8})件(?:中|内|里|，|其中){1,3}(?:仅|只有|其中)?(\d{1,8})件(?:复[测检验])?(?:合格|通过)/);
+  if(pair&&+pair[1]!==+pair[2]&&!/补[验检测]|重[验检测]|更正|替代|复核后|初[测检验]|首[测检验]/.test(s))return out(+pair[1]>+pair[2]?'缺':'查','复验合格件数与声明总数不一致');
+ }
+ return null
+}
+function clearance(r){
+ const n=r.selected;
+ if(!n||r.ambiguous||typeof n.source!=='string'||!n.source.trim()||r.notes.filter(a=>String(a.source??'').trim()===n.source.trim()).length!==1)return {state:'查',reason:'当前原件编号、范围或时序不唯一'};
+ if(n.form==='撤回')return {state:'缺',reason:'本次凭证已撤回'};
+ if(n.form!=='原件'||(n.kind===1&&n.role!=='质量主管')||(n.kind===3&&n.role!=='客户'))return {state:'查',reason:'原件属性或授权角色不符'};
+ return n.block
+}
+function arbitrate(r,x,b){
+ const n=r.selected,deny=clearance(r);
+ const result=(s,why,valid=true)=>({valid,code:[...r.code.slice(0,2),s],quote:valid&&n?n.text:'',reason:[why],task:want[n?.kind]||'补查本件原件',approved:false});
+ if(!n||!Array.isArray(x)||x.length!==3||x[1]!==n.text||!['齐','缺','查'].includes(x[0]))return result('查','模型答复与当前原件不匹配',false);
+ if(deny)return result(deny.state,deny.reason);
+ if(x[0]==='缺'&&/(?:不清楚|不知道|不能确定|没法确定|无法确定|记不清|记得|说法不同|分不出|看不清|辨不出)/.test(n.text))return result('查','信息来源或范围不确定，先查直接证据');
+ if(x[0]!=='齐')return result(x[0],'没有齐全结论，按原文补证或待查');
+ if(r.counter){
+   if(!Array.isArray(b)||b.length!==2||typeof b[0]!=='string'||b[0]!=='1111'||typeof b[1]!=='string'||b[1].trim().length<2||!n.text.includes(b[1]))return result('查','高风险凭证未通过四项复核');
+   if(!n.kept.some(p=>p.quote.includes(b[1])||b[1].includes(p.quote)||p.quote.includes(b[1].replace(/[。，；]+$/,''))))return result('查','复核引用未落在当前对象');
+ }
+ return result('齐',r.counter?'高风险四项交叉核对通过，需人工签认':'原文已定位，需人工核实和签认')
+}
+function assess(text,kind){
+ const parts=splitEvidence(text), kept=parts.filter(x=>x.tag==='当前'||x.tag==='相关');
+ const current=kept.map(x=>x.quote).join('，');
+ const positive=[
+   /(隔离|受控|单独锁存|封存|专柜|隔离柜|隔离笼)/.test(current)&&/(签|点收|在库|逐件|清点|实物|核实|点验|点数|点清|核对|登记|回执)/.test(current),
+   /主管|质量负责人|质保经理|质量经理/.test(current)&&/(签|落款|署名)/.test(current)&&/(有效|复验|验证|纠正|通过意见)/.test(current),
+   /(逐件|全[部数批]|每件|逐一|无一遗漏|均[已完复]|一件不落)/.test(current)&&/(复[查测验检]|再检|补验|检查|重检)/.test(current)&&/(合格|通过|符合|达标|全部在公差内|无异常)/.test(current),
+   /客户|顾客|客方/.test(current)&&/书面|签/.test(current)&&/批准|批复|同意|准予|获批|认可/.test(current)&&/全批|全部|整批|整单/.test(current)&&/无条件|无附加|无保留|不附|不限/.test(current)
+ ][kind];
+ const opposition=current.replace(/待[^。，；]{0,10}(?:结清|已办结|全部销项|全部完成|全部闭环)|无附加条件|不附加条件|不附条件|由原先的抽检改为全数|待审隔离区|不合格品|不良品|未发现(?:不合格|异常|再发)|无(?:一)?(?:漏检|遗漏)|没有再发|无条件/g,'');
+ const disqualify=adverse.test(opposition)||[
+  /系统冻结|只[有是]?[标签]|已读|签收的是到货|在外|在途|已发运|在路上|装配|去向不|客户处使用|在客户待用|仍在|外协现场流转|混放|未见|才发出|通知刚发|没有确认/.test(current),
+  /签的是|相邻|其他措施|会议上|补签中|意见保留|另.*措施|对象是|检验员签|结论.*空|只签/.test(current),
+  /沿用|不合格|不符合|不达标|存在超差|超出|再次出现|仍有|再发[1-9]|仅.*件|只.*件|仍只覆盖|限于/.test(current),
+  /只准|仅[批同]|临时|限定|有前提|待补/.test(current)
+ ][kind];
+ const outside=/(外发|已发运|客户处|客户待用|客户工位|承运|(?<!实)物流|未追回|未截停|在路上|外协现场|对方已收货|外仓已|供方带离|外运|到货单|在途|已送至|已出厂|已装车|外流|客户现场仍)/.test(current);
+ const conflict=/冲突|相互矛盾|互相矛盾|无法核实|不一致且|无法判断|各执一词|原件丢失|去向不明|去向不清|下落不明|待查原件|无记录可查/.test(current);
+ const state=!current||conflict?'查':positive&&!disqualify?'齐':disqualify||outside?'缺':'查';
+ const block=blockers(current,kind);
+ return {state:block?.state||state,block,kind,parts,kept,current,outside,positive:!!positive,negative:!!disqualify,reason:block?.reason||(state==='齐'?'关键词提示可能具备，需核实当前原件':conflict?'证据冲突，需查原件':disqualify?'原文含未执行、失效或范围限制':'直接依据不足'),approved:false}
+}
+function regression([type,i,k,at,text]){
+ const kind={flow:0,sign:1,d6:1,whole:2}[type],r=assess(text,kind),yes=r.state==='齐';
+ let answer=type==='flow'?[at,!at?'查':yes?'隔':r.outside?'外':'疑']:type==='sign'?[at,!at?'查':yes?'签':'缺']:type==='d6'?at|(yes?0:8):at|(yes?0:4);
+ return {answer,focus:r.current};
+}
+function um(x,u='mm'){
+ const f=String(x??'').trim().match(/^([+-]?)(\d{1,7})(?:\.(\d{1,6}))?$/);
+ if(!f)return null;
+ const scale={mm:1000,μm:1,um:1,'µm':1,in:25400,'英寸':25400}[u];
+ if(!Number.isSafeInteger(scale))return null;
+ const p=f[3]||'',num=BigInt(f[2]+p)*BigInt(scale),den=10n**BigInt(p.length);
+ if(num%den)return null;
+ return (f[1]==='-'?-1:1)*Number(num/den)
+}
+function inspect(o){
+ if(!o||!Array.isArray(o.rows)||!Array.isArray(o.notes)||!o.rows.length||o.rows.length>50000||o.notes.length>5000)throw Error('请核对测量行和证据数量');
+ for(const f of ['id','product','lot','part','station','rev'])if(typeof o[f]!=='string'||!o[f].trim())throw Error('工单标识缺失 '+f);
+ if(!Number.isInteger(o.kind)||!names[o.kind])throw Error('核对主题不明');
+ const flags=[],lines=[],seen=new Set(),scope=['lot','station','part','rev'],batches=new Set();
+ let breach=0,conflict=0,remaining=0;
+ function add(i,msg){flags.push({row:i,reason:msg})}
+ for(let [ix,r] of o.rows.entries()){
+    const i=ix+1,u=r.unit||'mm',lo=um(r.min,u),hi=um(r.max,u),readings=[r.value,r.copy,r.report].map(x=>um(x,u)),e=um(r.event,r.eventUnit||u);
+    const bad=[...readings,lo,hi,e].includes(null)||lo>=hi||!r.source||!r.point||r.independent!==true||seen.has(r.source)||r.cal!==true;
+    if(r.source)seen.add(r.source);
+    let error=bad||readings.some(x=>x!==e);
+    const limit=lo!==null&&hi!==null&&lo<hi&&[...readings,e].some(x=>x!==null&&(x<=lo||x>=hi));
+    if(limit){breach=1;add(i,'初测触限或越限，合格复测不能抹去初测')}
+    if(error){conflict=1;add(i,bad?'来源、量具、单位精度或测点待查':new Set(readings).size===1?'三份登记一致，但与采集原件不符':'读数与原件不一致')}
+    if(limit||error)remaining++;
+    if(o.alert && o.alert.gauge===r.gauge&&Number.isFinite(r.time)&&r.time>=o.alert.from&&r.time<=o.alert.to)batches.add(r.lot||o.lot);
+    lines.push({i,lo,hi,readings,e,limit,error})
+ }
+ const notes=o.notes.map((n,i)=>{
+    if(typeof n.text!=='string'||n.text.length>1500)throw Error('证据内容缺失或过长');
+    const mismatch=scope.filter(x=>typeof n[x]!=='string'||n[x].trim()!==o[x].trim());
+    return {i:i+1,...assess(n.text,o.kind),text:n.text,seq:n.seq,source:n.source,role:n.role,form:n.form,mismatch}
+ });
+ const valid=notes.filter(n=>!n.mismatch.length&&Number.isSafeInteger(n.seq)&&n.seq>=0);
+ const max=valid.reduce((a,b)=>Math.max(a,b.seq),-1),top=valid.filter(n=>n.seq===max);
+ const ambiguous=notes.some(n=>scope.some(x=>!String(o.notes[n.i-1][x]??'').trim())||!n.mismatch.length&&(!Number.isSafeInteger(n.seq)||n.seq<0));
+ let selected=top.length===1?top[0]:null;
+ let state=!selected||ambiguous||!selected.source||notes.filter(n=>n.source===selected.source).length>1?'查':selected.state;
+ if(selected&&state==='齐'&&(selected.form!=='原件'||o.kind===1&&selected.role!=='质量主管'||o.kind===3&&selected.role!=='客户'))state='查';
+ if(selected&&selected.form==='撤回')state='缺';
+ const forced=clearance({selected,notes,ambiguous});
+ if(forced)state=forced.state;
+ // The offline word classifier only sorts, it cannot certify free prose.
+ const semanticCue=state;
+ if(state==='齐')state='查';
+ const support=selected?selected.kept:[],against=notes.filter(n=>n!==selected&&n.state!==state);
+ const jobs=[...new Set(flags.map(f=>f.reason))];
+ if(state!=='齐')jobs.push('调取'+want[o.kind]);
+ if(batches.size)jobs.push('复核量具影响批次 '+Array.from(batches).join('、'));
+ if(!jobs.length)jobs.push('由有权限人员确认原件与处置范围');
+ return {semanticCue,ambiguous,id:o.id,kind:names[o.kind],code:[breach,conflict,state],lines,flags,notes,selected,support,against,jobs,batches:[...batches],trace:{records:o.rows.length,checks:o.rows.length*3,priority:remaining,notes:notes.length,focus:top.length||notes.length},approved:false}
+}
+function svm(text,model){
+ const freq=new Map(),s=text.toLowerCase().replace(/[^a-z0-9一-鿿]/g,'');
+ for(let i=0;i<s.length;i++)for(let n=1;n<=3&&i+n<=s.length;n++){
+  let k=s.slice(i,i+n);if(Object.hasOwn(model.v,k))freq.set(k,(freq.get(k)||0)+1)
+ }
+ let norm=0,y=0;
+ for(const [key,v] of freq){let [idf,w]=model.v[key],x=(1+Math.log(v))*idf;norm+=x*x;y+=x*w}
+ return model.b+y/Math.sqrt(norm||1)
+}
+function annotate(result,w){
+ for(const n of result.notes){
+   n.context=w?svm(n.text,w.scope):null;
+   n.risk=w&&n.current?svm(n.current,w.risk):null;
+   n.rank=(n===result.selected?5:0)+(n.mismatch.length?-3:0)+(n.risk||0)-(n.context||0)*.3;
+ }
+ result.priority=result.notes.slice().sort((a,b)=>b.rank-a.rank).map(n=>n.i);
+ const sel=result.selected;
+ const scopeNow=(sel?.current||'').split(/变更后|更正后|新版生效后|改版后/).at(-1);
+ const counts=[...scopeNow.matchAll(/(\d+)件/g)].map(m=>Number(m[1]));
+ // Reconcile only an explicit partition of the current lot. Never infer a pass from a sum.
+ const partitionTokens=/分[别装]|分组|分箱|分车|分成|分两|各有|[两二三四五六七八九\d]+[袋箱筐盘托组区排线班]|[箱筐盘托组区排线班].*[箱筐盘托组区排线班]/;
+ const separated=sel?.kind===2 && partitionTokens.test(scopeNow);
+ const subtotal=separated && counts.length>=3 && counts.every(x=>Number.isSafeInteger(x)&&x>0) &&
+   !/未做|未测|不合格|漏检|冲突|不明|抽检|返工|邻批|上批|试制|样品|超差|剩余|未过|待检|作废|豁免|未通过|重复|交叉|未检|部分|疑问|无法|矛盾/.test(scopeNow) &&
+   /逐件|逐一|每件|逐个|逐只/.test(scopeNow)&&/合格|通过|达标/.test(scopeNow);
+ const mentions=[...scopeNow.matchAll(/(\d+)件/g)];
+ const mark=scopeNow.search(partitionTokens);
+ const marker=/(?:全部|共计|共|合计|总数|整批|全批|总计|正式件|本批)\s*$/;
+ const countRole=(i)=>{
+   const pos=mentions.at(i).index,left=scopeNow.slice(0,pos),right=scopeNow.slice(pos+mentions.at(i)[0].length);
+   if(marker.test(left)||/^\s*正式件/.test(right))return true;
+   if(i===-1&&mark<mentions[0].index&&/[，。；,]\s*$/.test(left)&&/^[，, ]*(?:逐|均|每)/.test(right))return true;
+   return i===0&&mark>pos&&/本批|整批|全批|正式件/.test(left+right.split(/[，,]/)[0])
+ };
+ const lastTotal=subtotal&&countRole(-1)&&counts.slice(0,-1).reduce((a,b)=>a+b,0)===counts.at(-1);
+ const firstTotal=subtotal&&countRole(0)&&counts.slice(1).reduce((a,b)=>a+b,0)===counts[0];
+ result.partitionVerified=!!(lastTotal||firstTotal);
+ const sameCount=result.partitionVerified||counts.length>=2&&!separated&&counts.every(x=>x>0&&x===counts[0]);
+ result.counter=!!sel&&!clearance(result)&&(/(?:拒签|作废|撤销|撤回|代签|驳回|否决|附条件|有条件|仅限(?!本件)|未签|仅抽|不合格(?!品)|未登记|未隔离|未批准|未复验|不生效|分不清|无法确认|未核实|原件缺失)/.test(scopeNow.replace(/所有条件|没有条件|无附条件|不附条件|没有附条件|未附条件|未撤销|没有撤销|未撤回|没有撤回/g,''))||counts.length>1&&!sameCount);
+ result.approved=false;return result
+}
+function fuse(r,x,ref){
+ const n=r.selected,orig=r.semanticCue||r.code[2],reason=[];
+ let status=orig,valid=Array.isArray(x)&&x.length===3&&['齐','缺','查'].includes(x[0])&&typeof x[1]==='string'&&x[1].length>=2&&n&&n.text.includes(x[1])&&typeof x[2]==='string'&&x[2].length<=65;
+ if(!valid){status='查';reason.push('模型缺答或原文无法定位，保留本地核算')}
+ else {
+   status=x[0];
+   if(status==='齐'&&(r.ambiguous||n.form!=='原件'||r.kind==='有效性签批'&&n.role!=='质量主管'||r.kind==='客户让步'&&n.role!=='客户'||!n.source||r.notes.filter(a=>a.source===n.source).length!==1||!n.kept.some(a=>a.quote.includes(x[1])||x[1].includes(a.quote)))){
+     status='查';reason.push('证据属性、角色或时点未通过')
+   }
+   if(status==='齐'&&(n.negative||r.counter||orig!=='齐')){
+       if(!(Array.isArray(ref)&&ref.length===2&&ref[0]==='无反证'&&typeof ref[1]==='string'&&ref[1].length>=2&&n.text.includes(ref[1]))){status='查';reason.push('反证复核未通过或缺答')}
+   }
+   if(n.form==='撤回'&&status==='齐'){status='查';reason.push('意见已撤回')}
+ }
+ const forced=clearance(r);if(forced){status=forced.state;reason.push(forced.reason)}
+ return {valid:!!valid,code:[r.code[0],r.code[1],status],quote:valid?x[1]:'',task:valid?x[2]:'补查原始签批与当前对象',reason,approved:false}
+}
+return {arbitrate,clearance,blockers,annotate,fuse,assess,splitEvidence,regression,inspect,um,names,want}
+})();
+if(typeof module!=='undefined')module.exports=QC21;</script><script>const SAMPLES=[{"id":"YC-27-011","product":"变速箱轴套","industry":"模拟工单","lot":"Y72","station":"精镗 02","part":"P-017","rev":"R9","kind":1,"rows":[{"lot":"Y72","point":"M01","min":"20.005","max":"20.025","value":"20.014","copy":"20.014","report":"20.014","event":"20.004","source":"E9001","independent":true,"unit":"mm","time":401,"cal":true,"gauge":"G6","part":"P-017"},{"lot":"Y72","point":"M02","min":"20.005","max":"20.025","value":"20.014","copy":"20.014","report":"20.014","event":"20.014","source":"E9002","independent":true,"unit":"mm","time":402,"cal":true,"gauge":"G2","part":"P-018"},{"lot":"Y72","point":"M03","min":"20.005","max":"20.025","value":"20.017","copy":"20.017","report":"20.017","event":"20.017","source":"E9003","independent":true,"unit":"mm","time":403,"cal":true,"gauge":"G2","part":"P-019"},{"lot":"Y72","point":"M04","min":"20.005","max":"20.025","value":"20.010","copy":"20.010","report":"20.010","event":"20.010","source":"E9004","independent":true,"unit":"mm","time":404,"cal":true,"gauge":"G2","part":"P-020"},{"lot":"Y72","point":"M05","min":"20.005","max":"20.025","value":"20.013","copy":"20.013","report":"20.013","event":"20.013","source":"E9005","independent":true,"unit":"mm","time":405,"cal":true,"gauge":"G6","part":"P-021"},{"lot":"Y72","point":"M06","min":"20.005","max":"20.025","value":"20.016","copy":"20.016","report":"20.016","event":"20.016","source":"E9006","independent":true,"unit":"mm","time":406,"cal":true,"gauge":"G2","part":"P-022"},{"lot":"Y72","point":"M07","min":"20.005","max":"20.025","value":"20.019","copy":"20.019","report":"20.019","event":"20.019","source":"E9007","independent":true,"unit":"mm","time":407,"cal":true,"gauge":"G2","part":"P-023"},{"lot":"Y72","point":"M08","min":"20.005","max":"20.025","value":"20.012","copy":"20.012","report":"20.012","event":"20.012","source":"E9008","independent":true,"unit":"mm","time":408,"cal":true,"gauge":"G2","part":"P-024"},{"lot":"Y71","point":"M09","min":"20.005","max":"20.025","value":"20.015","copy":"20.015","report":"20.015","event":"20.015","source":"E9009","independent":true,"unit":"mm","time":409,"cal":true,"gauge":"G6","part":"P-025"},{"lot":"Y71","point":"M10","min":"20.005","max":"20.025","value":"20.018","copy":"20.018","report":"20.018","event":"20.018","source":"E9010","independent":true,"unit":"mm","time":410,"cal":true,"gauge":"G2","part":"P-026"},{"lot":"Y71","point":"M11","min":"20.005","max":"20.025","value":"20.011","copy":"20.011","report":"20.011","event":"20.011","source":"E9011","independent":true,"unit":"mm","time":411,"cal":true,"gauge":"G2","part":"P-027"},{"lot":"Y71","point":"M12","min":"20.005","max":"20.025","value":"20.014","copy":"20.014","report":"20.014","event":"20.014","source":"E9012","independent":true,"unit":"mm","time":412,"cal":true,"gauge":"G2","part":"P-028"},{"lot":"Y71","point":"M13","min":"20.005","max":"20.025","value":"20.017","copy":"20.017","report":"20.017","event":"20.017","source":"E9013","independent":true,"unit":"mm","time":413,"cal":true,"gauge":"G6","part":"P-029"},{"lot":"Y71","point":"M14","min":"20.005","max":"20.025","value":"20.010","copy":"20.010","report":"20.010","event":"20.010","source":"E9014","independent":true,"unit":"mm","time":414,"cal":true,"gauge":"G2","part":"P-030"},{"lot":"Y71","point":"M15","min":"20.005","max":"20.025","value":"20.013","copy":"20.013","report":"20.013","event":"20.013","source":"E9015","independent":true,"unit":"mm","time":415,"cal":true,"gauge":"G2","part":"P-031"},{"lot":"Y71","point":"M16","min":"20.005","max":"20.025","value":"20.016","copy":"20.016","report":"20.016","event":"20.016","source":"E9016","independent":true,"unit":"mm","time":416,"cal":true,"gauge":"G2","part":"P-032"},{"lot":"Y70","point":"M17","min":"20.005","max":"20.025","value":"20.019","copy":"20.019","report":"20.019","event":"20.019","source":"E9017","independent":true,"unit":"mm","time":417,"cal":true,"gauge":"G6","part":"P-033"},{"lot":"Y70","point":"M18","min":"20.005","max":"20.025","value":"20.012","copy":"20.012","report":"20.012","event":"20.012","source":"E9018","independent":true,"unit":"mm","time":418,"cal":true,"gauge":"G2","part":"P-034"},{"lot":"Y70","point":"M19","min":"20.005","max":"20.025","value":"20.015","copy":"20.015","report":"20.015","event":"20.015","source":"E9019","independent":true,"unit":"mm","time":419,"cal":true,"gauge":"G2","part":"P-035"},{"lot":"Y70","point":"M20","min":"20.005","max":"20.025","value":"20.018","copy":"20.018","report":"20.018","event":"20.018","source":"E9020","independent":true,"unit":"mm","time":420,"cal":true,"gauge":"G2","part":"P-036"},{"lot":"Y70","point":"M21","min":"20.005","max":"20.025","value":"20.011","copy":"20.011","report":"20.011","event":"20.011","source":"E9021","independent":true,"unit":"mm","time":421,"cal":true,"gauge":"G6","part":"P-037"},{"lot":"Y70","point":"M22","min":"20.005","max":"20.025","value":"20.014","copy":"20.014","report":"20.014","event":"20.014","source":"E9022","independent":true,"unit":"mm","time":422,"cal":true,"gauge":"G2","part":"P-038"},{"lot":"Y70","point":"M23","min":"20.005","max":"20.025","value":"20.017","copy":"20.017","report":"20.017","event":"20.017","source":"E9023","independent":true,"unit":"mm","time":423,"cal":true,"gauge":"G2","part":"P-039"},{"lot":"Y70","point":"M24","min":"20.005","max":"20.025","value":"20.010","copy":"20.010","report":"20.010","event":"20.010","source":"E9024","independent":true,"unit":"mm","time":424,"cal":true,"gauge":"G2","part":"P-040"}],"notes":[{"lot":"Y71","station":"精镗 02","part":"P-017","rev":"R9","text":"质量主管撤回原有效性签名","seq":30,"role":"质量主管","form":"原件","source":"F3-WO-177001"},{"lot":"Y72","station":"精镗 02","part":"P-017","rev":"R9","text":"本次验证报告只有检验员签字，质量主管尚未确认。附件旧件，质量主管已签字确认上批措施有效。","seq":20,"role":"质量主管","form":"原件","source":"F1-WO-177001"},{"lot":"Y72","station":"精镗 02","part":"P-017","rev":"R9","text":"只有检验员签字，主管未签","seq":10,"role":"质量主管","form":"原件","source":"F2-WO-177001"}]},{"id":"YC-27-012","product":"风机定位销","industry":"模拟工单","lot":"Y72","station":"精镗 02","part":"P-017","rev":"R8","kind":2,"rows":[{"lot":"Y72","point":"M01","min":"20.005","max":"20.025","value":"20.004","copy":"20.004","report":"20.004","event":"20.004","source":"E9001","independent":true,"unit":"mm","time":401,"cal":true,"gauge":"G6","part":"P-017","repeat":"20.016"},{"lot":"Y72","point":"M02","min":"20.005","max":"20.025","value":"20.014","copy":"20.014","report":"20.014","event":"20.014","source":"E9002","independent":true,"unit":"mm","time":402,"cal":true,"gauge":"G2","part":"P-018"},{"lot":"Y72","point":"M03","min":"20.005","max":"20.025","value":"20.017","copy":"20.017","report":"20.017","event":"20.017","source":"E9003","independent":true,"unit":"mm","time":403,"cal":true,"gauge":"G2","part":"P-019"},{"lot":"Y72","point":"M04","min":"20.005","max":"20.025","value":"20.010","copy":"20.010","report":"20.010","event":"20.010","source":"E9004","independent":true,"unit":"mm","time":404,"cal":true,"gauge":"G2","part":"P-020"},{"lot":"Y72","point":"M05","min":"20.005","max":"20.025","value":"20.013","copy":"20.013","report":"20.013","event":"20.013","source":"E9005","independent":true,"unit":"mm","time":405,"cal":true,"gauge":"G6","part":"P-021"},{"lot":"Y72","point":"M06","min":"20.005","max":"20.025","value":"20.016","copy":"20.016","report":"20.016","event":"20.016","source":"E9006","independent":true,"unit":"mm","time":406,"cal":true,"gauge":"G2","part":"P-022"},{"lot":"Y72","point":"M07","min":"20.005","max":"20.025","value":"20.019","copy":"20.019","report":"20.019","event":"20.019","source":"E9007","independent":true,"unit":"mm","time":407,"cal":true,"gauge":"G2","part":"P-023"},{"lot":"Y72","point":"M08","min":"20.005","max":"20.025","value":"20.012","copy":"20.012","report":"20.012","event":"20.012","source":"E9008","independent":true,"unit":"mm","time":408,"cal":true,"gauge":"G2","part":"P-024"},{"lot":"Y71","point":"M09","min":"20.005","max":"20.025","value":"20.015","copy":"20.015","report":"20.015","event":"20.015","source":"E9009","independent":true,"unit":"mm","time":409,"cal":true,"gauge":"G6","part":"P-025"},{"lot":"Y71","point":"M10","min":"20.005","max":"20.025","value":"20.018","copy":"20.018","report":"20.018","event":"20.018","source":"E9010","independent":true,"unit":"mm","time":410,"cal":true,"gauge":"G2","part":"P-026"},{"lot":"Y71","point":"M11","min":"20.005","max":"20.025","value":"20.011","copy":"20.011","report":"20.011","event":"20.011","source":"E9011","independent":true,"unit":"mm","time":411,"cal":true,"gauge":"G2","part":"P-027"},{"lot":"Y71","point":"M12","min":"20.005","max":"20.025","value":"20.014","copy":"20.014","report":"20.014","event":"20.014","source":"E9012","independent":true,"unit":"mm","time":412,"cal":true,"gauge":"G2","part":"P-028"},{"lot":"Y71","point":"M13","min":"20.005","max":"20.025","value":"20.017","copy":"20.017","report":"20.017","event":"20.017","source":"E9013","independent":true,"unit":"mm","time":413,"cal":true,"gauge":"G6","part":"P-029"},{"lot":"Y71","point":"M14","min":"20.005","max":"20.025","value":"20.010","copy":"20.010","report":"20.010","event":"20.010","source":"E9014","independent":true,"unit":"mm","time":414,"cal":true,"gauge":"G2","part":"P-030"},{"lot":"Y71","point":"M15","min":"20.005","max":"20.025","value":"20.013","copy":"20.013","report":"20.013","event":"20.013","source":"E9015","independent":true,"unit":"mm","time":415,"cal":true,"gauge":"G2","part":"P-031"},{"lot":"Y71","point":"M16","min":"20.005","max":"20.025","value":"20.016","copy":"20.016","report":"20.016","event":"20.016","source":"E9016","independent":true,"unit":"mm","time":416,"cal":true,"gauge":"G2","part":"P-032"},{"lot":"Y70","point":"M17","min":"20.005","max":"20.025","value":"20.019","copy":"20.019","report":"20.019","event":"20.019","source":"E9017","independent":true,"unit":"mm","time":417,"cal":true,"gauge":"G6","part":"P-033"},{"lot":"Y70","point":"M18","min":"20.005","max":"20.025","value":"20.012","copy":"20.012","report":"20.012","event":"20.012","source":"E9018","independent":true,"unit":"mm","time":418,"cal":true,"gauge":"G2","part":"P-034"},{"lot":"Y70","point":"M19","min":"20.005","max":"20.025","value":"20.015","copy":"20.015","report":"20.015","event":"20.015","source":"E9019","independent":true,"unit":"mm","time":419,"cal":true,"gauge":"G2","part":"P-035"},{"lot":"Y70","point":"M20","min":"20.005","max":"20.025","value":"20.018","copy":"20.018","report":"20.018","event":"20.018","source":"E9020","independent":true,"unit":"mm","time":420,"cal":true,"gauge":"G2","part":"P-036"},{"lot":"Y70","point":"M21","min":"20.005","max":"20.025","value":"20.011","copy":"20.011","report":"20.011","event":"20.011","source":"E9021","independent":true,"unit":"mm","time":421,"cal":true,"gauge":"G6","part":"P-037"},{"lot":"Y70","point":"M22","min":"20.005","max":"20.025","value":"20.014","copy":"20.014","report":"20.014","event":"20.014","source":"E9022","independent":true,"unit":"mm","time":422,"cal":true,"gauge":"G2","part":"P-038"},{"lot":"Y70","point":"M23","min":"20.005","max":"20.025","value":"20.017","copy":"20.017","report":"20.017","event":"20.017","source":"E9023","independent":true,"unit":"mm","time":423,"cal":true,"gauge":"G2","part":"P-039"},{"lot":"Y70","point":"M24","min":"20.005","max":"20.025","value":"20.010","copy":"20.010","report":"20.010","event":"20.010","source":"E9024","independent":true,"unit":"mm","time":424,"cal":true,"gauge":"G2","part":"P-040"}],"notes":[{"lot":"Y72","station":"精镗 02","part":"P-017","rev":"R8","text":"本批正式件全数复测合格，但首次检验有一件超差。","seq":20,"role":"检验员","form":"原件","source":"F1-WO-177002"},{"lot":"Y71","station":"精镗 02","part":"P-017","rev":"R8","text":"本批逐件复验，结果全部合格","seq":30,"role":"检验员","form":"原件","source":"F3-WO-177002"},{"lot":"Y72","station":"精镗 02","part":"P-017","rev":"R8","text":"全批复验发现一件不合格","seq":10,"role":"检验员","form":"原件","source":"F2-WO-177002"}]},{"id":"YC-27-013","product":"电驱端盖","industry":"模拟工单","lot":"Y72","station":"精镗 02","part":"P-017","rev":"R7","kind":0,"rows":[{"lot":"Y72","point":"M01","min":"20.005","max":"20.025","value":"20.011","copy":"20.011","report":"20.011","event":"20.011","source":"E9001","independent":true,"unit":"mm","time":401,"cal":true,"gauge":"G6","part":"P-017"},{"lot":"Y72","point":"M02","min":"20.005","max":"20.025","value":"20.014","copy":"20.014","report":"20.014","event":"20.014","source":"E9002","independent":true,"unit":"mm","time":402,"cal":true,"gauge":"G2","part":"P-018"},{"lot":"Y72","point":"M03","min":"20.005","max":"20.025","value":"20.017","copy":"20.017","report":"20.017","event":"20.017","source":"E9003","independent":true,"unit":"mm","time":403,"cal":true,"gauge":"G2","part":"P-019"},{"lot":"Y72","point":"M04","min":"20.005","max":"20.025","value":"20.010","copy":"20.010","report":"20.010","event":"20.010","source":"E9004","independent":true,"unit":"mm","time":404,"cal":true,"gauge":"G2","part":"P-020"},{"lot":"Y72","point":"M05","min":"20.005","max":"20.025","value":"20.013","copy":"20.013","report":"20.013","event":"20.013","source":"E9005","independent":true,"unit":"mm","time":405,"cal":true,"gauge":"G6","part":"P-021"},{"lot":"Y72","point":"M06","min":"20.005","max":"20.025","value":"20.016","copy":"20.016","report":"20.016","event":"20.016","source":"E9006","independent":true,"unit":"mm","time":406,"cal":true,"gauge":"G2","part":"P-022"},{"lot":"Y72","point":"M07","min":"20.005","max":"20.025","value":"20.019","copy":"20.019","report":"20.019","event":"20.019","source":"E9007","independent":true,"unit":"mm","time":407,"cal":true,"gauge":"G2","part":"P-023"},{"lot":"Y72","point":"M08","min":"20.005","max":"20.025","value":"20.012","copy":"20.012","report":"20.012","event":"20.012","source":"E9008","independent":true,"unit":"mm","time":408,"cal":true,"gauge":"G2","part":"P-024"},{"lot":"Y71","point":"M09","min":"20.005","max":"20.025","value":"20.015","copy":"20.015","report":"20.015","event":"20.015","source":"E9009","independent":true,"unit":"mm","time":409,"cal":true,"gauge":"G6","part":"P-025"},{"lot":"Y71","point":"M10","min":"20.005","max":"20.025","value":"20.018","copy":"20.018","report":"20.018","event":"20.018","source":"E9010","independent":true,"unit":"mm","time":410,"cal":true,"gauge":"G2","part":"P-026"},{"lot":"Y71","point":"M11","min":"20.005","max":"20.025","value":"20.011","copy":"20.011","report":"20.011","event":"20.011","source":"E9011","independent":true,"unit":"mm","time":411,"cal":true,"gauge":"G2","part":"P-027"},{"lot":"Y71","point":"M12","min":"20.005","max":"20.025","value":"20.014","copy":"20.014","report":"20.014","event":"20.014","source":"E9012","independent":true,"unit":"mm","time":412,"cal":true,"gauge":"G2","part":"P-028"},{"lot":"Y71","point":"M13","min":"20.005","max":"20.025","value":"20.017","copy":"20.017","report":"20.017","event":"20.017","source":"E9013","independent":true,"unit":"mm","time":413,"cal":true,"gauge":"G6","part":"P-029"},{"lot":"Y71","point":"M14","min":"20.005","max":"20.025","value":"20.010","copy":"20.010","report":"20.010","event":"20.010","source":"E9014","independent":true,"unit":"mm","time":414,"cal":true,"gauge":"G2","part":"P-030"},{"lot":"Y71","point":"M15","min":"20.005","max":"20.025","value":"20.013","copy":"20.013","report":"20.013","event":"20.013","source":"E9015","independent":true,"unit":"mm","time":415,"cal":true,"gauge":"G2","part":"P-031"},{"lot":"Y71","point":"M16","min":"20.005","max":"20.025","value":"20.016","copy":"20.016","report":"20.016","event":"20.016","source":"E9016","independent":true,"unit":"mm","time":416,"cal":true,"gauge":"G2","part":"P-032"},{"lot":"Y70","point":"M17","min":"20.005","max":"20.025","value":"20.019","copy":"20.019","report":"20.019","event":"20.019","source":"E9017","independent":true,"unit":"mm","time":417,"cal":true,"gauge":"G6","part":"P-033"},{"lot":"Y70","point":"M18","min":"20.005","max":"20.025","value":"20.012","copy":"20.012","report":"20.012","event":"20.012","source":"E9018","independent":true,"unit":"mm","time":418,"cal":true,"gauge":"G2","part":"P-034"},{"lot":"Y70","point":"M19","min":"20.005","max":"20.025","value":"20.015","copy":"20.015","report":"20.015","event":"20.015","source":"E9019","independent":true,"unit":"mm","time":419,"cal":true,"gauge":"G2","part":"P-035"},{"lot":"Y70","point":"M20","min":"20.005","max":"20.025","value":"20.018","copy":"20.018","report":"20.018","event":"20.018","source":"E9020","independent":true,"unit":"mm","time":420,"cal":true,"gauge":"G2","part":"P-036"},{"lot":"Y70","point":"M21","min":"20.005","max":"20.025","value":"20.011","copy":"20.011","report":"20.011","event":"20.011","source":"E9021","independent":true,"unit":"mm","time":421,"cal":true,"gauge":"G6","part":"P-037"},{"lot":"Y70","point":"M22","min":"20.005","max":"20.025","value":"20.014","copy":"20.014","report":"20.014","event":"20.014","source":"E9022","independent":true,"unit":"mm","time":422,"cal":true,"gauge":"G2","part":"P-038"},{"lot":"Y70","point":"M23","min":"20.005","max":"20.025","value":"20.017","copy":"20.017","report":"20.017","event":"20.017","source":"E9023","independent":true,"unit":"mm","time":423,"cal":true,"gauge":"G2","part":"P-039"},{"lot":"Y70","point":"M24","min":"20.005","max":"20.025","value":"20.010","copy":"20.010","report":"20.010","event":"20.010","source":"E9024","independent":true,"unit":"mm","time":424,"cal":true,"gauge":"G2","part":"P-040"}],"notes":[{"lot":"Y71","station":"精镗 02","part":"P-017","rev":"R7","text":"实物逐件入隔离区，库管核对登记并签收","seq":30,"role":"仓库","form":"原件","source":"F3-WO-177003"},{"lot":"Y72","station":"精镗 02","part":"P-017","rev":"R7","text":"实物已在客户处使用，暂未收到隔离确认。另一件已进隔离柜。","seq":20,"role":"仓库","form":"原件","source":"F1-WO-177003"},{"lot":"Y72","station":"精镗 02","part":"P-017","rev":"R7","text":"仅做系统冻结，实物尚未核对","seq":10,"role":"仓库","form":"原件","source":"F2-WO-177003"}],"alert":{"gauge":"G6","from":401,"to":420}},{"id":"YC-27-014","product":"光伏连接座","industry":"模拟工单","lot":"Y72","station":"精镗 02","part":"P-017","rev":"R8","kind":3,"rows":[{"lot":"Y72","point":"M01","min":"20.005","max":"20.025","value":"20.011","copy":"20.011","report":"20.011","event":"20.011","source":"E9001","independent":true,"unit":"mm","time":401,"cal":true,"gauge":"G6","part":"P-017"},{"lot":"Y72","point":"M02","min":"20.005","max":"20.025","value":"20.014","copy":"20.014","report":"20.014","event":"20.014","source":"E9002","independent":true,"unit":"mm","time":402,"cal":true,"gauge":"G2","part":"P-018"},{"lot":"Y72","point":"M03","min":"20.005","max":"20.025","value":"20.017","copy":"20.017","report":"20.017","event":"20.017","source":"E9003","independent":true,"unit":"mm","time":403,"cal":true,"gauge":"G2","part":"P-019"},{"lot":"Y72","point":"M04","min":"20.005","max":"20.025","value":"20.010","copy":"20.010","report":"20.010","event":"20.010","source":"E9004","independent":true,"unit":"mm","time":404,"cal":true,"gauge":"G2","part":"P-020"},{"lot":"Y72","point":"M05","min":"20.005","max":"20.025","value":"20.013","copy":"20.013","report":"20.013","event":"20.013","source":"E9005","independent":true,"unit":"mm","time":405,"cal":true,"gauge":"G6","part":"P-021"},{"lot":"Y72","point":"M06","min":"20.005","max":"20.025","value":"20.016","copy":"20.016","report":"20.016","event":"20.016","source":"E9006","independent":true,"unit":"mm","time":406,"cal":true,"gauge":"G2","part":"P-022"},{"lot":"Y72","point":"M07","min":"20.005","max":"20.025","value":"20.019","copy":"20.019","report":"20.019","event":"20.019","source":"E9007","independent":true,"unit":"mm","time":407,"cal":true,"gauge":"G2","part":"P-023"},{"lot":"Y72","point":"M08","min":"20.005","max":"20.025","value":"20.012","copy":"20.012","report":"20.012","event":"20.012","source":"E9008","independent":true,"unit":"mm","time":408,"cal":true,"gauge":"G2","part":"P-024"},{"lot":"Y71","point":"M09","min":"20.005","max":"20.025","value":"20.015","copy":"20.015","report":"20.015","event":"20.015","source":"E9009","independent":true,"unit":"mm","time":409,"cal":true,"gauge":"G6","part":"P-025"},{"lot":"Y71","point":"M10","min":"20.005","max":"20.025","value":"20.018","copy":"20.018","report":"20.018","event":"20.018","source":"E9010","independent":true,"unit":"mm","time":410,"cal":true,"gauge":"G2","part":"P-026"},{"lot":"Y71","point":"M11","min":"20.005","max":"20.025","value":"20.011","copy":"20.011","report":"20.011","event":"20.011","source":"E9011","independent":true,"unit":"mm","time":411,"cal":true,"gauge":"G2","part":"P-027"},{"lot":"Y71","point":"M12","min":"20.005","max":"20.025","value":"20.014","copy":"20.014","report":"20.014","event":"20.014","source":"E9012","independent":true,"unit":"mm","time":412,"cal":true,"gauge":"G2","part":"P-028"},{"lot":"Y71","point":"M13","min":"20.005","max":"20.025","value":"20.017","copy":"20.017","report":"20.017","event":"20.017","source":"E9013","independent":true,"unit":"mm","time":413,"cal":true,"gauge":"G6","part":"P-029"},{"lot":"Y71","point":"M14","min":"20.005","max":"20.025","value":"20.010","copy":"20.010","report":"20.010","event":"20.010","source":"E9014","independent":true,"unit":"mm","time":414,"cal":true,"gauge":"G2","part":"P-030"},{"lot":"Y71","point":"M15","min":"20.005","max":"20.025","value":"20.013","copy":"20.013","report":"20.013","event":"20.013","source":"E9015","independent":true,"unit":"mm","time":415,"cal":true,"gauge":"G2","part":"P-031"},{"lot":"Y71","point":"M16","min":"20.005","max":"20.025","value":"20.016","copy":"20.016","report":"20.016","event":"20.016","source":"E9016","independent":true,"unit":"mm","time":416,"cal":true,"gauge":"G2","part":"P-032"},{"lot":"Y70","point":"M17","min":"20.005","max":"20.025","value":"20.019","copy":"20.019","report":"20.019","event":"20.019","source":"E9017","independent":true,"unit":"mm","time":417,"cal":true,"gauge":"G6","part":"P-033"},{"lot":"Y70","point":"M18","min":"20.005","max":"20.025","value":"20.012","copy":"20.012","report":"20.012","event":"20.012","source":"E9018","independent":true,"unit":"mm","time":418,"cal":true,"gauge":"G2","part":"P-034"},{"lot":"Y70","point":"M19","min":"20.005","max":"20.025","value":"20.015","copy":"20.015","report":"20.015","event":"20.015","source":"E9019","independent":true,"unit":"mm","time":419,"cal":true,"gauge":"G2","part":"P-035"},{"lot":"Y70","point":"M20","min":"20.005","max":"20.025","value":"20.018","copy":"20.018","report":"20.018","event":"20.018","source":"E9020","independent":true,"unit":"mm","time":420,"cal":true,"gauge":"G2","part":"P-036"},{"lot":"Y70","point":"M21","min":"20.005","max":"20.025","value":"20.011","copy":"20.011","report":"20.011","event":"20.011","source":"E9021","independent":true,"unit":"mm","time":421,"cal":true,"gauge":"G6","part":"P-037"},{"lot":"Y70","point":"M22","min":"20.005","max":"20.025","value":"20.014","copy":"20.014","report":"20.014","event":"20.014","source":"E9022","independent":true,"unit":"mm","time":422,"cal":true,"gauge":"G2","part":"P-038"},{"lot":"Y70","point":"M23","min":"20.005","max":"20.025","value":"20.017","copy":"20.017","report":"20.017","event":"20.017","source":"E9023","independent":true,"unit":"mm","time":423,"cal":true,"gauge":"G2","part":"P-039"},{"lot":"Y70","point":"M24","min":"20.005","max":"20.025","value":"20.010","copy":"20.010","report":"20.010","event":"20.010","source":"E9024","independent":true,"unit":"mm","time":424,"cal":true,"gauge":"G2","part":"P-040"}],"notes":[{"lot":"Y71","station":"精镗 02","part":"P-017","rev":"R8","text":"客户已撤回让步签名","seq":30,"role":"客户","form":"原件","source":"F3-WO-177004"},{"lot":"Y72","station":"精镗 02","part":"P-017","rev":"R8","text":"客户书面批准全批无条件让步","seq":10,"role":"客户","form":"原件","source":"F2-WO-177004"},{"lot":"Y72","station":"精镗 02","part":"P-017","rev":"R8","text":"客户书面批准全批无条件让步。","seq":20,"role":"客户","form":"原件","source":"F1-WO-177004"}]}];
+/* Additional display and report safeguards. Does not change frozen A/B/C benchmark outputs. */
+function applyScope(o,x,Q){
+  const flag=(row,reason)=>{x.flags.push({row,reason});if(!x.jobs.includes(reason))x.jobs.push(reason)};
+  const alarm=o.alert, norm=x=>typeof x==='string'?x.trim():'';
+  const validAlarm=!!alarm&&!!norm(alarm.gauge)&&Number.isSafeInteger(alarm.from)&&Number.isSafeInteger(alarm.to)&&alarm.from<=alarm.to;
+  x.trace.invalidAlarm=!!alarm&&!validAlarm;
+  x.jobs=x.jobs.filter(v=>!v.startsWith('复核量具影响批次'));
+  let src=new Map(),included=new Set(),unknown=new Set();
+  for(const line of x.lines){
+    const k=line.i,r=o.rows[k-1],id=r.source;
+    if(typeof id!=='string'||!id.trim()||typeof r.point!=='string'||!r.point.trim()){
+      flag(k,'原始记录缺少测点或采集编号');line.error=true;
+    }else if(src.has(id.trim())){
+      x.lines[src.get(id.trim())-1].error=true;line.error=true;flag(k,'重复采集编号，回查全部同源行')
+    }else src.set(id.trim(),k);
+    if(r.repeat!=null&&r.repeat!==''){
+      const a=Q.um(r.repeat,r.repeatUnit||r.unit||'mm');
+      if(a===null||a<=line.lo||a>=line.hi){line.repeatBad=true;flag(k,'复测值精度不足或触限越限，调回复测原件')}
+    }
+    if(!alarm)continue;
+    if(!validAlarm){unknown.add(k);line.unresolved=true;if(k===1)flag(k,'量具或起止时间无效，暂不排除任何行');continue}
+    const gaugeKnown=typeof r.gauge==='string'&&!!r.gauge.trim();
+    if(gaugeKnown&&norm(r.gauge)!==norm(alarm.gauge))continue;
+    const timeKnown=Number.isSafeInteger(r.time);
+    if(timeKnown&&(r.time<alarm.from||r.time>alarm.to))continue;
+    if(!gaugeKnown||!timeKnown||!norm(r.lot)||!norm(r.part)){line.unresolved=true;unknown.add(k);flag(k,'量具、时间或批件信息不全，暂不能排除关联')}
+    else{line.linked=true;included.add(k)}
+  }
+  x.trace.gaugeRows=[...included];x.trace.unknownRows=[...unknown];
+  x.trace.priority=x.lines.filter(a=>a.error||a.limit||a.linked||a.unresolved||a.repeatBad).length;
+  x.trace.affectedParts=new Set(x.trace.gaugeRows.map(i=>JSON.stringify([norm(o.rows[i-1].lot),norm(o.rows[i-1].part)]))).size;
+  x.batches=[...new Set(x.trace.gaugeRows.map(i=>norm(o.rows[i-1].lot)))];
+  if(x.batches.length)x.jobs.push('复核量具影响批次 '+x.batches.join('、'));
+  if(x.lines.some(l=>l.error))x.code[1]=1;
+  if(x.trace.priority)x.jobs=x.jobs.filter(s=>s!=='由有权限人员确认原件与处置范围');
+  return x
+}
+if(typeof module!=='undefined')module.exports=applyScope;
+/* 10,000 unique acquisition events, 3 readings per part, interleaved lines. */
+function volumeExample(base){
+ const o=structuredClone(base),row=o.rows[0];
+ o.rows=Array.from({length:10000},(_,j)=>{
+  const part=Math.floor(j/3),lot='Y'+(72-Math.floor(part/14));
+  const gauge=part%8===0||part%8===3?'G6':'G'+(part%4+1);
+  const value=(20008+((part*7+j)%14))/1000;
+  return {...row,point:'M0'+(1+j%3),time:j+1,source:'EV'+(100000+j),lot:'L'+(2000+Math.floor(part/56)),gauge,part:'P-'+String(part+1).padStart(4,'0'),value,copy:value,report:value,event:value}
+ });
+ o.lot='L2000';o.part='P-0001';o.id='DEMO-10000';o.alert={gauge:'G6',from:1,to:504};
+ for(const n of o.notes){n.lot=n.seq===30?'L1999':o.lot;n.part=o.part}
+ return o
+}
+if(typeof module!=='undefined')module.exports=volumeExample;
+'use strict';
+const $=s=>document.getElementById(s),views=typeof document!=='undefined'?$('task'):null,N=['表格组','辅助组'];
+let rounds=1,role,seq,data,start,clock,rows=[],assisted=false,used=false;
+function saveAs(name,data){
+ const link=document.createElement('a');
+ link.download=name;link.href=URL.createObjectURL(new Blob([data],{type:name.endsWith('csv')?'text/csv;charset=utf-8':'application/json'}));link.click();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
+}
+function work(seed){
+ let z=seed+10564;
+ function rand(n){z=(Math.imul(z,1664525)+1013904223)>>>0;return z%n}
+ const g='G'+(rand(6)+1),from=(rand(900)+12)*8+1,to=from+503;
+ const o=(typeof module!=='undefined'?require('./scale.js')(require('./samples.json')[2]):volumeExample(SAMPLES[2]));o.alert={gauge:g,from,to};o.id='LAB-'+seed;
+ for(const [i,r]of o.rows.entries()){
+   const part=Math.floor(i/3);r.lot='L'+(2000+seed*4+Math.floor(part/56));r.part='P'+(1000+part);
+   r.gauge='G'+(1+((Math.imul(part,1597)+Math.floor(part/7)+seed)%6));
+   r.time=i+1;
+ }
+ for(let i=9999;i>0;i--){let j=rand(i+1);[o.rows[i],o.rows[j]]=[o.rows[j],o.rows[i]]}
+ return o
+}
+function reference(o){
+ const x=o.rows.filter(r=>r.gauge===o.alert.gauge&&r.time>=o.alert.from&&r.time<=o.alert.to);
+ return {rows:x.length,parts:[...new Set(x.map(r=>r.lot+'/'+r.part))].sort(),batches:[...new Set(x.map(r=>r.lot))].sort()}
+}
+function startScreen(){
+ views.innerHTML='<label>参与者身份<select id="role"><option>普通使用者</option><option>质量工程师</option><option>检验员</option><option>开发者自测</option></select></label><label>匿名顺序号（1 到 999）<input type="number" min="1" max="999" value="1" id="seq"></label><label>长度<select id="runs"><option value="1">体验 · 1 对</option><option value="6">完整试点 · 6 对</option></select></label><p>奇数先用表格，偶数先用辅助。每两位相邻参与者使用相同的两组题，工具顺序互换。</p><button class="active" id="begin">开始第一单并计时</button>';
+ $('begin').onclick=()=>{role=$('role').value;rounds=+$('runs').value;seq=+$('seq').value;if(!Number.isInteger(seq)||seq<1||seq>999)return;begin()}
+}
+function begin(){
+ assisted=(seq+rows.length+Math.floor(rows.length/2))%2===0;used=false;
+ data=work(1000+Math.floor((seq-1)/2)*12+rows.length);
+ const a=data.alert;
+ views.innerHTML='<h2>第 '+(rows.length+1)+' 单　'+N[+assisted]+'</h2><output id="elapsed"></output><p>筛选量具 <b>'+a.gauge+'</b>，测量时序 <b>'+a.from+' 至 '+a.to+'</b>，包含端点。核对同一批次中的重复测量，每件只列一次。</p><button id="csv">下载本单 CSV</button>'+(assisted?'<button id="aid">使用本地追溯</button>':'')+'<div id="result"></div><label>命中测量行数<input type="number" min="0" max="10000" id="count"></label><label>待查清单，每行一对批次和件号，可直接粘贴 Excel 两列<textarea id="list" placeholder="L1234　P5678"></textarea></label><label><input type="checkbox" id="interrupted"> 过程中出现中断或其他影响</label><label>额外复核与交接时间（秒，未计入本页计时的部分）<input type="number" min="0" max="7200" value="0" id="extraTime"></label><label>返工次数<input type="number" min="0" max="100" value="0" id="redo"></label><p id="warn"></p><button id="done" class="active">确认清单，结束计时</button>';
+ start=Date.now();clock=setInterval(()=>{$('elapsed').textContent='已用 '+Math.floor((Date.now()-start)/1000)+' 秒'},500);
+ $('csv').onclick=()=>saveAs(data.id+'.csv','\ufeff批次,件号,量具,测量时序,事件,测点,测量毫米\r\n'+data.rows.map(r=>[r.lot,r.part,r.gauge,r.time,r.source,r.point,r.event].join(',')).join('\r\n'));
+ if(assisted)$('aid').onclick=()=>{
+    used=true;
+    const r=applyScope(data,QC21.inspect(data),QC21),ls=[...new Set(r.trace.gaugeRows.map(i=>data.rows[i-1].lot+'\t'+data.rows[i-1].part))].sort();
+    $('result').innerHTML='<aside>命中 '+r.trace.priority+' 行，共 '+ls.length+' 件。请复核后确认。</aside>';
+    $('count').value=r.trace.priority;$('list').value=ls.join('\n')
+ };
+ $('done').onclick=()=>{
+   const raw=$('list').value.toUpperCase().trim().split(/\r?\n/).map(s=>s.trim().split(/[\s,/，]+/).join('/'));
+   if(!$('count').value||raw.some(s=>!/^L\d+\/P\d+$/.test(s))){$('warn').textContent='请填写行数和两列清单，仅使用模拟编号。';return}
+   const handoffSeconds=+$('extraTime').value,rework=+$('redo').value;if(!Number.isSafeInteger(rework)||rework<0||rework>100||!Number.isFinite(handoffSeconds)||handoffSeconds<0||handoffSeconds>7200)return;const elapsed=Math.max(0,(Date.now()-start)/1000),seconds=elapsed+handoffSeconds;clearInterval(clock);
+   const g=reference(data),missed=g.parts.filter(p=>!raw.includes(p)),extra=raw.filter(p=>!g.parts.includes(p));
+   rows.push({role,seq,elapsed,handoffSeconds,rework,pair:1+Math.floor(rows.length/2),order:rows.length+1,group:N[+assisted],used,caseId:data.id,seconds,interrupted:$('interrupted').checked,count:+$('count').value,correctCount:g.rows,missed,extra,duplicates:raw.length-new Set(raw).size,response:raw,expected:g.parts});
+   const second=rows.length===2*rounds;
+   views.innerHTML='<h2>'+(second?'本组已记录':'本单已记录')+'</h2><p>本单用时 '+seconds.toFixed(1)+' 秒。</p>'+(second?'<p>记录仅适用于本人的这次模拟任务，不等同于工厂节时。应结合准确性、工具顺序和多位参与者的结果评估。</p><pre id="scores"></pre>':'<button id="second">开始下一单并计时</button>')+'<button id="log">下载本机匿名记录</button>';
+   if(!second)$('second').onclick=begin;else $('scores').textContent=rows.map(x=>x.group+'　'+x.seconds.toFixed(1)+' 秒　漏列 '+x.missed.length+' 件，误列 '+x.extra.length+' 件，重复 '+x.duplicates+'，返工 '+x.rework+' 次，行数差 '+(x.count-x.correctCount)).join('\n');
+   $('log').onclick=()=>saveAs('QC22-timing-'+seq+'.json',JSON.stringify({study:'QC22-cross-over',rounds,rows},null,2))
+ }
+}
+if(typeof module!=='undefined')module.exports={work,reference};else startScreen();</script></body></html>
