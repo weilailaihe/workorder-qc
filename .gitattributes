@@ -71,3 +71,6 @@
 # Reproduce v21 evidence commitments and offline bundle hashes byte-for-byte.
 /docs/v21/** -text
 /v21/** -text
+
+/docs/v22/** -text
+/v22/** -text
