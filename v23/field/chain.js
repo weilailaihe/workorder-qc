@@ -61,6 +61,7 @@ function analyze(d){
    if(why.length)p.focus.push(event);
    raw.push(event)
  }
+ const unitRows=facts.lines.filter(l=>l.unitMissing).map(l=>l.i),unresolved=[...new Set([...doubts,...unitRows])];
  const items=[],counts=Object.fromEntries(locations.map(x=>[x,0]));
  for(let p of parts.values()){
    if(!p.focus.length){excluded.push(p);continue}
@@ -75,7 +76,7 @@ function analyze(d){
    counts[p.place]++;items.push(p)
  }
  const orphan=[...rows.keys()].filter(id=>!parts.has(id));
- return {doc,items,excluded,exception,counts,hits,doubts,orphan,approved:false}
+ return {doc,items,excluded,exception,counts,hits,doubts,unitRows,unresolved,orphan,approved:false}
 }
 function compare(a,b){
  const old=new Map(a.items.map(p=>[p.id,p])),next=new Map(b.items.map(p=>[p.id,p]));
@@ -210,7 +211,7 @@ function csv(s){
 }
 function report(s){
  let t=tasks(s),a=s.a;
- return ['8D 协作草稿 · '+a.doc.id+' · 第 '+(s.series.length+1)+' 版','D1 责任分工见任务表，已分派 '+t.filter(a=>a.owner).length+'/'+t.length,'D2 问题界定：'+a.hits.length+' 行关联，另有 '+a.doubts.length+' 行不能排除，'+a.exception.length+' 行无批件，'+a.orphan.length+' 组孤立凭证','D3 遏制：'+Object.entries(a.counts).map(([l,n])=>l+' '+n).join('，')+'。追查 '+a.items.length+' 件，隔离执行需另核。','D4 追查量具和工位，根因待验证','D5 纠正措施待工艺确认','D6 已补证 '+t.filter(z=>z.status==='已补证').length+'/'+t.length+'，重开 '+t.filter(z=>z.status==='重开').length+'，逾期 '+t.filter(z=>z.late).length,'D7 本次范围变化 '+s.last.length+' 件，移出仍需人工确认','D8 仅记录，不放行、不结案。'].join('\n\n')
+ return ['8D 协作草稿 · '+a.doc.id+' · 第 '+(s.series.length+1)+' 版','D1 责任分工见任务表，已分派 '+t.filter(a=>a.owner).length+'/'+t.length,'D2 问题界定：'+a.hits.length+' 行关联，另有 '+a.unresolved.length+' 行不能排除（含单位待核 '+a.unitRows.length+' 行），'+a.exception.length+' 行无批件，'+a.orphan.length+' 组孤立凭证','D3 遏制：'+Object.entries(a.counts).map(([l,n])=>l+' '+n).join('，')+'。追查 '+a.items.length+' 件，隔离执行需另核。','D4 追查量具和工位，根因待验证','D5 纠正措施待工艺确认','D6 已补证 '+t.filter(z=>z.status==='已补证').length+'/'+t.length+'，重开 '+t.filter(z=>z.status==='重开').length+'，逾期 '+t.filter(z=>z.late).length,'D7 本次范围变化 '+s.last.length+' 件，移出仍需人工确认','D8 仅记录，不放行、不结案。'].join('\n\n')
 }
 function demo(base){
  let s=initial(fixture(base));

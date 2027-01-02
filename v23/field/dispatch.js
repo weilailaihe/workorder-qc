@@ -6,11 +6,11 @@ function saveAs(name,text){let l=document.createElement('a');l.href=URL.createOb
 let state=Chain.demo(sample),active=0,role='全部岗位',progress='全部进度',place='所有去向',pageNo=0,staged=null,simulation=true;
 let filtered,shown,choice=0,dirty=false,epoch=0,request=0,shownId=null;
 const allow=()=>!dirty||window.confirm('当前进度尚未导出。确定放弃并切换？选取消可先保存含历史的交接包。');
-function touch(){epoch++;dirty=true}
+function touch(){epoch++;dirty=true;el('sendCard').hidden=el('verifySaved').hidden=true}
 function swap(next,sim){
  Chain.packet(next);
  if(!allow())return;
- epoch++;dirty=false;state=next;simulation=sim;active=pageNo=choice=0;place='所有去向';role='全部岗位';progress='全部进度';el('queryPart').value='';el('owner').value=el('due').value='';draw()
+ epoch++;dirty=false;state=next;simulation=sim;active=pageNo=choice=0;place='所有去向';role='全部岗位';progress='全部进度';el('queryPart').value='';el('sendCard').hidden=el('verifySaved').hidden=true;el('owner').value=el('due').value='';draw();return true
 }
 window.addEventListener('beforeunload',ev=>{if(dirty){ev.preventDefault();ev.returnValue=''}});
 function compareText(view){
@@ -22,8 +22,8 @@ async function download(){
  try{
    const raw=await Handoff.wrap(state);
    if(epoch!==token)throw Error('记录已变化，请重新保存');
-   saveAs('QC23-交接.json',raw);dirty=false;
-   el('note').textContent='已发起下载，'+(new TextEncoder().encode(raw).length/1e6).toFixed(2)+' MB。请在切换前确认文件已保存。'
+   saveAs('QC23-交接.json',raw);el('sendCard').hidden=el('verifySaved').hidden=false;el('sendNotes').textContent=Shift.statement(state,JSON.parse(raw).checksum);
+   el('note').textContent='已发起下载，'+(new TextEncoder().encode(raw).length/1e6).toFixed(2)+' MB。可选回刚下载的文件核对，完成前仍保留退出提醒。'
  }catch(x){el('note').textContent=x.message}finally{el('json').disabled=false}
 }
 const run=fn=>{try{el('note').textContent='';fn()}catch(x){el('note').textContent=x.message}};
@@ -40,7 +40,7 @@ function draw(){
  const pending=a.items.filter(x=>x.blocked),late=t.filter(x=>x.late);
  el('attention').innerHTML='<div class="'+(pending.length?'urgent':'ticket')+'">主管补证受阻 '+pending.length+' 件 · 逾期 '+late.length+' 项　'+(pending.length?'<button id="focus" class="compact">查看第一件受阻工件</button>':'仍需由授权人员签认')+'</div>';
  el('places').innerHTML=Object.entries(a.counts).map(([l,n],i)=>'<button data-loc="'+i+'" style="--place-color:'+palette[i]+'" class="'+(l===place?'primary':'')+'">'+l+'　<b>'+n+'</b></button>').join('');
- el('status').textContent=a.doc.rows.length+' 行中 '+a.doubts.length+' 行不能排除。缺批件号 '+a.exception.length+' 行，孤立凭证组 '+a.orphan.length+'。未触发追查 '+a.excluded.length+' 件。';
+ el('status').textContent=a.doc.rows.length+' 行中 '+a.unresolved.length+' 行不能排除，其中单位待核 '+a.unitRows.length+' 行。缺批件号 '+a.exception.length+' 行，孤立凭证组 '+a.orphan.length+'。未触发追查 '+a.excluded.length+' 件。';
  el('summary').innerHTML=rev?'<b>本次变更涉及 '+state.last.length+' 件，重开 '+state.series.at(-1).reopened+' 项</b>　其余记录按依赖保留。移出追查仍需人工确认。<details open><summary>查看新旧值和岗位</summary>'+diffText(state.last)+'</details>':'用右上角「试改一处原件」预览影响。去向不明的工件暂缓主管补证。';
  el('timeline').innerHTML=state.series.map((x,i)=>'<details><summary>第 '+(i+1)+' 版 → 第 '+(i+2)+' 版 · '+x.diff.length+' 件变化</summary>'+(x.intervals?'<p>区间 '+e(JSON.stringify(x.intervals[0]))+' → '+e(JSON.stringify(x.intervals[1]))+'</p>':'')+diffText(x.diff)+'</details>').join('')+'<p>显示每版前 30 件。完整原件与任务记录可下载。</p>';
  el('where').innerHTML=options(['所有去向',...Chain.locations],place);
@@ -64,7 +64,7 @@ function detail(){
  const a=state.a,p=a.items[active];
  shownId=p?.id??null;if(!p){el('detail').innerHTML='没有对应工件';return}
  let t=state.tasks.get(p.id);
- el('detail').innerHTML='<div class="row between"><h2>'+e(p.lot+' / '+p.part)+'</h2><span class="tag">'+p.scope+' · '+p.place+'</span></div><p>'+e(p.anomaly||p.sign)+'　'+['核对封存登记','请核实承运和拦截凭证','请核对签收及客户反馈','调回复验记录','先追查实物，暂缓主管补证'][Chain.locations.indexOf(p.place)]+'</p>'+table('原行 工位 采集值 原因',p.events.slice(0,20).map(x=>{const r=a.doc.rows[x.i-1];return [x.i,r.station,String(r.event)+' '+(r.eventUnit||r.unit),x.why]}))+'<h3>原件时间线</h3>'+table('序 表 状态 原件',p.history.slice(-24).map(y=>[y.seq,({stock:'库存',ship:'发运',return:'退货',repair:'返工',sign:'签批'})[y.table],y.state,y.id]))+'<h3>岗位与凭证</h3><select id="who">'+t.map((q,k)=>'<option value="'+k+'" '+(k===choice?'selected':shown.some(x=>x.id===p.id&&x.k===k)?'':'disabled')+'>'+Chain.roles[k]+' · '+e(q.status)+' · '+e(q.ref||'尚无引用')+'</option>').join('')+'</select><input id="receipt" placeholder="凭证编号或退回原因"><div class="row"><button id="done" class="primary">登记补证</button><button id="back">退回</button><button id="single">单件分派</button></div><small>分派使用左侧责任代号和期限。仅作本机记录，不代表授权签字。</small>';
+ el('detail').innerHTML='<div class="row between"><h2>'+e(p.lot+' / '+p.part)+'</h2><span class="tag">'+p.scope+' · '+p.place+'</span></div><p>'+e(p.anomaly||p.sign)+'　'+['核对封存登记','请核实承运和拦截凭证','请核对签收及客户反馈','调回复验记录','先追查实物，暂缓主管补证'][Chain.locations.indexOf(p.place)]+'</p>'+table('原行 工位 采集值 原因',p.events.slice(0,20).map(x=>{const r=a.doc.rows[x.i-1];return [x.i,r.station,String(r.event)+' '+(x.unitMissing?'单位待核':r.eventUnit||r.unit),x.why]}))+'<h3>原件时间线</h3>'+table('序 表 状态 原件',p.history.slice(-24).map(y=>[y.seq,({stock:'库存',ship:'发运',return:'退货',repair:'返工',sign:'签批'})[y.table],y.state,y.id]))+'<h3>岗位与凭证</h3><select id="who">'+t.map((q,k)=>'<option value="'+k+'" '+(k===choice?'selected':shown.some(x=>x.id===p.id&&x.k===k)?'':'disabled')+'>'+Chain.roles[k]+' · '+e(q.status)+' · '+e(q.ref||'尚无引用')+'</option>').join('')+'</select><input id="receipt" placeholder="凭证编号或退回原因"><div class="row"><button id="done" class="primary">登记补证</button><button id="back">退回</button><button id="single">单件分派</button></div><small>分派使用左侧责任代号和期限。仅作本机记录，不代表授权签字。</small>';
  el('who').onchange=ev=>{choice=Number(ev.target.value);el('receipt').value=''}
 }
 function preview(data){
@@ -97,6 +97,7 @@ document.addEventListener('click',ev=>run(()=>{
    case 'change':{let x=structuredClone(state.data),r=x.doc.rows[0];r.event=r.event==='20.004'?'20.008':'20.004';return preview(x)}
    case 'confirmGo':Chain.revise(state,staged);touch();el('queryPart').value='';el('confirm').close();active=0;progress='全部进度';role='全部岗位';place='所有去向';pageNo=0;break;
    case 'reset':return swap(Chain.demo(sample),true);
+   case 'pass':if(!el('sendCard').hidden)return saveAs('QC23-交班记录.txt',el('sendNotes').textContent);return;
    case 'prior':if(state.lastView)return saveAs('QC23-变更凭证.csv','\ufeff'+Handoff.csv(state.lastView));return;
    case 'prev':pageNo=Math.max(0,pageNo-1);break;
    case 'next':if((pageNo+1)*12<filtered.length)pageNo++;break;
@@ -121,21 +122,25 @@ async function importing(getNext){
    if(epoch!==token||op!==el('import').value)throw Error('操作中工单或导入方式已变化，请重新选择文件');
    el('note').textContent='';
    if(op==='diff')return preview(next);
-   swap(op==='resume'?next:Chain.initial(next),false)
+   if(swap(['resume','receive'].includes(op)?next:Chain.initial(next),false)){
+     if(op==='receive'){el('checkcode').value='';el('note').textContent='与交班记录版本一致。请回查分派人员与凭证，不代表授权签字。'}
+     if(op==='resume')el('note').textContent='本机恢复完成，未比对交班记录，可能是旧版本。'
+   }
  }catch(x){if(serial===request)el('note').textContent=x.message}
 }
 el('file').onchange=ev=>{
- const f=ev.target.files[0];if(!f)return;ev.target.value='';
+ const f=ev.target.files[0],tag=el('checkcode').value;if(!f)return;ev.target.value='';
  return importing(async op=>{
    if(f.size>96000000)throw Error('文件超过 96 MB');
    const x=JSON.parse((await f.text()).replace(/^\ufeff/,''));
+   if(op==='receive'){const q=await Shift.receive(x,tag);if(tag!==el('checkcode').value)throw Error('核对值已变化，请重新选择文件');return q}
    return op==='resume'?await Handoff.read(x):x
  })
 };
 el('csvIn').onchange=ev=>{
  const files=Array.from(ev.target.files),id=el('batchId').value;ev.target.value='';
  return importing(async op=>{
-   if(op==='resume')throw Error('恢复交接包只能选 JSON');
+   if(['resume','receive'].includes(op))throw Error('交接包只能选 JSON');
    if(files.length!==7||files.reduce((a,f)=>a+f.size,0)>64000000)throw Error('请选择完整七张表，合计不超过 64 MB');
    const raw=Object.fromEntries(await Promise.all(files.map(async f=>[f.name.toLowerCase().replace(/\.csv$/,''),await f.text()])));
    return Exchange.load(raw,id)
@@ -143,3 +148,41 @@ el('csvIn').onchange=ev=>{
 };
 el('queryPart').oninput=()=>{pageNo=0;draw()};
 draw();
+
+el('verifyLocal').onchange=async ev=>{
+ const file=ev.target.files[0];ev.target.value='';if(!file)return;
+ const when=epoch;
+ try{
+  if(file.size>96000000||file.size<50)throw Error('请选当前版本的交接文件');
+  const raw=await file.text();
+  if(await Handoff.wrap(state)!==raw||epoch!==when)throw Error('内容不是当前交接版本。请保留当前页并重新保存。');
+  dirty=false;el('verifySaved').hidden=true;el('room').textContent='本机文件与当前版本逐字节一致，可交接。';
+  el('note').textContent='文件核对成功，实际处置仍需核签。'
+ }catch(e){el('note').textContent=e.message}
+};
+
+let rehearsal=null,elapsed=0,actions=[];
+el('beginDrill').onclick=async()=>{
+ el('beginDrill').disabled=true;
+ try{
+  rehearsal=await Shift.drill(sample);actions=[];elapsed=performance.now();
+  el('drillNotice').textContent=rehearsal.statement;
+  el('wrongDrill').disabled=el('rightDrill').disabled=false;
+  el('exportDrill').disabled=true;el('outcome').textContent='准备完成，请先尝试 A 包。';
+ }catch(x){el('outcome').textContent=x.message}finally{el('beginDrill').disabled=false}
+};
+for(const [i,k]of ['wrongDrill','rightDrill'].entries())el(k).onclick=async()=>{
+ const now=rehearsal;if(!now)return;
+ let message,accepted=false;
+ try{
+   const trial=await Shift.receive(now.files[i],now.code);
+   const jobs=Chain.tasks(trial).filter(t=>t.status==='重开');
+   accepted=true;message='与交班记录相符。'+jobs[0].part+' 的 '+jobs.map(t=>t.role+' '+t.owner).join('、')+' 需重新核对。'
+ }catch(x){message=x.message}
+ if(now!==rehearsal)return;
+ actions.push({package:i?'B':'A',elapsedSeconds:+((performance.now()-elapsed)/1000).toFixed(2),accepted,message});
+ el('outcome').innerHTML=table('包 从开始算起 判断 核对说明',actions.slice(-6).map(r=>[r.package,r.elapsedSeconds+' 秒',r.accepted?'版本符合':'未接收',r.message]));
+ el('exportDrill').disabled=false
+};
+el('exportDrill').onclick=()=>saveAs('模拟接班记录.json',JSON.stringify({simulated:true,humanSavings:null,actions},null,2));
+if(typeof location!=='undefined'&&location.hash==='#drill'){el('drill').open=true;el('drill').scrollIntoView()}

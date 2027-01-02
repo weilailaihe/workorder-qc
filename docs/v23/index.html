@@ -419,6 +419,7 @@ const Flow=(()=>{
   const rows=lines.map((line,i)=>{
    const parts=line.split(',');if(parts.length!==fields.length)throw Error('第 '+(i+1)+' 行列数不符');
    const row=Object.fromEntries(fields.map((k,j)=>[k,cleanCell(parts[j])]));
+   for(const optional of ['eventUnit','repeatUnit'])if(row[optional]==='')delete row[optional];
    for(const key of ['cal','independent']){
     if(!/^(true|false)$/i.test(row[key]))throw Error('校准和独立来源需用 true 或 false 声明');
     row[key]=row[key].toLowerCase()==='true'
@@ -450,6 +451,7 @@ const Flow=(()=>{
    const map=new Map(),unknown=[];
    for(const x of r.lines){
       const i=x.i,row=o.rows[i-1],lot=trim(row.lot),part=trim(row.part);
+      if(x.unitMissing&&!x.unresolved&&lot&&part)unknown.push(i);
       if(x.unresolved||!lot||!part){unknown.push(i);continue}
       if(!(x.linked||x.limit||x.error||x.repeatBad))continue;
       const key=JSON.stringify([lot,part]);
