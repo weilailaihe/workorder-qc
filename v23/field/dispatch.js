@@ -123,7 +123,7 @@ async function importing(getNext){
    el('note').textContent='';
    if(op==='diff')return preview(next);
    if(swap(['resume','receive'].includes(op)?next:Chain.initial(next),false)){
-     if(op==='receive'){el('checkcode').value='';el('note').textContent='与交班记录版本一致。请回查分派人员与凭证，不代表授权签字。'}
+     if(op==='receive'){el('checkcode').value='';el('note').textContent='文件与所给记录一致。两者都旧也能匹配，请核对交班台账最新改派及签发人。'}
      if(op==='resume')el('note').textContent='本机恢复完成，未比对交班记录，可能是旧版本。'
    }
  }catch(x){if(serial===request)el('note').textContent=x.message}

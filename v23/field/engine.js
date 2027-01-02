@@ -23,6 +23,33 @@ function splitEvidence(text){
  add(raw.length);
  return segments
 }
+// A date, a renewal and an explicit lapse have different evidentiary force.
+// Consume scoped clauses only. The stored text, offsets and model quotes stay verbatim.
+function validity(text){
+ const clauses=text.normalize('NFKC').replace(/[\s\u200b-\u200d\ufeff]/gu,'').split(/[,。;!、\n]/u).filter(Boolean);
+ const events=[],unknown='有效期、适用凭证或续签状态不明确，核对当前有效原件';
+ let renewal=false,uncertain=false;
+ for(const c of clauses){
+   if(/^(?:旧版|上一版|历史|前次|邻批|上批|另一批|其他批|对照组)/u.test(c)&&!/(?:本函|本件|本批|现行|本次)/u.test(c))continue;
+   if(/续签|展期|续期|延期|延长|重签|补签|重新签|重新批|恢复效力|重新生效|换发|补发|替代/u.test(c))renewal=true;
+   const uncertainTime=/是否|可能|疑似|不确定|待核|不详|无法|不清|不知|未确认|待确认|据说|如果|一旦|假如|若|尚不能|将于|即将|快要|明日|明天|下周|下月|届时|以后|之后|之前|[?？]|并非未|并非没有|不是没|不能说/u.test(c);
+   const active=/(?:尚未|未曾|并未|没有|未)(?:过期|失效|到期|作废|期满)|仍(?:然)?有效|有效期内/u.test(c);
+   const rest=c.replace(/(?:尚未|未曾|并未|没有|未)(?:过期|失效|到期|作废|期满)/gu,'');
+   const ended=/过期|失效|到期|作废|期满|届满|逾期|有效期已过|超过有效期|超出有效期|不再有效|无效|效力终止/u.test(rest);
+   if(!active&&!ended&&!/有效期|有效[至到]|截止日期/u.test(c))continue;
+   if(uncertainTime||(!ended&&!active))uncertain=true;
+   if(active)events.push('active');
+   if(!ended)continue;
+   const other=/资质|培训|设备|校准|量具|检具|证书|其他|另[一份件批]|原函|旧函|上次|原先|曾经|不排除|否认|并非|不是|不得|不可|防止|避免|尚未|未曾|从未|并未|没有/u.test(rest);
+   const scheduled=/[年月日号周]|有效期至|(?:到期|过期|届满|失效|期满)[前后时]/u.test(rest)&&!/(?:已|即日|即刻|当即|即时|现在|现已|自今日起)/u.test(rest);
+   const doc=/函|凭证|本件|原件|签批|签字|签章|签名|签署|批复|批准|许可|授权|同意书|让步|有效期|回执|证明|文件|报告|本单/u.test(rest);
+   if(other||scheduled||!doc)uncertain=true;
+   events.push('ended');
+ }
+ if(uncertain||(events.includes('ended')&&(renewal||events.includes('active'))))return {state:'查',reason:unknown};
+ if(events.includes('ended'))return {state:'缺',reason:'当前凭证注明已过期或失效，请补交有效原件'};
+ return null
+}
 function blockers(text,kind){
  // Only veto an unambiguous event bound to the active scope. A second, unresolved
  // subject or competing source means review, not automatic negation.
@@ -36,6 +63,7 @@ function blockers(text,kind){
  const match=(kind===1&&/(?:质量主管|质量负责人|质保经理)(?:本人)?(?:已|明确|当场)?(?:拒签|拒绝签|撤销签|撤回签)/.test(s))||
   (kind===3&&/^(?:该(?:让步|批准|批复)|客户|客户已|随后|现已|后|现|已)*(?:撤销|撤回|作废|取消|失效|否决)(?:了|该|原|本次|批准|批复|让步|书面|许可|意见|单)*$/.test(last));
  if(match&&!/重签|补签|更正|重新|改为|替代|历史|一份|两份|原先|原来|后来又/.test(s))return out('缺','当前责任方明确拒绝或撤销');
+ const life=validity(text);if(life)return life;
  if(kind===2){
   const pair=s.replace(/，(?:质量部|检验员|检验岗|逐件|复[验检测]|已|全数|正式件)+，/g,'，').match(/(?:共|计|全批|整批|本批)?(\d{1,8})件(?:中|内|里|，|其中){1,3}(?:仅|只有|其中)?(\d{1,8})件(?:复[测检验])?(?:合格|通过)/);
   if(pair&&+pair[1]!==+pair[2]&&!/补[验检测]|重[验检测]|更正|替代|复核后|初[测检验]|首[测检验]/.test(s))return out(+pair[1]>+pair[2]?'缺':'查','复验合格件数与声明总数不一致');
@@ -64,7 +92,9 @@ function arbitrate(r,x,b){
 }
 function assess(text,kind){
  const parts=splitEvidence(text), kept=parts.filter(x=>x.tag==='当前'||x.tag==='相关');
- const current=kept.map(x=>x.quote).join('，');
+ const scoped=kept.map(x=>x.quote).join('，');
+ // Isolate negated expiry from the classifier's generic “未过” failure token.
+ const current=scoped.replace(/(?:尚未|未曾|并未|没有|未)(?:过期|失效|到期|作废|期满)/gu,'仍在有效期内');
  const positive=[
    /(隔离|受控|单独锁存|封存|专柜|隔离柜|隔离笼)/.test(current)&&/(签|点收|在库|逐件|清点|实物|核实|点验|点数|点清|核对|登记|回执)/.test(current),
    /主管|质量负责人|质保经理|质量经理/.test(current)&&/(签|落款|署名)/.test(current)&&/(有效|复验|验证|纠正|通过意见)/.test(current),
@@ -81,7 +111,7 @@ function assess(text,kind){
  const outside=/(外发|已发运|客户处|客户待用|客户工位|承运|(?<!实)物流|未追回|未截停|在路上|外协现场|对方已收货|外仓已|供方带离|外运|到货单|在途|已送至|已出厂|已装车|外流|客户现场仍)/.test(current);
  const conflict=/冲突|相互矛盾|互相矛盾|无法核实|不一致且|无法判断|各执一词|原件丢失|去向不明|去向不清|下落不明|待查原件|无记录可查/.test(current);
  const state=!current||conflict?'查':positive&&!disqualify?'齐':disqualify||outside?'缺':'查';
- const block=blockers(current,kind);
+ const block=blockers(scoped,kind);
  return {state:block?.state||state,block,kind,parts,kept,current,outside,positive:!!positive,negative:!!disqualify,reason:block?.reason||(state==='齐'?'关键词提示可能具备，需核实当前原件':conflict?'证据冲突，需查原件':disqualify?'原文含未执行、失效或范围限制':'直接依据不足'),approved:false}
 }
 function regression([type,i,k,at,text]){

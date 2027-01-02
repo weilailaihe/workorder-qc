@@ -25,7 +25,7 @@
 <div class="sheet body stack"><h2>七表导入与版本交接</h2><p id="status"></p><div class="row"><button id="json" class="primary">保存含历史的交接包</button><button id="raw">下载当前七表 JSON</button><button id="except">下载逐件纳入与排除依据</button></div>
 <p>测量记录、库存、发运、退货、返工、签批、校准区间合并为一份 JSON。按批号与序列号匹配，一件一号，流转序号递增。用“比较新版本”预览后再应用。首版全量，后续测量行存差异。最多 50 次变更，交接包限 96 MB。请保存后再切换，另起工单需重新分派核对。</p>
 <div class="row"><select aria-label="导入方式" id="import"><option value="diff">比较新版本</option><option value="new">单独导入七表</option><option value="resume">本机恢复交接包</option><option value="receive">接班核对版本</option></select><input type="text" id="checkcode" aria-label="粘贴交班核对值" placeholder="接班时粘贴完整核对值" style="min-width:205px"><input type="file" aria-label="选择文件" id="file" accept=".json"></div>
-<small>本机可编辑文件，恢复时回放操作并核对状态，不提供防篡改证明或人员认证。只处理脱敏材料。本机恢复仅核对文件内容，不能识别旧版。接班请选择「接班核对版本」，从独立渠道获取 64 位核对值后选择文件。不能鉴别发送方。</small><details><summary>按七个 CSV 文件导入</summary><p><a href="seven.zip" download>下载万行七表样例</a>，解压后保留 UTF-8 表头和文件名。一次选中 tests、alarms、stock、ship、return、repair、sign 七表。仅支持无引号、无字段内逗号、无公式的简单 CSV。首次选择「单独导入七表」，修改后选择「比较新版本」。</p><div class="row"><input id="batchId" aria-label="追溯工单编号" placeholder="追溯工单编号" value="CSV-01"><input type="file" id="csvIn" multiple accept=".csv" aria-label="一次选择七张表"></div></details><div id="sendCard" hidden><p id="sendNotes" style="overflow-wrap:anywhere;white-space:pre-line"></p><button id="pass">另存交班记录</button></div><div id="verifySaved" hidden><label>选回刚下载的交接文件核对。若已取消下载，请重新保存。<input type="file" id="verifyLocal" accept=".json"></label></div><p id="room" role="status"></p><div id="timeline"></div></div>
+<small>本机可编辑文件，恢复时回放操作并核对状态，不提供防篡改证明或人员认证。只处理脱敏材料。本机恢复仅核对文件内容，不能识别旧版。接班请选择「接班核对版本」，从交班台账另取最新的 64 位核对值。旧包和旧记录也能匹配，请向交班人核对最近一次改派。</small><details><summary>按七个 CSV 文件导入</summary><p><a href="seven.zip" download>下载万行七表样例</a>，解压后保留 UTF-8 表头和文件名。一次选中 tests、alarms、stock、ship、return、repair、sign 七表。仅支持无引号、无字段内逗号、无公式的简单 CSV。首次选择「单独导入七表」，修改后选择「比较新版本」。</p><div class="row"><input id="batchId" aria-label="追溯工单编号" placeholder="追溯工单编号" value="CSV-01"><input type="file" id="csvIn" multiple accept=".csv" aria-label="一次选择七张表"></div></details><div id="sendCard" hidden><p id="sendNotes" style="overflow-wrap:anywhere;white-space:pre-line"></p><button id="pass">另存交班记录</button></div><div id="verifySaved" hidden><label>选回刚下载的交接文件核对。若已取消下载，请重新保存。<input type="file" id="verifyLocal" accept=".json"></label></div><p id="room" role="status"></p><div id="timeline"></div></div>
 <div class="sheet body"><div class="row between"><h2>8D 复核草稿</h2><button id="md">下载当前草稿</button></div><p id="copy"></p></div></main>
 <dialog id="confirm"><div id="diff"></div><div id="compare"></div><div class="row"><button class="primary" id="confirmGo">应用变更并重开相关任务</button><form method="dialog"><button>取消</button></form></div></dialog><script>const sample={"id":"YC-27-011","product":"变速箱轴套","industry":"模拟工单","lot":"Y72","station":"精镗 02","part":"P-017","rev":"R9","kind":1,"rows":[{"lot":"Y72","point":"M01","min":"20.005","max":"20.025","value":"20.014","copy":"20.014","report":"20.014","event":"20.004","source":"E9001","independent":true,"unit":"mm","time":401,"cal":true,"gauge":"G6","part":"P-017"},{"lot":"Y72","point":"M02","min":"20.005","max":"20.025","value":"20.014","copy":"20.014","report":"20.014","event":"20.014","source":"E9002","independent":true,"unit":"mm","time":402,"cal":true,"gauge":"G2","part":"P-018"},{"lot":"Y72","point":"M03","min":"20.005","max":"20.025","value":"20.017","copy":"20.017","report":"20.017","event":"20.017","source":"E9003","independent":true,"unit":"mm","time":403,"cal":true,"gauge":"G2","part":"P-019"},{"lot":"Y72","point":"M04","min":"20.005","max":"20.025","value":"20.010","copy":"20.010","report":"20.010","event":"20.010","source":"E9004","independent":true,"unit":"mm","time":404,"cal":true,"gauge":"G2","part":"P-020"},{"lot":"Y72","point":"M05","min":"20.005","max":"20.025","value":"20.013","copy":"20.013","report":"20.013","event":"20.013","source":"E9005","independent":true,"unit":"mm","time":405,"cal":true,"gauge":"G6","part":"P-021"},{"lot":"Y72","point":"M06","min":"20.005","max":"20.025","value":"20.016","copy":"20.016","report":"20.016","event":"20.016","source":"E9006","independent":true,"unit":"mm","time":406,"cal":true,"gauge":"G2","part":"P-022"},{"lot":"Y72","point":"M07","min":"20.005","max":"20.025","value":"20.019","copy":"20.019","report":"20.019","event":"20.019","source":"E9007","independent":true,"unit":"mm","time":407,"cal":true,"gauge":"G2","part":"P-023"},{"lot":"Y72","point":"M08","min":"20.005","max":"20.025","value":"20.012","copy":"20.012","report":"20.012","event":"20.012","source":"E9008","independent":true,"unit":"mm","time":408,"cal":true,"gauge":"G2","part":"P-024"},{"lot":"Y71","point":"M09","min":"20.005","max":"20.025","value":"20.015","copy":"20.015","report":"20.015","event":"20.015","source":"E9009","independent":true,"unit":"mm","time":409,"cal":true,"gauge":"G6","part":"P-025"},{"lot":"Y71","point":"M10","min":"20.005","max":"20.025","value":"20.018","copy":"20.018","report":"20.018","event":"20.018","source":"E9010","independent":true,"unit":"mm","time":410,"cal":true,"gauge":"G2","part":"P-026"},{"lot":"Y71","point":"M11","min":"20.005","max":"20.025","value":"20.011","copy":"20.011","report":"20.011","event":"20.011","source":"E9011","independent":true,"unit":"mm","time":411,"cal":true,"gauge":"G2","part":"P-027"},{"lot":"Y71","point":"M12","min":"20.005","max":"20.025","value":"20.014","copy":"20.014","report":"20.014","event":"20.014","source":"E9012","independent":true,"unit":"mm","time":412,"cal":true,"gauge":"G2","part":"P-028"},{"lot":"Y71","point":"M13","min":"20.005","max":"20.025","value":"20.017","copy":"20.017","report":"20.017","event":"20.017","source":"E9013","independent":true,"unit":"mm","time":413,"cal":true,"gauge":"G6","part":"P-029"},{"lot":"Y71","point":"M14","min":"20.005","max":"20.025","value":"20.010","copy":"20.010","report":"20.010","event":"20.010","source":"E9014","independent":true,"unit":"mm","time":414,"cal":true,"gauge":"G2","part":"P-030"},{"lot":"Y71","point":"M15","min":"20.005","max":"20.025","value":"20.013","copy":"20.013","report":"20.013","event":"20.013","source":"E9015","independent":true,"unit":"mm","time":415,"cal":true,"gauge":"G2","part":"P-031"},{"lot":"Y71","point":"M16","min":"20.005","max":"20.025","value":"20.016","copy":"20.016","report":"20.016","event":"20.016","source":"E9016","independent":true,"unit":"mm","time":416,"cal":true,"gauge":"G2","part":"P-032"},{"lot":"Y70","point":"M17","min":"20.005","max":"20.025","value":"20.019","copy":"20.019","report":"20.019","event":"20.019","source":"E9017","independent":true,"unit":"mm","time":417,"cal":true,"gauge":"G6","part":"P-033"},{"lot":"Y70","point":"M18","min":"20.005","max":"20.025","value":"20.012","copy":"20.012","report":"20.012","event":"20.012","source":"E9018","independent":true,"unit":"mm","time":418,"cal":true,"gauge":"G2","part":"P-034"},{"lot":"Y70","point":"M19","min":"20.005","max":"20.025","value":"20.015","copy":"20.015","report":"20.015","event":"20.015","source":"E9019","independent":true,"unit":"mm","time":419,"cal":true,"gauge":"G2","part":"P-035"},{"lot":"Y70","point":"M20","min":"20.005","max":"20.025","value":"20.018","copy":"20.018","report":"20.018","event":"20.018","source":"E9020","independent":true,"unit":"mm","time":420,"cal":true,"gauge":"G2","part":"P-036"},{"lot":"Y70","point":"M21","min":"20.005","max":"20.025","value":"20.011","copy":"20.011","report":"20.011","event":"20.011","source":"E9021","independent":true,"unit":"mm","time":421,"cal":true,"gauge":"G6","part":"P-037"},{"lot":"Y70","point":"M22","min":"20.005","max":"20.025","value":"20.014","copy":"20.014","report":"20.014","event":"20.014","source":"E9022","independent":true,"unit":"mm","time":422,"cal":true,"gauge":"G2","part":"P-038"},{"lot":"Y70","point":"M23","min":"20.005","max":"20.025","value":"20.017","copy":"20.017","report":"20.017","event":"20.017","source":"E9023","independent":true,"unit":"mm","time":423,"cal":true,"gauge":"G2","part":"P-039"},{"lot":"Y70","point":"M24","min":"20.005","max":"20.025","value":"20.010","copy":"20.010","report":"20.010","event":"20.010","source":"E9024","independent":true,"unit":"mm","time":424,"cal":true,"gauge":"G2","part":"P-040"}],"notes":[{"lot":"Y71","station":"精镗 02","part":"P-017","rev":"R9","text":"质量主管撤回原有效性签名","seq":30,"role":"质量主管","form":"原件","source":"F3-WO-177001"},{"lot":"Y72","station":"精镗 02","part":"P-017","rev":"R9","text":"本次验证报告只有检验员签字，质量主管尚未确认。附件旧件，质量主管已签字确认上批措施有效。","seq":20,"role":"质量主管","form":"原件","source":"F1-WO-177001"},{"lot":"Y72","station":"精镗 02","part":"P-017","rev":"R9","text":"只有检验员签字，主管未签","seq":10,"role":"质量主管","form":"原件","source":"F2-WO-177001"}]};
 /* Shared offline kernel. Evidence first, no release/rejection authority. */
@@ -53,6 +53,33 @@ function splitEvidence(text){
  add(raw.length);
  return segments
 }
+// A date, a renewal and an explicit lapse have different evidentiary force.
+// Consume scoped clauses only. The stored text, offsets and model quotes stay verbatim.
+function validity(text){
+ const clauses=text.normalize('NFKC').replace(/[\s\u200b-\u200d\ufeff]/gu,'').split(/[,。;!、\n]/u).filter(Boolean);
+ const events=[],unknown='有效期、适用凭证或续签状态不明确，核对当前有效原件';
+ let renewal=false,uncertain=false;
+ for(const c of clauses){
+   if(/^(?:旧版|上一版|历史|前次|邻批|上批|另一批|其他批|对照组)/u.test(c)&&!/(?:本函|本件|本批|现行|本次)/u.test(c))continue;
+   if(/续签|展期|续期|延期|延长|重签|补签|重新签|重新批|恢复效力|重新生效|换发|补发|替代/u.test(c))renewal=true;
+   const uncertainTime=/是否|可能|疑似|不确定|待核|不详|无法|不清|不知|未确认|待确认|据说|如果|一旦|假如|若|尚不能|将于|即将|快要|明日|明天|下周|下月|届时|以后|之后|之前|[?？]|并非未|并非没有|不是没|不能说/u.test(c);
+   const active=/(?:尚未|未曾|并未|没有|未)(?:过期|失效|到期|作废|期满)|仍(?:然)?有效|有效期内/u.test(c);
+   const rest=c.replace(/(?:尚未|未曾|并未|没有|未)(?:过期|失效|到期|作废|期满)/gu,'');
+   const ended=/过期|失效|到期|作废|期满|届满|逾期|有效期已过|超过有效期|超出有效期|不再有效|无效|效力终止/u.test(rest);
+   if(!active&&!ended&&!/有效期|有效[至到]|截止日期/u.test(c))continue;
+   if(uncertainTime||(!ended&&!active))uncertain=true;
+   if(active)events.push('active');
+   if(!ended)continue;
+   const other=/资质|培训|设备|校准|量具|检具|证书|其他|另[一份件批]|原函|旧函|上次|原先|曾经|不排除|否认|并非|不是|不得|不可|防止|避免|尚未|未曾|从未|并未|没有/u.test(rest);
+   const scheduled=/[年月日号周]|有效期至|(?:到期|过期|届满|失效|期满)[前后时]/u.test(rest)&&!/(?:已|即日|即刻|当即|即时|现在|现已|自今日起)/u.test(rest);
+   const doc=/函|凭证|本件|原件|签批|签字|签章|签名|签署|批复|批准|许可|授权|同意书|让步|有效期|回执|证明|文件|报告|本单/u.test(rest);
+   if(other||scheduled||!doc)uncertain=true;
+   events.push('ended');
+ }
+ if(uncertain||(events.includes('ended')&&(renewal||events.includes('active'))))return {state:'查',reason:unknown};
+ if(events.includes('ended'))return {state:'缺',reason:'当前凭证注明已过期或失效，请补交有效原件'};
+ return null
+}
 function blockers(text,kind){
  // Only veto an unambiguous event bound to the active scope. A second, unresolved
  // subject or competing source means review, not automatic negation.
@@ -66,6 +93,7 @@ function blockers(text,kind){
  const match=(kind===1&&/(?:质量主管|质量负责人|质保经理)(?:本人)?(?:已|明确|当场)?(?:拒签|拒绝签|撤销签|撤回签)/.test(s))||
   (kind===3&&/^(?:该(?:让步|批准|批复)|客户|客户已|随后|现已|后|现|已)*(?:撤销|撤回|作废|取消|失效|否决)(?:了|该|原|本次|批准|批复|让步|书面|许可|意见|单)*$/.test(last));
  if(match&&!/重签|补签|更正|重新|改为|替代|历史|一份|两份|原先|原来|后来又/.test(s))return out('缺','当前责任方明确拒绝或撤销');
+ const life=validity(text);if(life)return life;
  if(kind===2){
   const pair=s.replace(/，(?:质量部|检验员|检验岗|逐件|复[验检测]|已|全数|正式件)+，/g,'，').match(/(?:共|计|全批|整批|本批)?(\d{1,8})件(?:中|内|里|，|其中){1,3}(?:仅|只有|其中)?(\d{1,8})件(?:复[测检验])?(?:合格|通过)/);
   if(pair&&+pair[1]!==+pair[2]&&!/补[验检测]|重[验检测]|更正|替代|复核后|初[测检验]|首[测检验]/.test(s))return out(+pair[1]>+pair[2]?'缺':'查','复验合格件数与声明总数不一致');
@@ -94,7 +122,9 @@ function arbitrate(r,x,b){
 }
 function assess(text,kind){
  const parts=splitEvidence(text), kept=parts.filter(x=>x.tag==='当前'||x.tag==='相关');
- const current=kept.map(x=>x.quote).join('，');
+ const scoped=kept.map(x=>x.quote).join('，');
+ // Isolate negated expiry from the classifier's generic “未过” failure token.
+ const current=scoped.replace(/(?:尚未|未曾|并未|没有|未)(?:过期|失效|到期|作废|期满)/gu,'仍在有效期内');
  const positive=[
    /(隔离|受控|单独锁存|封存|专柜|隔离柜|隔离笼)/.test(current)&&/(签|点收|在库|逐件|清点|实物|核实|点验|点数|点清|核对|登记|回执)/.test(current),
    /主管|质量负责人|质保经理|质量经理/.test(current)&&/(签|落款|署名)/.test(current)&&/(有效|复验|验证|纠正|通过意见)/.test(current),
@@ -111,7 +141,7 @@ function assess(text,kind){
  const outside=/(外发|已发运|客户处|客户待用|客户工位|承运|(?<!实)物流|未追回|未截停|在路上|外协现场|对方已收货|外仓已|供方带离|外运|到货单|在途|已送至|已出厂|已装车|外流|客户现场仍)/.test(current);
  const conflict=/冲突|相互矛盾|互相矛盾|无法核实|不一致且|无法判断|各执一词|原件丢失|去向不明|去向不清|下落不明|待查原件|无记录可查/.test(current);
  const state=!current||conflict?'查':positive&&!disqualify?'齐':disqualify||outside?'缺':'查';
- const block=blockers(current,kind);
+ const block=blockers(scoped,kind);
  return {state:block?.state||state,block,kind,parts,kept,current,outside,positive:!!positive,negative:!!disqualify,reason:block?.reason||(state==='齐'?'关键词提示可能具备，需核实当前原件':conflict?'证据冲突，需查原件':disqualify?'原文含未执行、失效或范围限制':'直接依据不足'),approved:false}
 }
 function regression([type,i,k,at,text]){
@@ -777,7 +807,7 @@ async function importing(getNext){
    el('note').textContent='';
    if(op==='diff')return preview(next);
    if(swap(['resume','receive'].includes(op)?next:Chain.initial(next),false)){
-     if(op==='receive'){el('checkcode').value='';el('note').textContent='与交班记录版本一致。请回查分派人员与凭证，不代表授权签字。'}
+     if(op==='receive'){el('checkcode').value='';el('note').textContent='文件与所给记录一致。两者都旧也能匹配，请核对交班台账最新改派及签发人。'}
      if(op==='resume')el('note').textContent='本机恢复完成，未比对交班记录，可能是旧版本。'
    }
  }catch(x){if(serial===request)el('note').textContent=x.message}

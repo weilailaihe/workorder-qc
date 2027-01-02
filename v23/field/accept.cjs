@@ -36,7 +36,36 @@ async function selection(){
   assert.ok(evalIn('state.a.items[active].blocked'));
   return 'search, role, reset, empty, page, impact, focus'
 }
+function validityChecks(){
+  const predict=require('./infer.cjs'),orders=require('./samples.json'),L=require('./language'),scope=require('./scope');
+  const weights=require('./weights.json'),lex=require('./lexicon.json');
+  const claim='客户已书面无条件批准全批让步';
+  let total=0;
+  function verify(text,expected,idx=3,modify=null){
+    const o=structuredClone(orders[idx]),n=o.notes.find(t=>['lot','part','station','rev'].every(k=>t[k]===o[k])&&t.form==='原件');
+    assert.ok(n);n.text=text;o.notes=[n];if(modify)modify(o);
+    const r=L.local(scope(o,Q.annotate(Q.inspect(o),weights),Q),lex);
+    const answer=['齐',text,'复核'],review=['1111',text];
+    const x=predict({order:o,answer,review});
+    assert.equal(r.selected.text,text);
+    assert.ok(r.selected.parts.every(p=>text.slice(p.start,p.end)===p.quote));
+    const got=[r.code,x.local,x.code,x.optional,Q.fuse(r,answer,['无反证',text]).code].map(c=>c[2]);
+    assert.ok(got.every(z=>z===expected),JSON.stringify({text,expected,got,why:r.localReason}));
+    assert.equal(r.approved,false);assert.equal(x.approved,false);total++;
+  }
+  for(const tail of ['本函已过期','本函即日起失效','现行授权书已经到期','此次让步许可不再有效','批准函自今日起作废','客户批复已超过有效期','授权书效力终止','本函已 过 期','该原件已届满']){
+    for(const sep of ['，','。','；'])verify(claim+sep+tail+'。','缺');
+  }
+  for(const tail of ['本函是否已过期？','本函明天到期','本函过期后须补签','不能确定本函是否失效','本函有效期至2028年1月1日','本函已过期，随后重新签批','本函已过期，现仍有效','校准证书已过期','本函并非没有过期','本函可能失效','本函即将到期','本函有效期不详','过期'])verify(claim+'。'+tail,'查');
+  for(const note of [claim,'旧版批复已过期。'+claim,'邻批的批复失效。'+claim,claim+'。本函尚未过期',claim+'。本函并未失效',claim+'。本函仍在有效期内'])verify(note,'齐');
+  for(const i of [0,1,2])verify('本次原件已过期。','缺',i);
+  for(const key of ['part','rev','station','lot','seq']){
+    verify(claim,'齐',3,o=>{const n=o.notes[0];o.notes.push({...n,source:'ALT',text:'本函已经过期',seq:n.seq+1,[key]:key==='seq'?n.seq-1:'other'})});
+  }
+  console.log('Document lifecycle checks passed',total);
+}
 async function run(){
+  validityChecks();
   const ui=await selection();
   const data=C.fixture(sample),tables=Object.fromEntries(Object.keys(X.headers).map(k=>[k,X.table(data,k)]));
   const csv=X.load(tables,'检查单位'),row=csv.doc.rows[3];assert.equal(row.source,'EV100003');
