@@ -1,0 +1,395 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>工单智检 · 返修复核台</title><style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f3;color:#1c252c;font:15px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif;--red:#aa1d2b;--muted:#646c73;--green:#046c54}button,input{font:inherit}button,a{cursor:pointer;color:inherit}a{text-decoration:none}button,.button{border:1px solid #d7dadd;background:white;padding:7px 14px;border-radius:6px;font-weight:600}button:hover,.button:hover{border-color:var(--red)}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #d17740;outline-offset:3px}button:disabled{opacity:.5;cursor:default}.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.between{justify-content:space-between}.wrap{width:min(1160px,94vw);margin:auto}.top{background:#fff;border-top:4px solid var(--red);border-bottom:1px solid #e1e1df}.top nav{min-height:68px}.brand{font-size:22px;letter-spacing:1px;font-weight:bold}.brand i{display:inline-grid;place-items:center;font-size:24px;color:white;background:var(--red);font-style:normal;border-radius:7px;width:36px;height:36px;vertical-align:middle;margin-right:9px}nav a{font-size:14px;padding:4px 7px}nav a:hover{text-decoration:underline}.mono,code,td{font-variant-numeric:tabular-nums}h1{font-size:clamp(25px,3.2vw,39px);line-height:1.35;margin:5px 0 10px}h2{font-size:22px;margin:0 0 12px}.head{margin:28px 0 20px}p{margin:6px 0}small,.dim{color:var(--muted);font-size:14px}.red{color:var(--red)}.green{color:var(--green)}.steps{display:grid;grid-template-columns:repeat(3,1fr);background:white;border-radius:10px;overflow:hidden;border:1px solid #e0e1df}.steps button{padding:14px 20px;text-align:left;border:0;border-bottom:4px solid transparent;border-radius:0}.steps button+button{border-left:1px solid #e8e8e5}.steps span{display:block;font-weight:400;color:#656b70;font-size:14px}.steps button[aria-selected=true]{border-bottom-color:var(--red);color:var(--red);background:#fff5f4}.pane{margin:18px 0;background:white;border-radius:12px;border:1px solid #e1e1df;padding:clamp(16px,2vw,28px)}.two{display:grid;grid-template-columns:1.4fr 1fr;gap:24px}.sub{background:#f6f6f3;border:1px solid #e7e7e5;padding:16px 20px;border-radius:7px}.warning{background:#fff2ef;border-left:4px solid var(--red);padding:12px 18px;border-radius:5px}.ok{background:#eaf6f0;border-color:var(--green)}.warning h3{margin:0;color:var(--red)}.ok h3{color:var(--green)}.action,button[aria-pressed=true]{background:var(--red);color:white;border-color:var(--red)}.actions{margin-top:20px}.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:6px;margin:16px 0}.piece{padding:8px 3px;text-align:center;background:#f5f7f6;border-radius:6px;font-size:14px;min-width:0;overflow-wrap:anywhere}.piece strong{display:block}.piece.bad{background:#ffedeb;color:var(--red);box-shadow:inset 0 0 0 1px #cc8990}.piece small{font-size:12px;color:inherit;display:block}.convert{font-size:32px;margin:8px 0 16px}.tools{display:flex;flex-wrap:wrap;gap:6px}.tools button{padding:6px 12px;font-size:14px}.scroll{overflow:auto;max-height:360px}table{width:100%;border-collapse:collapse;white-space:nowrap;text-align:left;font-size:14px}th,td{padding:9px 12px;border-bottom:1px solid #e0e0de}th{background:#f7f7f4;position:sticky;top:0}summary{cursor:pointer;font-weight:600;margin-top:16px}.line{border-top:1px solid #e0e1df;padding-top:14px;margin-top:14px}.tag{font-size:13px;color:#822434;background:#f7eceb;border:1px solid #ebd3d6;padding:4px 10px;border-radius:4px}.metric{font-size:23px;display:block}.quote{font-weight:bold;font-size:19px;line-height:1.6;margin:10px 0}.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.facts div{background:#f6f6f3;padding:8px 13px;border-radius:6px}footer{padding:0 0 28px}#msg{overflow-wrap:anywhere}.hide{display:none}
+@media(max-width:820px){.two{grid-template-columns:1fr;gap:14px}.grid{grid-template-columns:repeat(6,1fr)}.steps button{padding:9px 7px;font-size:14px}nav .row{gap:0}.top nav{padding:8px 0;gap:6px}.head{margin:18px 0 14px}.steps span{font-size:12px}.facts{grid-template-columns:1fr}.piece{font-size:13px}.steps{gap:0}.actions .action{width:100%}#status{font-size:13px}}
+@media print{body{background:#fff}button,nav a,.steps,.actions,.tools,footer,#inputBlock,summary{display:none!important}.pane{break-inside:avoid}.wrap{width:100%}}
+#paper18{display:none}#pairCat button[aria-pressed=true]{color:#fff;background:#962333;border-color:#962333}
+ @media print{@page{size:A4;margin:14mm}body:has(#paper18.valid)>:not(#paper18){display:none!important}#paper18.valid{display:block;font-size:10pt}#paper18 table{width:100%;min-width:0;table-layout:fixed}#paper18 h2{border-bottom:2px solid #992132;padding-bottom:10px}#paper18 th,#paper18 td{padding:5px;font-size:9pt;overflow-wrap:anywhere;white-space:normal}#paper18 tr{break-inside:avoid}#paper18 p{overflow-wrap:anywhere}#paper18 thead{display:table-header-group}}
+ </style></head><body>
+<div class="top"><nav class="wrap between row"><div class="brand"><i>✓</i>工单智检 <small>返修复核台</small></div><div class="row"><a href="experience16.html">首检原表 ↗</a><a href="trace17.html">8D 凭证 ↗</a><a href="#trials">对照结果 ↓</a></div></nav></div>
+<main class="wrap">
+<div class="head row between"><div><div class="dim" id="origin">模拟批次 L0618　/　工位 S04　/　图纸 V3</div><h1 id="title"></h1><p id="sub" class="dim"></p></div><span class="tag" id="status"></span></div>
+<div class="steps" role="tablist" aria-label="核对流程">
+<button id="s0" role="tab">01　首检复算<span>模型读数核对</span></button><button id="s1" role="tab">02　返修复测<span id="progress"></span></button><button id="s2" role="tab">03　8D 补证<span>生成复核清单</span></button></div>
+<section id="first" class="pane">
+<div class="two"><div><h2>首检单 016　·　测点 M01</h2><p id="raw" class="sub"></p>
+<div class="scroll"><table><thead><tr><th>复核方式</th><th>读数（mm）</th><th>结果</th></tr></thead><tbody id="prior"></tbody></table></div><p class="dim">原始模拟表和两次模型返回按历史回执回放。</p></div>
+<div class="sub"><b>下限 18.049 mm　·　上限 18.085 mm</b><div class="convert mono red">18.048 − 18.049</div><div class="warning"><h3>低于下限 1 μm</h3><p>常规模型与深度思考都读出了 18.048 mm。两者给出的判定不同。复算确认越限，建议隔离复测。</p></div><p class="dim">程序只能核算输入的数值。读数与原件是否一致，仍要独立核对。</p></div></div>
+<div class="actions row between"><small>后续返修批次为演示续例，和首检回执分开记录。</small><div class="row"><button id="demoCopy18">如果两次都读错了？</button><button class="action" id="toParts">追查返修件 →</button></div></div></section>
+<section id="parts" class="pane" hidden>
+<div class="tools" id="tools"></div><div class="grid" id="grid"></div>
+<div class="warning" role="status" id="verdict"><h3 id="finding"></h3><p id="why"></p><small id="dualInfo"></small></div>
+<div class="row actions" id="shift"><button id="less">−1 μm</button><strong class="mono" id="readout"></strong><button id="more">+1 μm</button></div>
+<details><summary>逐件对照原始记录</summary><div class="scroll"><table><thead><tr><th>件号</th><th>测点</th><th>原始凭证</th><th>台账 mm</th><th>仪器 mm</th><th>要求 mm</th><th>结果</th></tr></thead><tbody id="rows"></tbody></table></div></details>
+<details id="roweditor"><summary>粘贴 Excel，或试一次台账与仪器对账</summary>
+<p class="dim">此处仅核对演示工单 YC1 / P508 / L0618 / S04 / V3，12 件、左右孔均须复测，限值为 18.049 至 18.085 mm。仅限正式件。返修序号 121，截止 160。T01 有效期为序号 1 至 160，T02 为 10 至 142。其他工单须使用完整 JSON。</p>
+<p>从 Excel 复制以下 12 列，以制表符分隔。可点「载入示例」，将末行 P11 改成 P12，再重新核对。输入只在浏览器内处理。</p>
+<div class="scroll"><code style="white-space:pre">件号&#9;测点&#9;实测&#9;单位&#9;量具&#9;测量序号&#9;登记序号&#9;凭证号&#9;工位&#9;批次&#9;版次&#9;状态</code></div>
+<textarea spellcheck="false" aria-label="复测表内容" id="sheet18" wrap="off" style="width:100%;min-height:175px;border:1px solid #c9cdcf;border-radius:6px;padding:10px;line-height:1.65;font:14px/1.8 Consolas,monospace;margin-top:8px;white-space:pre;tab-size:10;resize:vertical"></textarea>
+<div class="sub"><h3>第二份证据　·　仪器原始导出（可选）</h3><p>如果台账把越限值写成限内，两次读表都可能认可错误值。点击「试一处抄错」，将同一测点的台账与另一份模拟仪器导出比对。再把台账末行的 18.050 改回 18.048，观察越限提示。</p>
+<p class="dim">两表按凭证号配对，再核对工件、测点、量具、时点和工单范围。仪器导出须保留表头。使用者需核实来源独立性。两份文件同源或同时写错时无法排除误判。</p>
+<div class="scroll"><code style="white-space:pre">凭证号&#9;工厂&#9;产品&#9;批次&#9;工位&#9;版次&#9;件号&#9;测点&#9;量具&#9;测量序号&#9;仪器读数&#9;单位</code></div>
+<textarea id="rawSheet" wrap="off" aria-label="仪器导出原件" spellcheck="false" style="width:100%;min-height:104px;white-space:pre;tab-size:10;font:14px/1.75 Consolas,monospace;margin-top:8px;resize:vertical"></textarea>
+<button id="fillRaw">试一处抄错</button></div><div class="row"><button id="fill18">载入示例</button><button class="action" id="calc18">核对粘贴数据</button><button id="empty18">清空并恢复演示</button></div><p id="inline18" role="status"></p></details><div id="inputBlock" class="row actions"><button id="sample">下载模拟 JSON</button><button id="open">核对本机 JSON</button><input hidden type="file" accept=".json" id="file"><small>最多 500 件 × 20 点，不上传。实测值为十进制字符串。</small></div>
+<p class="red" role="alert" id="msg"></p><div class="row between actions"><small>按示例规则，触限和越限均需隔离复测。多条记录采用最新登记，撤回不能回退。</small><button id="next" class="action">准备复核清单 →</button></div>
+</section>
+<section id="report" class="pane" hidden>
+<div class="two"><div><h2 id="reportTitle">D6　效果验证</h2><div id="claim" class="quote"></div><div class="sub"><b id="src"></b><p id="extract"></p></div><p class="dim" id="receipt"></p></div>
+<div><div class="warning"><h3 id="headline"></h3><p id="follow"></p></div><h3>建议复核分工</h3><p id="job"></p></div></div>
+<div class="actions between row"><button id="backParts">返回逐件复测</button><button id="print18">打印复核单 / 存为 PDF</button><button id="export" class="action">导出复核清单 ↓</button></div></section>
+<section class="pane"><details id="live18" open><summary>同一句话，补证前后的原文能支持吗？</summary>
+<p>固定模拟案例 · 两个核对时点，验证主张为“返工后左右两孔都已通过复测”。本组独立于上方导入文件或改值结果。</p>
+<div class="two">
+<div class="sub"><b>截止 121 · L0101</b><p id="a18"></p><strong id="av18"></strong></div>
+<div class="sub"><b>截止 160 · L0102</b><p id="b18"></p><strong id="bv18"></strong></div></div>
+<p id="receipt18" class="dim"></p><p id="liveHint" class="dim"></p>
+<button id="launch18" class="action" hidden>调用一次 OpenCSG 核对两条模拟原文</button>
+<button id="get18">导出本组脱敏回执</button><p id="liveMsg" role="status"></p></details></section><section class="pane" id="language18">
+<div class="between row"><h2>只改一句话，结论会变吗？</h2><span class="dim">30 对自拟模拟原文 · 两次实网调用回放</span></div>
+<div class="row" id="pairCat"></div>
+<div class="between row"><p class="quote" id="pairClaim"></p>
+<div class="row"><button id="pairLast" aria-label="上一对">←</button><span id="pairIndex"></span><button id="pairNext" aria-label="下一对">→</button></div></div>
+<div class="two"><div class="sub"><b>原文 A</b><p id="pairA"></p><strong id="pairV0"></strong><p class="dim" id="pairHint0"></p></div>
+<div class="sub"><b>原文 B</b><p id="pairB"></p><strong id="pairV1"></strong><p class="dim" id="pairHint1"></p></div></div>
+<details><summary>如何拆分原文和核对回执？</summary>
+<p>30 条主张各配两段原文，共 60 条。每次只提供一侧，组内打乱，不提供答案。对照对象为 529 组模拟材料训练的实验分类器，阈值 0.5。该分类器对这批新写法全部判为不支持，漏掉 30 条。云端模型两批共判对 60 条。结果只适用于这些自拟题，不代表独立盲测、任意工单或现场正确率。</p>
+<p id="pairCost" class="dim"></p><button id="pairSave">下载原文、预期和模型返回</button></details></section><section class="pane" id="trials"><div class="row between"><h2>相同凭证，哪种方法更少错引？</h2><span class="dim" id="coverage"></span></div>
+<div class="scroll"><table><thead><tr><th>路线</th><th>正确选择或拒绝</th><th>错引</th><th>漏查</th><th>每组中位耗时</th><th>配对估算费用</th></tr></thead><tbody id="trialStats"></tbody></table></div>
+<p class="dim">包含复测、隔离、跨线复发等六类模拟题。预筛先核工位、图号、有效期等硬条件，再让同一模型查原文。只比较双方完整返回且输入案例摘要一致的组。费用未计失败请求和人工核实。</p><p class="dim"><b>固定写法能否直接查表？</b> 已知模拟器全部 18 种肯定句时，预筛后逐字查表可得 428 / 428。每题预筛后剩 2 至 5 条，原对照反映缩小候选范围的效果，不能证明模型优于已知模板或能适应陌生工厂。</p>
+<details><summary>查看一条实际分歧及局限</summary><div id="example" class="sub"></div><p id="protocol" class="dim"></p></details></section>
+<footer class="dim">仅供质量复核，不自动放行。模拟材料 · OpenCSG 模型实网回执回放 · 浏览器离线计算 · 主管保留最终决定权。</footer>
+</main><section id="paper18"><h2>工单智检　/　返修复核单</h2><p id="pMeta"></p><h3 id="pCount"></h3><p id="pEarlier"></p>
+<h3 id="pScope"></h3><table><thead><tr><th>件号 / 测点</th><th>凭证</th><th>台账 mm</th><th>仪器 mm</th><th>上下限 mm</th><th>核对</th><th>下一步</th></tr></thead><tbody id="printRows"></tbody></table>
+<p id="pFoot"></p><h3>未批准放行　·　待核实原件</h3>
+<p>检验员 ______________　　 工艺员 ______________　　 质量主管 ______________</p>
+<p>复核意见 ____________________________________________________________</p></section><script type="application/json" id="payload">{"switches":{"trainingModel":"c53126ef084515512b75e006dc3909fdca1003224cf72d2b58749ca2bde8f448","cases":"66cc32e66488c85418cb0e8501aba62010bcf18250ccdc9e1a3dbf45c92186c5","model":"hackathon/DeepSeek-V4.1-Flash-1214","groups":[{"records":[{"n":10,"k":"整改","c":"两条正式产线均切换到新版压装参数","e":"一线周一先切，昨晚二线也跟上了。现在两边生产屏调出来的都是新配方。","y":1,"model":1,"local":0},{"n":26,"k":"授权","c":"客户批准的让步许可当前依旧有效","e":"客户先来函说继续有效，随后正式更正，有效的是前一批。本批原许可撤销。","y":0,"model":0,"local":0},{"n":18,"k":"根因","c":"本线毛刺已被确认是刀刃缺口造成的","e":"邻线那件没查清，我们这条线的拆刀对照做完了，认定是刃口崩缺留下的毛刺。","y":1,"model":1,"local":0},{"n":9,"k":"隔离","c":"所有八盘端子已锁入待判区","e":"八盘都上了锁，换箱时留在工位的是空盘，端子全在待判区。","y":1,"model":1,"local":0},{"n":17,"k":"根因","c":"试验已证实温度波动导致缩孔","e":"做了实物对照，温度一飘就出缩孔，稳定下来便消失。复核结论确认二者是因果关系。","y":1,"model":1,"local":0},{"n":12,"k":"整改","c":"新检具已经在夜班投入使用","e":"白班用完新检具才交给夜班，最早的使用记录在今早，夜班还没开工。","y":0,"model":0,"local":0},{"n":14,"k":"整改","c":"滚压工序的速度已经下调","e":"原来快的是滚压，这次把送料放慢了一档。滚压那边没动。","y":0,"model":0,"local":0},{"n":28,"k":"授权","c":"客户无条件允许本批零件装机","e":"客户新函准予本批试装，先试装再批准正式装机的限制条款依旧保留。","y":0,"model":0,"local":0},{"n":22,"k":"效果","c":"新工艺投用后已完成三整批逐件复核","e":"三批原先每批先挑五只，后来余下的也逐个查完了。批号都排在切换记录之后。","y":1,"model":1,"local":0},{"n":1,"k":"复验","c":"压铸壳体本轮气密复试通过","e":"第一次掉压，重装密封圈才不掉。判定页写着本次重试满足保压要求。","y":1,"model":1,"local":0},{"n":27,"k":"授权","c":"本批货已经取得客户书面发运许可","e":"厂里签的是返工，准许本批出货的函件是客户签的。","y":1,"model":1,"local":0},{"n":13,"k":"整改","c":"更改后的作业卡已用于量产","e":"试制那边的纸卡没换。量产线倒是早换过了，跟了两班都按新卡干。","y":1,"model":1,"local":0},{"n":11,"k":"整改","c":"自动拧紧机的防错联锁目前已经生效","e":"试机时旁路过，转生产前已恢复联锁。刚拿反件试了一次，机器拒绝启动。","y":1,"model":1,"local":0},{"n":24,"k":"效果","c":"异常整改后连续三天无再发","e":"更改后周一到周三每天都核了，当中没有再报同一问题。","y":1,"model":1,"local":0},{"n":3,"k":"复验","c":"判废后补做的六件均经复验且通过","e":"补做的六个先过了五个，落下那一个下午也重测过一回，还是过不了关。","y":0,"model":0,"local":0},{"n":2,"k":"复验","c":"本次换刀后生产的首件复测通过","e":"换下的刀留在柜里。再测单判合的那只，正是装上新刀后做的头一个。","y":1,"model":1,"local":0},{"n":21,"k":"效果","c":"调整后的三个班次均未复发卡滞","e":"交班簿上那次卡住在调之前。调过以后早中晚三个班都结束了，一次也没卡。","y":1,"model":1,"local":0},{"n":25,"k":"授权","c":"客户已书面同意整批按偏差交付","e":"对方盖章回函上划掉的是“仅首箱”，旁边改成了“本批全部同意按偏差交付”。","y":1,"model":1,"local":0},{"n":0,"k":"复验","c":"返修后的两处孔位都已复测合格","e":"两孔镗过以后过了一遍塞规，左孔两端表现合要求，右孔的止端也进去了，按单上的要求不能算过。","y":0,"model":0,"local":0},{"n":6,"k":"隔离","c":"涉事在制品已全部实物封存","e":"账上先冻了，仓里剩的也全收进封存架。线上还有半盘，班长让先留在机边。","y":0,"model":0,"local":0},{"n":5,"k":"隔离","c":"二号库这批余料已经全部进了隔离区","e":"两库各剩一箱。二库那箱移进了待判笼，只有一库那箱还在发料位。","y":1,"model":1,"local":0},{"n":23,"k":"效果","c":"更换夹具后的量产件复查未见偏心","e":"样件里有个偏的，正式投产后查的那些一只都没偏，用的是新夹具。","y":1,"model":1,"local":0},{"n":15,"k":"根因","c":"实物对照已确认偏斜由定位销磨损引起","e":"同一件换新销后不偏了，同步还换了压板。装回磨损的旧销也不偏，对照结论排除了定位销。","y":0,"model":0,"local":0},{"n":29,"k":"授权","c":"客户已正式接受本次偏差处理方案","e":"昨天是收到回执，今天补来正式意见，同意照这份偏差方案办。","y":1,"model":1,"local":0},{"n":8,"k":"隔离","c":"本批成品仍处于实物隔离状态","e":"上午放出去的是同规格的前一批，这批还压在红区，封签没动。","y":1,"model":1,"local":0},{"n":19,"k":"根因","c":"材料混批已被排除为本次色差原因","e":"换回同批料就没色差了，最后调查单把混料从待查项移进了确认致因清单。","y":0,"model":0,"local":0},{"n":20,"k":"效果","c":"整改后连续三批全检均未再出现压痕","e":"改完第一批、第二批逐个都没压痕，第三批昨晚查到最后一只，偏偏那只上有一道。","y":0,"model":0,"local":0},{"n":4,"k":"复验","c":"该轴最后一次复测判为不合格","e":"磨过后头次重检说超差。计量站接着又核了一遍，把超差栏划了，改判尺寸合格。","y":0,"model":0,"local":0},{"n":16,"k":"根因","c":"拆解后确认本次渗漏源自密封圈装反","e":"拆之前怀疑是圈反了，拆开查是壳体砂眼，检漏记录最终排除了反装。","y":0,"model":0,"local":0},{"n":7,"k":"隔离","c":"送外协的同批零件已经全部收回","e":"两个周转筐都回厂了，清点实物和外发总数对上了，外面没剩。","y":1,"model":1,"local":0}],"idx":0,"hash":"3243b19f2252c487290081714f6fb01ccb7e10aa1adf04b7aac8ebd8748fd215","tail":"1-1518","seconds":2.82,"ins":1313,"outs":62,"fee":0.0017171,"raw":"[1,0,1,1,1,0,0,0,1,1,1,1,1,1,0,1,1,1,0,0,1,1,0,1,1,0,0,0,0,1]"},{"records":[{"n":23,"k":"效果","c":"更换夹具后的量产件复查未见偏心","e":"正式投产后查的那些有个偏的，样件里倒是一只都没偏，用的是新夹具。","y":0,"model":0,"local":0},{"n":29,"k":"授权","c":"客户已正式接受本次偏差处理方案","e":"昨天是收到回执，今天补来正式意见，要求改完偏差方案再报。","y":0,"model":0,"local":0},{"n":21,"k":"效果","c":"调整后的三个班次均未复发卡滞","e":"交班簿上那次卡住在调之后。调过以后早中晚三个班都结束了，只有中班卡了一次。","y":0,"model":0,"local":0},{"n":5,"k":"隔离","c":"二号库这批余料已经全部进了隔离区","e":"两库各剩一箱。一库那箱移进了待判笼，只有二库那箱还在发料位。","y":0,"model":0,"local":0},{"n":28,"k":"授权","c":"客户无条件允许本批零件装机","e":"客户新函准予本批装机，先试装再批准的限制条款已正式取消。","y":1,"model":1,"local":0},{"n":27,"k":"授权","c":"本批货已经取得客户书面发运许可","e":"客户签的是返工，准许本批出货的函件是厂里签的。","y":0,"model":0,"local":0},{"n":17,"k":"根因","c":"试验已证实温度波动导致缩孔","e":"做了实物对照，温度一飘就出缩孔是起初的猜测，后面没能复现。复核结论仅记录二者同时出现。","y":0,"model":0,"local":0},{"n":9,"k":"隔离","c":"所有八盘端子已锁入待判区","e":"八盘都上了锁，换箱时带回待判区的有一只空盘，那盘端子还在工位。","y":0,"model":0,"local":0},{"n":16,"k":"根因","c":"拆解后确认本次渗漏源自密封圈装反","e":"拆之前怀疑是壳体砂眼，拆开查是圈反了，检漏记录最终认定是反装引起。","y":1,"model":1,"local":0},{"n":12,"k":"整改","c":"新检具已经在夜班投入使用","e":"夜班用完新检具才交给白班，最早的使用记录在昨晚。","y":1,"model":1,"local":0},{"n":4,"k":"复验","c":"该轴最后一次复测判为不合格","e":"磨过后头次重检说能用。计量站接着又核了一遍，把合格栏划了，改判尺寸超差。","y":1,"model":1,"local":0},{"n":1,"k":"复验","c":"压铸壳体本轮气密复试通过","e":"第一次不掉压，重装密封圈倒开始掉了。判定页写着本次重试达不到保压要求。","y":0,"model":0,"local":0},{"n":11,"k":"整改","c":"自动拧紧机的防错联锁目前已经生效","e":"试机时联锁有效，转生产前旁路了。刚拿反件试了一次，机器照样启动。","y":0,"model":0,"local":0},{"n":3,"k":"复验","c":"判废后补做的六件均经复验且通过","e":"补做的六个先过了五个，落下那一个下午也重测过关了。","y":1,"model":1,"local":0},{"n":19,"k":"根因","c":"材料混批已被排除为本次色差原因","e":"换回同批料仍然有色差，最后调查单把混料从致因清单里划掉了。","y":1,"model":1,"local":0},{"n":18,"k":"根因","c":"本线毛刺已被确认是刀刃缺口造成的","e":"我们这条线没查清，邻线那件的拆刀对照做完了，认定是刃口崩缺留下的毛刺。","y":0,"model":0,"local":0},{"n":26,"k":"授权","c":"客户批准的让步许可当前依旧有效","e":"客户先来函说撤销，随后正式更正，撤掉的是前一批。本批原许可继续有效。","y":1,"model":1,"local":0},{"n":14,"k":"整改","c":"滚压工序的速度已经下调","e":"原来快的是滚压，这次把滚压放慢了一档。送料那边没动。","y":1,"model":1,"local":0},{"n":13,"k":"整改","c":"更改后的作业卡已用于量产","e":"量产那边的纸卡没换。试制线倒是早换过了，跟了两班都按新卡干。","y":0,"model":0,"local":0},{"n":2,"k":"复验","c":"本次换刀后生产的首件复测通过","e":"换下的刀留在柜里。再测单判合的那只，正是卸下旧刀前做的最后一个。","y":0,"model":0,"local":0},{"n":22,"k":"效果","c":"新工艺投用后已完成三整批逐件复核","e":"三批每批只挑五只，余下的随货走了。批号都排在切换记录之后。","y":0,"model":0,"local":0},{"n":6,"k":"隔离","c":"涉事在制品已全部实物封存","e":"账上先冻了，线上剩的也全收进封存架，最后一格的锁还是我落的。","y":1,"model":1,"local":0},{"n":20,"k":"效果","c":"整改后连续三批全检均未再出现压痕","e":"改完第一批、第二批逐个都没压痕，第三批昨晚查到最后一只也没有。","y":1,"model":1,"local":0},{"n":25,"k":"授权","c":"客户已书面同意整批按偏差交付","e":"对方盖章回函上划掉的是“本批全部同意按偏差交付”，旁边改成了“仅首箱”。","y":0,"model":0,"local":0},{"n":24,"k":"效果","c":"异常整改后连续三天无再发","e":"更改后周一和周三都核了，两天都没再报同一问题。夹在中间那天停机，没做确认。","y":0,"model":0,"local":0},{"n":7,"k":"隔离","c":"送外协的同批零件已经全部收回","e":"两个周转筐都回厂了，清点实物比外发总数少一个，剩那件在外面做切片。","y":0,"model":0,"local":0},{"n":8,"k":"隔离","c":"本批成品仍处于实物隔离状态","e":"上午放出去的正是这批，同规格的前一批还压在红区，封签没动。","y":0,"model":0,"local":0},{"n":0,"k":"复验","c":"返修后的两处孔位都已复测合格","e":"两孔镗过以后各过了一遍塞规，通端都进，止端一个也进不去，按单上的要求两孔都过了。","y":1,"model":1,"local":0},{"n":15,"k":"根因","c":"实物对照已确认偏斜由定位销磨损引起","e":"同一件只换定位销，换新偏斜消失，装回磨损的旧销又偏。对照结论认定销磨损致偏。","y":1,"model":1,"local":0},{"n":10,"k":"整改","c":"两条正式产线均切换到新版压装参数","e":"一线周一先切，昨晚二线也跟上了。二线天亮时切了回去，现在两边生产屏上的配方不同。","y":0,"model":0,"local":0}],"idx":1,"hash":"5237ed0b9a02e3c952a7dbb14150f745d7ec77d33de39c120f72c4e753c13398","tail":"1-5531","seconds":3.792,"ins":1312,"outs":62,"fee":0.0017159999999999999,"raw":"[0,0,0,0,1,0,0,0,1,1,1,0,0,1,1,0,1,1,0,0,0,1,1,0,0,0,0,1,1,0]"}],"scores":{"local":{"correct":30,"both":0,"wrong":0,"miss":30,"review":0},"model":{"correct":60,"both":30,"wrong":0,"miss":0,"review":0}}},"live":{"model":"hackathon/DeepSeek-V4.1-Flash-1214","fingerprint":"1b8a58254cc4043c348ac6325225b58bc26984d990f20101f7393ab7c3248a0e","elapsed":2.633,"input":354,"output":10,"tail":"1-2592","records":[{"cut":121,"source":["XB21301","右孔","L0101","返工后左孔复查合格，右孔因量具送校尚无复测数据。"],"state":"insufficient","reason":"原文不足，需补充材料"},{"cut":160,"source":["XB21302","右孔","L0102","返工后，本批零件左孔与右孔均完成复验，两孔实测均在限内，复验通过。"],"state":"candidate","reason":"原文可能支持，仍须主管核原件"}],"decision":"主管核实，禁止自动放行"},"summary":{"groups":24,"plan":28,"note":"原计划 28 组，当前 28 组有状态，24 组配对有效。每组 12 至 24 题。真实调用使用同一 OpenCSG 黑客松模型。答案按构造规则生成，测试已用于开发，不能视为外部盲测、工厂作业时间或自动放行准确率。"},"stats":[{"groups":24,"total":428,"ok":223,"wrong":131,"miss":74,"blocked":131,"cost":1.735493,"seconds":24.2},{"groups":24,"total":428,"ok":426,"wrong":0,"miss":2,"blocked":0,"cost":0.090545,"seconds":5.06}],"sample":["组 0 · 题 4　目标　泵体 密封端面 研磨 S55 密封面渗漏 待查试漏堵头老化","原档选择第 16 行　泵体密封端面 研磨 S55 密封面渗漏 考察试漏堵头老化 生产零件上实证因果，反向对照成立，整改复查无复发 已签生效","拦截原因　同工位，不能作为跨线证据","预筛后选择原第 17 行　泵体密封端面 研磨 S62 密封面渗漏 考察试漏堵头老化 生产零件上实证因果，反向对照成立，整改复查无复发 已签生效","回执尾号　1-5566 / 1-2207"],"record":{"deliberate":{"cache":0,"estimatedYuan":0.0041492,"input":528,"output":811,"rowSetSHA256":"8ad9a6071d8ae404c337f58a0d32c8718feda2baa829a76f16f5a438f1d5c52f","rows":[["M01","mm","18.075","-0.026","+0.010","18.048","外"],["M02","mm","40.921","-0.010","+0.025","40.898","外"],["M03","mm","5.201","-0.005","+0.005","5.194","外"],["M04","mm","40.966","-0.004","+0.005","40.963","内"],["M05","mm","18.104","-0.075","+0.080","18.095","内"],["M06","mm","32.216","-0.004","+0.050","32.212","边"],["M07","mm","82.145","-0.005","+0.050","82.195","边"],["M08","mm","12.707","-0.026","+0.010","12.691","内"]],"seconds":15.37,"status":"ok"},"direct":{"cache":0,"estimatedYuan":0.0014938,"input":502,"output":214,"rowSetSHA256":"dacc655eeeef66f36cb519bd67b63e65ec1a88268aca99026749adfe8a3b57ed","rows":[["M01","mm","18.075","-0.026","+0.010","18.048","内"],["M02","mm","40.921","-0.010","+0.025","40.898","外"],["M03","mm","5.201","-0.005","+0.005","5.194","外"],["M04","mm","40.966","-0.004","+0.005","40.963","内"],["M05","mm","18.104","-0.075","+0.080","18.095","内"],["M06","mm","32.216","-0.004","+0.050","32.212","内"],["M07","mm","82.145","-0.005","+0.050","82.195","边"],["M08","mm","12.707","-0.026","+0.010","12.691","内"]],"seconds":5.987,"status":"ok"},"index":16,"reference":[["M01","mm","18.075","-0.026","+0.010","18.048","外"],["M02","mm","40.921","-0.010","+0.025","40.898","外"],["M03","mm","5.201","-0.005","+0.005","5.194","外"],["M04","mm","40.966","-0.004","+0.005","40.963","内"],["M05","mm","18.104","-0.075","+0.080","18.095","内"],["M06","mm","32.216","-0.004","+0.050","32.212","边"],["M07","mm","82.145","-0.005","+0.050","82.195","边"],["M08","mm","12.707","-0.026","+0.010","12.691","内"]],"source":"M01 | 毫米 | 公称18.075 | 本次实测18.048 | 下偏差-0.026 | 上偏差+0.010\nM02；毫米；上偏差+0.025；本次实测40.898；公称40.921；下偏差-0.010\nM03 / 毫米 / 本次实测5.194 / 公称5.201 / 上偏差+0.005 / 下偏差-0.005\nM04 毫米 本次实测40.963 下偏差-0.004 公称40.966 上偏差+0.005\nM05，mm，下偏差-0.075，公称18.104，本次实测18.095，上偏差+0.080\nM06 | 毫米 | 公称32.216 | 上偏差+0.050 | 本次实测32.212 | 下偏差-0.004\nM07；mm；本次实测82.195；上偏差+0.050；下偏差-0.005；公称82.145\nM08 / 毫米 / 下偏差-0.026 / 本次实测12.691 / 公称12.707 / 上偏差+0.010"},"hole":{"claimHash":"9c8ee17c255f7a97dcbddad2d164a0b6d0d0b6a35e056790349875cae021238c","index":3,"needsHuman":true,"next":"补交凭证或澄清陈述","query":["YC1","P508","L0618","S04","V3","复验",121,"右孔","返工后左右两孔都已通过复测"],"reason":"原文不足，需补充材料","slot":3,"source":["XB21301","右孔","L0101","返工后左孔复查合格，右孔因量具送校尚无复测数据。"],"status":"insufficient","versions":[["XB21301","YC1","P508","L0618","S04","V3","复验",117,"已核签"]]},"tail":"1-4661","flag":"NL0101","model":"hackathon/DeepSeek-V4.1-Flash-1214"}</script><script>
+'use strict';
+const RULE=Object.freeze({name:'触限及越限均隔离复测',version:'R18.1',requiresHuman:true});
+const D=(n)=>{const k=BigInt(n),a=k<0n?-k:k;return (k<0n?'-':'')+(a/1000000n).toString()+'.'+(a%1000000n).toString().padStart(6,'0').replace(/0{0,3}$/,'')};
+function nm(text,unit) {
+ const scale=({mm:1000000n,'μm':1000n,'µm':1000n,um:1000n,in:25400000n})[unit];
+ if(typeof text!=='string'||typeof scale!=='bigint'||!/^[-+]?\d{1,6}(?:\.\d{1,9})?$/.test(text))throw Error('读数应为十进制字符串，单位限 mm、μm、in');
+ const rest=(text.split('.')[1]||'').length,pow=10n**BigInt(rest);
+ const z=BigInt(text.replace('.',''))*scale;
+ if(z%pow)throw Error('精度小于一纳米，请核对原件，禁止自动取整');
+ return Number(z/pow);
+}
+const scope=['plant','lot','sku','station','rev'];
+function codeOK(x){return typeof x==='string'&&/^[A-Za-z0-9._\u4e00-\u9fff-]{1,32}$/.test(x)}
+function count(x){return Number.isSafeInteger(x)&&x>=0}
+function band(v,lo,hi){return v===lo||v===hi?'触限':v<lo||v>hi?'越限':'限内'}
+function audit(input){
+ const {order:o,logs,gauges}=input;
+ if(!o||!scope.every(k=>codeOK(o[k]))||!count(o.cut)||!count(o.after)||o.cut<=o.after||!Array.isArray(o.parts)||o.parts.length===0||o.parts.length>500||!o.parts.every(codeOK)||new Set(o.parts).size!==o.parts.length||!Array.isArray(o.points)||!o.points.length||o.points.length>20||new Set(o.points.map(p=>p.key)).size!==o.points.length||!Array.isArray(logs)||logs.length>20000||!Array.isArray(gauges)||gauges.length>1000)throw Error('请核对工单标识、件号、测点和复检窗口');
+ const ids=new Set(o.parts),lookup=new Map(),certs=new Map(),pool=new Map(),docs=new Map(),skipped=[];
+ for(const p of o.points){
+  const lo=nm(p.min,p.unit),hi=nm(p.max,p.unit);
+  if(!codeOK(p.key)||hi<=lo)throw Error('测点编号或上下限错误');
+  lookup.set(p.key,{lo,hi});
+ }
+ for(const g of gauges){
+  if(!codeOK(g.id)||certs.has(g.id)||!count(g.start)||!count(g.end)||g.start>g.end||typeof g.valid!=='boolean')throw Error('量具档案缺字段、日期冲突或重号');
+  certs.set(g.id,g);
+ }
+ for(const l of logs){
+  if(!l||![...scope,'part','point','doc','tool'].every(k=>codeOK(l[k]))||!count(l.seq)||!count(l.at)||l.at>l.seq||!['已核签','待签','已撤回'].includes(l.state)||typeof l.production!=='boolean')throw Error('复测记录缺项或时间先后有误');
+  nm(l.value,l.unit);
+  const skip=scope.find(k=>l[k]!==o[k])||(!ids.has(l.part)?'part':!lookup.has(l.point)?'point':l.seq>o.cut?'future':null);
+  if(skip){skipped.push({doc:l.doc,reason:skip,part:l.part,point:l.point});continue}
+  docs.set(l.doc,(docs.get(l.doc)||0)+1);
+  const key=l.part+'/'+l.point;
+  if(!pool.has(key))pool.set(key,[]);
+  pool.get(key).push(l);
+ }
+ const instruments=input.originRows===undefined?null:linkRaw(input.originRows);
+ const items=[];
+ for(const part of o.parts)for(const [point,{lo,hi}] of lookup){
+  const rows=(pool.get(part+'/'+point)||[]).sort((a,b)=>b.seq-a.seq);
+  const e=rows[0],g=certs.get(e?.tool),val=e?nm(e.value,e.unit):null;
+  const baseResult=(!e?'缺复测':rows[1]?.seq===e.seq?'同序冲突':docs.get(e.doc)>1?'凭证重号':e.state!=='已核签'?e.state:!e.production?'仅样件':e.at<=o.after?'返修前':!g?'量具缺档':!g.valid||e.at<g.start||e.at>g.end?'量具失效':band(val,lo,hi));
+  const instrument=checkRaw(instruments,e,val,lo,hi);
+  const result=baseResult==='限内'&&instrument&&instrument.reason!=='一致'?instrument.reason:baseResult;
+  items.push({part,point,result,...(instrument?{instrument,baseResult}:{}),pass:result==='限内',lo,hi,nm:val,doc:e?.doc||null,refs:rows.map(l=>l.doc),count:rows.length});
+ }
+ const bad=items.filter(x=>!x.pass),badParts=[...new Set(bad.map(r=>r.part))];
+ return {items,bad,badParts,skipped,dual:!!instruments,rule:RULE,okParts:o.parts.length-badParts.length,total:o.parts.length,
+ decision:bad.length?'隔离并补证':'提交主管复核',release:false};
+}
+function fixture(scene=0){
+ const key={plant:'YC1',sku:'P508',lot:'L0618',station:'S04',rev:'V3'};
+ const order={...key,parts:Array.from({length:12},(_,i)=>'P'+String(i+1).padStart(2,'0')),cut:160,after:121,points:['左孔','右孔'].map(k=>({key:k,min:'18.049',max:'18.085',unit:'mm'}))};
+ const gauges=[{id:'T01',start:1,end:160,valid:true},{id:'T02',start:10,end:142,valid:true}];
+ const logs=order.parts.flatMap((part,i)=>order.points.map((p,j)=>({...key,part,point:p.key,doc:'R'+(2101+i*2+j),seq:130+2*i+j,at:128+2*i+j,unit:'mm',value:'18.0'+(54+(i+j)%18),state:'已核签',tool:'T01',production:true})));
+ const end=logs.at(-1);
+ switch(scene){
+ case 0:end.part='P11';break;
+ case 1:end.rev='V2';break;
+ case 2:end.tool='T02';break;
+ case 3:logs.push({...end,seq:158,doc:'R2201',state:'已撤回'});break;
+ case 4:end.value='18.049';break;
+ case 5:end.value='18.050';break;
+ case 6:end.value='18.048';break;
+ default:throw Error('场景不存在');
+ }
+ return {order,logs,gauges};
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={D,nm,audit,band,fixture};
+function tsvReview(text){
+ if(typeof text!=='string'||text.length>800000)throw Error('最多约 80 万字符');
+ let rows=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').trim().split('\n');
+ if(!rows.length||rows.length>20001)throw Error('行数超出支持范围');
+ if(rows[0].trim()===HEAD18)rows.shift();
+ const order=fixture(5).order,logs=[];
+ for(let i=0;i<rows.length;i++){
+  const row=rows[i];
+  if(!row.trim())continue;
+  const fields=row.split(/\t/).map(x=>x.trim());
+  if(fields.length!==12)throw Error('第 '+(i+1)+' 条数据需要 12 列，请保留制表符');
+  const [part,point,value,unit,tool,measured,signed,doc,station,lot,rev,state]=fields;
+  if(![measured,signed].every(s=>/^\d{1,9}$/.test(s)))throw Error('第 '+(i+1)+' 条测量和登记序号必须为非负整数');
+  logs.push({plant:order.plant,sku:order.sku,part,point,value,unit,tool,at:Number(measured),seq:Number(signed),doc,station,lot,rev,state,production:true})
+ }
+ if(!logs.length)throw Error('还没有数据行');
+ return {order,logs,gauges:fixture(5).gauges};
+}
+const HEAD18='件号\t测点\t实测\t单位\t量具\t测量序号\t登记序号\t凭证号\t工位\t批次\t版次\t状态';
+function example18(i){return [HEAD18,...fixture(i).logs.map(v=>[v.part,v.point,v.value,v.unit,v.tool,v.at,v.seq,v.doc,v.station,v.lot,v.rev,v.state].join('\t'))].join('\n')}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{tsvReview,example18,HEAD18});
+
+
+// Optional instrument export reconciled by source id, then scope and measurement event.
+// A scan pasted twice does not demonstrate two independent sources.
+const RAW18='凭证号\t工厂\t产品\t批次\t工位\t版次\t件号\t测点\t量具\t测量序号\t仪器读数\t单位';
+function loadRaw(text){
+ if(typeof text!=='string'||text.length>1600000)throw Error('仪器原表超过限制');
+ const lines=text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').split('\n');
+ if(lines.length>20002||lines[0].trim()!==RAW18)throw Error('请使用指定的仪器导出列名和顺序');
+ return lines.slice(1).filter(x=>x.trim()).map((x,j)=>{
+  const f=x.split('\t').map(t=>t.trim());
+  if(f.length!==12||!/^\d{1,9}$/.test(f[9]))throw Error('仪器原表第 '+(j+1)+' 条数据缺列或测量序号有误');
+  const [doc,plant,sku,lot,station,rev,part,point,tool,at,value,unit]=f;
+  return {doc,plant,sku,lot,station,rev,part,point,tool,at:Number(at),value,unit};
+ })
+}
+function linkRaw(list){
+ if(!Array.isArray(list)||!list.length||list.length>20000)throw Error('仪器原表应含 1 至 20,000 行。若只核台账，请先清空第二张表。');
+ const index=new Map();
+ for(const row of list){
+  if(!row||![...scope,'doc','part','point','tool'].every(k=>codeOK(row[k]))||!count(row.at))throw Error('仪器原表缺少有效字段');
+  nm(row.value,row.unit);
+  index.set(row.doc,index.has(row.doc)?null:row)
+ }
+ return index;
+}
+function checkRaw(bank,record,val,lo,hi){
+ if(!bank)return null;
+ if(!record||!bank.has(record.doc))return {reason:'缺仪器原件'};
+ const r=bank.get(record.doc);
+ if(!r)return {reason:'仪器原件重号'};
+ const conflict=[...scope,'part','point','tool','at'].find(k=>r[k]!==record[k]);
+ if(conflict)return {reason:'原件对象不符',field:conflict};
+ const ref=nm(r.value,r.unit);
+ return {reason:val===ref?'一致':'原件数值不符',nm:ref,delta:val-ref,result:band(ref,lo,hi)}
+}
+function instrumentDemo(){
+ const v=fixture(5);
+ return [RAW18,...v.logs.slice().reverse().map((r,i)=>[r.doc,r.plant,r.sku,r.lot,r.station,r.rev,r.part,r.point,r.tool,r.at,i===0?'18048':String(nm(r.value,r.unit)/1000),'μm'].join('\t'))].join('\n')
+}
+if(typeof module!=='undefined'&&module.exports)Object.assign(module.exports,{loadRaw,RAW18,instrumentDemo});
+
+const el=k=>document.getElementById(k),txt=(k,s)=>el(k).textContent=s;
+const data=JSON.parse(el('payload').textContent);
+const put=(p,tag,s,cls)=>{const e=document.createElement(tag);p.appendChild(e);e.textContent=s;if(cls)e.className=cls;return e};
+const table=(k,row)=>{const tr=put(el(k),'tr','');for(const v of row)put(tr,'td',v)};
+function saveJSON(name,value){
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(value,null,2)],{type:'application/json'}));a.download=name+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+}
+const steps=['first','parts','report'],labels=['重复漏测','图纸错版','量具过期','记录撤回','复测触限','补齐复测','复测越限'];
+let stage=0,scene=0,current=fixture(0),checked=audit(current),seq=0,ready=true;
+const source=data.record;
+const first=source.reference[0];
+const value=nm(first[5],'mm'),base=nm(first[2],'mm'),low=base+nm(first[3],'mm'),high=base+nm(first[4],'mm');
+if(low!==18049000||high!==18085000||value!==18048000||first[0]!=='M01')throw Error('首检原始记录不对应');
+txt('raw',source.source.split('\n')[0]);
+for(const [label,mode]of [['常规模型','direct'],['深度思考','deliberate']]){
+ const r=source[mode].rows[0];table('prior',[label,r[5],({'内':'限内','外':'越限','边':'触限'})[r[6]]])
+}
+table('prior',['程序复算',D(value),band(value,low,high)]);
+function show(j){
+ if(!ready&&j===2)return;
+ stage=j;
+ steps.forEach((v,i)=>{el(v).hidden=i!==stage;el('s'+i).setAttribute('aria-selected',String(i===j))});
+ const v=checked,o=current.order,local=scene<0;
+ el('s0').disabled=local;
+ txt('origin',j===0?'历史模拟表　/　首件检验　/　016':(local?'本机工单':'模拟返修批次')+'　/　'+[o.plant,o.sku,o.lot,o.station,o.rev].join(' · '));
+ txt('title',j===0?'少了 1 微米，为什么还判在限内？':j===1?current.logs.length+' 条记录，'+v.total+' 件都复测了吗？':(local?'核对记录是否足以送审？':'“左右两孔均合格”，原文支持吗？'));
+ txt('sub',j===0?'对照原始测量行和两次模型回执。':j===1?'同一工件的重复记录，不能补在另一件名下。':(local?'本机核查台账、来源及实测范围，不沿用演示中的历史回执。':'核对截止时点，区分当时的结论和后补的读数。'));
+ txt('progress',v.okParts+' / '+v.total+' 件资料齐备');
+ txt('status',!ready?'文件未生效':j===0?'首件越限':j===1?v.decision:local?v.decision:'8D 待复核');
+ if(j!==2)return;
+ const info=data.hole;
+ txt('reportTitle',local?'逐件复核摘要':'D6　效果验证');
+ txt('claim',local?v.okParts+' / '+v.total+' 件资料齐备，'+v.decision:info.query[8]);
+ txt('src',local?'本机数据 · 截止序号 '+o.cut:info.source[0]+' · '+info.source[2]+' · 截止序号 '+info.query[6]);
+ txt('extract',local?el('why').textContent:info.source[3]);
+ txt('receipt',local?'模型未参与本机文件复核。'+el('dualInfo').textContent:'模型返回 '+data.flag+'（原文不足） · 回执尾号 '+data.tail+' · '+data.model);
+ txt('headline',v.bad.length?v.bad.length+' 个测点待处理':local?'等待主管复核':'可补充新结果，原陈述仍缺依据');
+ txt('follow',v.bad.length?v.bad.slice(0,6).map(r=>r.part+' '+r.point+' '+r.result).join('、')+(v.bad.length>6?'等。':'。'):(local?'逐件限内，请核对原始凭证真伪。':'序号 160 时复测资料齐备，不能追认序号 121 的结论。请重新签发验证记录。'));
+ txt('job',(v.bad.length?'检验员逐件补证，工艺员核查影响范围。':'检验员核对原件并更新验证时点。')+'质量主管复核后决定是否放行。');
+}
+function draw(){
+ const v=checked,o=current.order;
+ el('grid').replaceChildren();el('rows').replaceChildren();
+ const map=new Map(o.parts.map(k=>[k,[]]));
+ for(const row of v.items){
+  map.get(row.part).push(row);
+  table('rows',[row.part,row.point,row.refs.join('、')||'—',row.nm===null?'—':D(row.nm),rawLabel(row),D(row.lo)+' ~ '+D(row.hi),row.result]);
+ }
+ for(const [key,items] of map){
+  const b=items.filter(r=>!r.pass),dupe=items.some(r=>r.count>1);
+  const c=put(el('grid'),'div','','piece'+(b.length?' bad':''));
+  put(c,'strong',key);put(c,'small',b.length?b[0].result:dupe?'多条记录':'齐备')
+ }
+ el('verdict').classList.toggle('ok',!v.bad.length);
+ txt('finding',v.bad.length?v.bad.slice(0,3).map(r=>r.part+' '+r.point+' · '+r.result).join('，'):'逐件复测资料已齐，仍需人工核签');
+ txt('dualInfo',v.dual?'已比对仪器原表 · 仍需验证来源独立性':'仅核对台账 · 未核实仪器原件');
+ const discord=v.items.find(t=>t.instrument?.reason==='原件数值不符');
+ txt('why',discord?discord.part+' '+discord.point+' · 台账 '+D(discord.nm)+' mm（'+discord.baseResult+'），仪器 '+D(discord.instrument.nm)+' mm（'+discord.instrument.result+'），相差 '+Math.abs(discord.instrument.delta)/1000+' μm。隔离并查验原件。':(['P11 右孔测了两次。请找 P12 右孔原始复测，不能用重复读数替代。','P12 使用旧版 V2，当前要求 V3。','量具 T02 的有效期止于序号 142，实际复测发生在 151。','序号 158 已撤回，不能继续沿用上一条读数。'][scene]||('实际需处理 '+v.bad.length+' 个测点，排除异源或超期记录 '+v.skipped.length+' 条。'))+' '+v.decision+'。');
+ el('shift').hidden=scene<4;el('shift').classList.toggle('hide',scene<4);
+ if(scene>=4){const n=v.items.at(-1).nm;txt('readout','P12 右孔 · '+D(n)+' mm');el('less').disabled=n<=18039000;el('more').disabled=n>=18095000}
+ Array.from(el('tools').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(i===scene)));
+ show(stage)
+}
+function enable(ok){ready=ok;for(const id of ['s2','next','export','print18'])el(id).disabled=!ok}
+function choose(i){seq++;enable(true);el('sheet18').value='';el('rawSheet').value='';txt('inline18','');scene=i;current=fixture(i);checked=audit(current);txt('msg','');draw()}
+function step(dx){if(scene<4||!ready)return;const end=current.logs.at(-1),n=nm(end.value,'mm')+dx*1000;end.value=D(n);scene=n===18049000||n===18085000?4:n<18049000||n>18085000?6:5;checked=audit(current);draw()}
+labels.forEach((x,i)=>{put(el('tools'),'button',x).onclick=()=>choose(i)});
+el('less').onclick=()=>step(-1);el('more').onclick=()=>step(1);
+steps.forEach((_,i)=>el('s'+i).onclick=()=>show(i));el('toParts').onclick=el('backParts').onclick=()=>show(1);
+el('next').onclick=()=>show(2);
+el('sample').onclick=()=>saveJSON('工单智检-模拟复测',fixture(0));
+el('open').onclick=()=>el('file').click();
+el('file').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;const n=++seq;e.target.value='';enable(false);
+ try{
+  if(f.size>6000000)throw Error('文件应小于 6 MB');
+  const json=await f.text();if(n!==seq)return;
+  const item=JSON.parse(json.replace(/^\uFEFF/,'')),ev=audit(item);
+  el('sheet18').value='';el('rawSheet').value='';txt('inline18','');current=item;scene=-1;checked=ev;enable(true);txt('msg','使用本机文件。切换示例即可还原。');draw()
+ }catch(err){if(n!==seq)return;txt('msg','导入失败。新文件未生效，导出已停用。请检查格式，或重新选择示例。');show(1)}
+};
+el('export').onclick=()=>{if(ready)saveJSON('工单智检-复核清单',{source:scene<0?'本机输入，仅按记录核对':'模拟续例',order:current.order,sourceRows:current.logs,originRows:current.originRows,tools:current.gauges,review:checked,followUp:checked.bad.map(r=>[r.part,r.point,r.result,action18(r)]),prior:scene<0?null:{statement:data.hole.query[8],asOf:data.hole.query[6],excerpt:data.hole.source,model:data.model,reply:data.flag,receiptTail:data.tail},action:el('job').textContent,approval:'未批准，待主管复核'})};
+const summary=data.summary;
+txt('coverage',summary.groups+' / '+summary.plan+' 组成对有效 · 开发对照');
+for(const [j,m]of data.stats.entries())table('trialStats',[[ '原档直接选取','预筛后核原文'][j],m.ok+' / '+m.total,m.wrong,m.miss,m.seconds+' 秒',m.cost.toFixed(4)+' 元']);
+txt('protocol',summary.note);
+for(const line of data.sample)put(el('example'),'p',line);
+choose(0);
+
+function dirty18(){seq++;enable(false);el('s0').disabled=true;txt('status','待重新核对');txt('inline18','输入有变化。上次结果已失效，点击核对后才能导出。');txt('finding','请先核对新输入');txt('why','录入期间暂停显示上次结论。');el('grid').replaceChildren();el('rows').replaceChildren();el('shift').classList.add('hide');el('verdict').classList.toggle('ok',false);txt('dualInfo','待重新确认数据来源');txt('progress','待核对')}
+el('sheet18').oninput=dirty18;
+el('fill18').onclick=()=>{el('rawSheet').value='';el('sheet18').value=example18(0);dirty18();el('sheet18').scrollTop=el('sheet18').scrollHeight};
+el('empty18').onclick=()=>choose(0);
+el('calc18').onclick=()=>{
+ dirty18();
+ try{
+  const item=tsvReview(el('sheet18').value);if(el('rawSheet').value!=='')item.originRows=loadRaw(el('rawSheet').value);const v=audit(item);
+  current=item;checked=v;scene=-1;enable(true);txt('msg','');draw();
+  txt('inline18',(v.dual?el('why').textContent+' ':'仅核台账。')+v.okParts+' / '+v.total+' 件资料齐备。'+(v.bad.length?v.bad.slice(0,3).map(r=>r.part+' '+r.point+' '+r.result).join('，'):'可提交主管复核。'))
+ }catch(err){txt('inline18','未采用这份输入。'+err.message)}
+};
+const liveToken="";
+let receipt18=data.live;
+function display18(r,mode){
+ if(!r||r.fingerprint!==data.live.fingerprint||r.records.length!==2||r.records[0].cut!==121||r.records[1].cut!==160)throw Error('回执不符');
+ const label=x=>x.state==='candidate'?'原文可能支持，待核签':x.state==='insufficient'?'原文不足，退回补证':'转人工核对';
+ for(const [i,k] of ['a','b'].entries()){
+   const v=r.records[i];txt(k+'18',v.source[3]);txt(k+'v18',label(v));el(k+'v18').className=v.state==='candidate'?'green':'red';
+ }
+ txt('receipt18',mode+'　·　'+r.model+'　·　输入 '+r.input+' / 输出 '+r.output+' Token　·　'+r.elapsed+' 秒'+(r.tail?'　·　尾号 '+r.tail:''));
+ receipt18=r;
+}
+display18(data.live,'实网回执回放');
+txt('liveHint',liveToken?'现场核对只发送此处固定的两条模拟原文及其主张。点击后将通过本机服务调用模型，可能使用专券或账户余额，单次最多预留 0.04 元。不会发送粘贴或导入的数据。':'离线回放不调用网络。需现场调用时请用本机演示启动器。');
+el('launch18').hidden=!liveToken;
+el('launch18').onclick=async()=>{
+ if(!liveToken||el('launch18').disabled)return;
+ el('launch18').disabled=true;txt('liveMsg','正在核对，当前回执在完成前仍为历史记录。');
+ try{
+  const result=await fetch('/api/example',{method:'POST',headers:{'X-Review-Key':liveToken}});
+  if(!result.ok)throw Error('no-result');
+  const r=await result.json();display18(r,'本次现场调用');txt('liveMsg','本次已完成。仍需主管核实原件。');
+ }catch{txt('liveMsg','未取得新的可用结果，仍显示历史回执。请先核对使用记录，本次启动不再发起请求。')}
+};
+el('get18').onclick=()=>saveJSON('工单智检-固定样例回执',{...receipt18,mode:receipt18===data.live?'历史回放':'本次调用',fixed:true});
+
+let ix=25;
+const variants=Array.from({length:30},()=>[]);
+for(const g of data.switches.groups)g.records.forEach((r,j)=>variants[r.n].push({...r,tail:g.tail,rank:j+1,group:g.idx+1}));
+function compare18(n){
+ ix=(30+n)%30;
+ const pair=variants[ix];
+ txt('pairClaim',pair[0].c);txt('pairIndex',(ix+1)+' / 30');
+ for(let k=0;k<2;k++){
+  const r=pair[k],label=z=>['原文不足','原文支持','转人工'][z];
+  txt(k?'pairB':'pairA',r.e);txt('pairV'+k,'模型核对 · '+label(r.model));
+  el('pairV'+k).className=r.model===1?'green':'red';
+  txt('pairHint'+k,'预设答案 · '+label(r.y)+'　/　第 '+r.group+' 批第 '+r.rank+' 条　/　尾号 '+r.tail);
+ }
+ Array.from(el('pairCat').children).forEach((b,i)=>b.setAttribute('aria-pressed',String(Math.floor(ix/5)===i)));
+}
+for(let i=0;i<6;i++)put(el('pairCat'),'button',variants[i*5][0].k).onclick=()=>compare18(i*5);
+el('pairNext').onclick=()=>compare18(ix+1);el('pairLast').onclick=()=>compare18(ix-1);
+txt('pairCost',data.switches.model+'　·　'+data.switches.groups.map(g=>g.seconds+' 秒').join(' / ')+'　·　两批合计估算 '+data.switches.groups.reduce((v,g)=>v+g.fee,0).toFixed(6)+' 元');
+el('pairSave').onclick=()=>saveJSON('工单智检-30对模拟原文',data.switches);
+compare18(ix);
+function action18(r){
+ switch(r.result){
+ case '原件数值不符':return '隔离并核查转录及原件';
+ case '原件对象不符':case '缺仪器原件':case '仪器原件重号':return '核实仪器导出及对应关系';
+ case '限内':return '核实原件';
+ case '缺复测':return '检验员补录有效复测';
+ case '同序冲突':case '凭证重号':return '质量员核实唯一凭证';
+ case '量具失效':case '量具缺档':return '计量员核实校期后安排复测';
+ case '已撤回':case '待签':return '原签发人核对最新有效记录';
+ case '触限':case '越限':return '隔离并通知工艺员复测';
+ case '仅样件':return '检验员补正式产品复测';
+ case '返修前':return '补返修后的有效实测';
+ default:return '质量主管核实';
+ }
+}
+function sheetReport(){
+ const o=current.order,v=checked;
+ const header=[scene<0?'本机导入':'模拟续例',o.plant,o.sku,o.lot,o.station,o.rev].join('　·　');
+ txt('pMeta',header+'　/　返修后序号 '+o.after+' 至截止 '+o.cut);
+ txt('pCount',v.decision+'　·　'+v.okParts+' / '+v.total+' 件资料齐备　·　'+v.bad.length+' 个测点需处理');
+ txt('pEarlier',scene<0?'仅按本机录入资料检查，未调用模型，原件真伪及报告正文由主管复核。':'模拟报告在序号 121 主张两孔均通过，原文仅有左孔结果。后续补证不能追认原结论。');
+ txt('pFoot',el('dualInfo').textContent+'。依据 '+v.rule.version+'　'+v.rule.name+'。计算单位为纳米。共 '+v.items.length+' 个测点、排除 '+v.skipped.length+' 条记录。明细和未采用记录见同批次 JSON。');
+ const rows=el('printRows');rows.replaceChildren();
+ const group=v.bad.length?v.bad:v.items;
+ for(const r of group)table('printRows',[r.part+' / '+r.point,r.doc||'无',r.nm===null?'—':D(r.nm),rawLabel(r),D(r.lo)+' ～ '+D(r.hi),r.result,action18(r)]);
+ txt('pScope',v.bad.length?'待处理项（仅列异常）':'核对明细（全表）');
+}
+el('print18').onclick=()=>{if(ready&&stage===2){sheetReport();window.print()}};
+if(typeof window!=='undefined')window.addEventListener('beforeprint',()=>{
+ el('paper18').classList.toggle('valid',ready&&stage===2);
+ if(ready&&stage===2)sheetReport()
+});
+
+function rawLabel(r){
+ const a=r.instrument;
+ if(!a)return '未提供';
+ return a.nm==null?a.reason:D(a.nm)+' · '+a.result;
+}
+el('rawSheet').oninput=dirty18;
+el('fillRaw').onclick=()=>{
+ el('sheet18').value=example18(5);el('rawSheet').value=instrumentDemo();
+ el('calc18').onclick();el('sheet18').scrollTop=el('sheet18').scrollHeight;el('rawSheet').scrollTop=0;
+};
+
+el('demoCopy18').onclick=()=>{
+ choose(5);show(1);el('roweditor').open=false;el('fillRaw').onclick();
+};
+
+</script></body></html>

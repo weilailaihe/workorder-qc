@@ -67,3 +67,7 @@
 /app/visual_transfer.py -text
 /scripts/verify.py -text
 /start14.cmd -text
+
+# Reproduce v21 evidence commitments and offline bundle hashes byte-for-byte.
+/docs/v21/** -text
+/v21/** -text

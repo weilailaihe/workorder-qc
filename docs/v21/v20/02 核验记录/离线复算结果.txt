@@ -1,0 +1,24 @@
+whole [(216, 172, 5, 8), (216, 184, 0, 32)]
+notes 214 [1876, 5108]
+product dev.json [(640, 554, 287, 55), (640, 620, 314, 15)]
+product held.json [(1216, 1034, 489, 62), (1216, 1148, 561, 24)]
+format [('flow', [28, 2164, 275, 2164]), ('sign', [131, 2946, 157, 2946]), ('near', [237, 2771, 237, 2771, 3310])]
+movement [(2328, 28, 112), (2328, 2164, 20)]
+D6 follow-up [(1952, 557, 319), (1952, 1797, 26), (1952, 1035, 483)]
+approvals [(2976, 131, 1458), (2976, 2946, 7)]
+D6 [(288, 102, 69), (288, 119, 15), (288, 149, 75)]
+ok: impact time endpoints, cross-lot piece identity, older, later, duplicates, unknown, archive, print
+ok: D6 lot/product/point/serial evidence, missed measurement, prior breach, trace, stale export, print
+lookup [(3360, 237, 2393, 24), (3360, 2771, 12, 0)]
+{'sheets': 576, 'events': 13824, 'rows': 551040, 'correct': 13824, 'classes': {0: 4608, 3: 1920, 4: 1152, 2: 2304, 1: 2688, 5: 1152}} seconds incl. preparation 10.83
+context 128 539
+{"n":1600,"need":1207,"answered":1250,"exact":1119,"defer":350,"wrongclear":13,"false":42,"wrongIssue":76}
+reading 4692 4838 5978
+ok: web journey, contradictory citations, corrected record, ticket, stale inputs, imports and provenance
+ok: supplementary sources, duplicates, different serial, whitespace, changes and missing note
+ok: notes, literal coordinates, simulated source and reset
+ok: provenance path, origin conflicts, stale input and review ticket
+ok: source disagreement, D6 composite, printed trace
+time check [ 3, 4 ] false
+ok: three identical errors, scoped evidence, unit equivalence, missing, revoked, duplicate, time, export recalculation, stale state and switching
+All consistency checks passed. Gateway authenticity and factory outcomes require separate evidence.
