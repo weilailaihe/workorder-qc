@@ -31,10 +31,23 @@ def build(write=False):
             for f in folder.iterdir():
                 if f.suffix in ('.js','.json','.tpl')or f.name=='assemble.py':shutil.copyfile(f,t/f.name)
         (t/'dispatch.js').write_text(read(a/'handoff.js')+'\n'+read(a/'shift.js')+'\n'+read(a/'dispatch.js'),'utf8')
-        link='<a href="inspect.html">看错例</a><a href="wide.html">批量实测</a>'
+        link='<a href="lab.html">双班对照</a><a href="inspect.html">看错例</a><a href="wide.html">批量实测</a>'
         for f,anchor in [('index.tpl','<a href="review.html">'),('trace.tpl','<a href="review.html">')]:
-            (t/f).write_text(read(t/f).replace(anchor,link+anchor,1),'utf8')
+            (t/f).write_text(read(t/f).replace(anchor,link+anchor,1).replace('v23.0','v23.1'),'utf8')
         subprocess.run([sys.executable,'-B','-X','utf8','assemble.py'],cwd=t,check=True)
+        base=['engine.js','scope.js','signals.js','language.js','flow.js','scale.js','chain.js','lab.js']
+        scripts='\n'.join(read(t/f) for f in base)
+        for key,fn in [('weights31','weights'),('lex31','lexicon')]:
+            scripts+='\nconst '+key+'='+compact(get(t/(fn+'.json'))).replace('<',r'\u003c')+';'
+        ids={'YC-100018','YC-100362','YC-101342'}
+        archive=[]
+        for o,y,z in zip(*(get(v/'proof'/(n+'.json'))for n in ['questions','answers','predictions'])):
+            if o['id'] in ids:
+                archive.append(dict(doc=o,source=o['notes'][z['line']-1]['text'],local=z['local'][2],cloud=z['code'][2],target=y['y']))
+        assert len(archive)==3
+        scripts+='\nconst archive31='+compact(archive).replace('<',r'\u003c')+';'
+        lab=read(a/'lab.tpl').replace('/*SOURCES*/',scripts).replace('/*PLAY*/',read(a/'play.js'))
+        (t/'web/lab.html').write_text(lab,'utf8',newline='\n')
         data=dataset()
         payload=compact(data).replace('<',r'\u003c')
         view=read(a/'inspect.tpl').replace('/*ENGINE*/',read(a/'engine.js')).replace('/*DATA*/','const packs='+payload+';').replace('/*SCRIPT*/',read(a/'explore.js'))
@@ -57,5 +70,5 @@ def build(write=False):
             dest=web/f.name
             if write:dest.write_text(read(f),'utf8',newline='\n')
             assert read(dest)==read(f),dest
-        print('4 release views match source. 48 paired lookups, 48 conflicts, 576 order permutations, buy/build examples verified.')
+        print('5 release views match source. 48 paired lookups, 48 conflicts, 576 order permutations, buy/build examples verified.')
 if __name__=='__main__':build('--write'in sys.argv)

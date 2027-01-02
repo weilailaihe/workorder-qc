@@ -1,8 +1,20 @@
-# 工单智检 · v23.0
+# 工单智检 · v23.1
 
 面向汽配与新能源零件企业的质量异常复核工具。检验员从三份看似一致的记录回查仪器原值，质量团队按件追踪受影响的产品，并在原件变更后重新核对相关任务。
 
 [在线工作台](https://weilailaihe.github.io/workorder-qc/v23/) · [改一条原件](https://weilailaihe.github.io/workorder-qc/v23/trace.html) · [90 秒视频](https://weilailaihe.github.io/workorder-qc/v23/video.html) · [10 页 PPT](https://weilailaihe.github.io/workorder-qc/v23/pitch.pptx) · [逐单查错例](https://weilailaihe.github.io/workorder-qc/v23/review.html) · [测试报告](https://github.com/weilailaihe/workorder-qc/blob/main/v23/results.md)
+
+## 现场可以试的三件事
+
+| 操作 | 先检查什么 | 再怎样验证 |
+|---|---|---|
+| [客户已批准，为什么还要追？](https://weilailaihe.github.io/workorder-qc/v23/?case=11&tab=2) | 本件被排除时，不能凭全批批准提示齐全 | 改为排除邻件，再核对证据、8D 和交接任务 |
+| [试改一处原件](https://weilailaihe.github.io/workorder-qc/v23/trace.html) | 一件更正，检验、工艺、主管三项重开，仓库凭证保留 | 展开更多模拟变更，漏导三件，核对 42 件、168 项没有减少，再补回原件 |
+| [为什么两次判断正好相反？](https://weilailaihe.github.io/workorder-qc/v23/lab.html#cases) | 有登记却混放，模型判断正确。已封存但登记失败，模型漏掉缺项 | 切换到两筐复验，复核数量与模型原答。换人后做[计时对照](https://weilailaihe.github.io/workorder-qc/v23/lab.html) |
+
+v23.1 使用同一公开地址。演示默认只在本机处理。回放保留原始错误，修订逻辑另列。**冻结协作答对 4,767 / 4,800 单**。修订后用同一批材料回放，离线全对，沿用模型旧答的协作流程仍错 1 单。尚无新一轮独立盲测或工厂节时实测。
+
+从仓库根目录运行 `python -B -X utf8 v23/verify.py --fresh` 可快速检查新用例。完整命令去掉 `--fresh`，先执行定向题，再校验历史结果。发布工作台覆盖层见 [field](https://github.com/weilailaihe/workorder-qc/tree/main/v23/field)，三轮冻结程序与预测单独保留。
 
 ## 只把相关原件交给模型
 
@@ -35,11 +47,11 @@
 
 **有效期复核。** 导入的当前原件若同时有批准与明确失效说明，离线页要求补交有效原件。即使模型建议齐全也不能覆盖。只有截止日期、效力存疑或有续签冲突时，交授权人核实。程序没有接入工厂受控台账，无法独自确认最新授权。可在发布工作树运行 `python -B -X utf8 v23/field/check.py field` 检查有效期与交接。
 
-冻结的主程序保留在 `v23/`，公开工作台的增量源文件在 `v23/field/`。新版额外检查单位、筛选对象、交接文件容量、版本和校验值。七表页可在应用变更前对照按件与按岗位重开清单，应用后下载每个岗位的原凭证。原冻结界面的演示视频与当前页面布局略有不同。下面的修订回归没有追加云端请求。
+冻结的主程序保留在 `v23/`，公开工作台的增量源文件在 `v23/field/`。新版额外检查单位、筛选对象、交接文件容量、版本和校验值。七表页可在应用变更前对照按件与按岗位重开清单，应用后下载每个岗位的原凭证。演示视频由本版产品画面和历史回执编排。下面的修订回归没有追加云端请求。
 
 - 试搜 P-0004，选仓库，核对受理对象。找不到匹配项时隐藏操作区。重置和切换时提醒导出。测量行 unit 必填，eventUnit、repeatUnit 未提供时沿用明确的行单位。量纲不明需补原件。
 - 交接包首版保存全表，后续版本按测量行存差异，保留其余表和日志。大于 50 次变更或超过 96 MB 前拦截。接近上限时保存交接包归档，另存七表，新工单从待处理开始。校验值只检查传递损坏，不能认证来源。建议现代浏览器使用 HTTPS 或本机回环服务。
-- 复核改动可运行 `python -B -X utf8 v23/verify.py --field`，其中包含四个 HTML 页与构建源码一致性、长凭证模拟冲突、交接往返和 4,800 单原回执回归。用 `python -B -X utf8 v23/field/build.py --write` 重建四个页面。不要把修订回归解释成另一轮盲测。
+- 复核改动可运行 `python -B -X utf8 v23/verify.py --field`，其中包含五个 HTML 页与构建源码一致性、长凭证模拟冲突、交接往返和三轮各 4,800 单原回执回归。用 `python -B -X utf8 v23/field/build.py --write` 重建五个页面。不要把修订回归解释成另一轮盲测。
 
 ## 数据、算法和权限
 

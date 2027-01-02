@@ -211,6 +211,162 @@ function um(x,u='mm'){
  if(num%den)return null;
  return (f[1]==='-'?-1:1)*Number(num/den)
 }
+
+// Scope calculus. Split speech into events, identify referents, bind polarity,
+// then apply a non-overridable decision to this order only. No case IDs or labels.
+function obligation(o,n){
+ const norm=x=>String(x??'').normalize('NFKC').toUpperCase().trim();
+ const part=norm(o.part),lot=norm(o.lot),events=[];
+ const groups={
+  past:'历史 以前 旧版 原先 旧函 原函 前次 上版 上一版 首次 昨日 曾经',
+  current:'本次 当前 现行 最终 最新 更正 本函 现已 重新 复核后',
+  neighbor:'相邻 邻批 其他批 其他件 另批 另一批 上批 另件 另一件 下批 对照组',
+  here:'本件 该件 本批 该批 本工件 此件 本单 当前件 本零件 本产品',
+  doubt:'有无 不可知 不能核实 无从 不能确认 不能确定 需确认 需要确认 待定 未定 仍需 存异 是否 能否 不确定 存疑 不详 不明 无法 不清 模糊 难辨 待核 待确认 疑似 或许 可能 考虑 拟定 计划 传闻 若 如果 假如 一旦 未知 未核实 将于 将要 即将 明日 下月 预计 ?',
+  except:'除外 除去 排除 剔除 不含 不包括 不包含 不涵盖 不属于 不在 不适用 不得 不覆盖 例外 排在范围外 不予 未获准 不涉及 不允许 以外 不适合 未涵盖 未包含 未获批 不享受 未覆盖 未包括 不再适用 排出 移除 删除 排斥 不纳入 剔出 禁止 豁除 不批准 不同意 不准',
+  only:'仅 限于 只限 只 对象为 专供 适用范围为',
+  stop:'中止 暂停 冻结 撤销 撤回 作废 终止 收回 暂缓 撤消 取消 吊销 停止 叫停 失去效力 失去效用 暂停执行 失效 注销 暂不生效 不再生效',
+  grant:'批准 同意 准许 准予 许可 允许 放行 认可 核准 批复',
+  permission:'授权 让步 许可 批准 函 批复 文件 决定 放行 特采 豁免',
+  cover:'包含 适用 包括 覆盖 涵盖 纳入 列入',
+  resume:'恢复 重新生效 再次生效 重签 重新批准 换发 补发 重新签发',
+  absent:'缺失 遗失 缺少 缺页 缺漏 未附 没有 找不到 丢失 未提供 缺件',
+  extent:'范围 数量 件数 清单 名单 附件 明细 对象 适用 效力 编号 批次 修订',
+  receipt:'登记 台账 入账 入库 写入 落库 存档 保存 录入 系统 记录',
+  commingle:'混放 混入 混在 同放 共用货位 混装 混存 混堆 混摆 未隔开 未分开',
+  failed:'失败 不成功 未完成 未成功 退回 回滚 未保存 未登记 未录入 未落库 未入账 丢失 未写入 没有保存 没有登记 未提交 未入库 未存档 未记账 未生效',
+  success:'成功 记录完整 已保存 已落库 已登记 已入账 已录入 已提交 已存档 已写入',
+  physical:'隔离 封存 锁存 隔离柜 隔离区 分开存放',
+  check:'复验 重检 复查 复测 检测 复检 检查',
+  all:'全部 全数 所有 逐一 逐件 一一 每件 逐个 逐只',
+  good:'合格 达标 通过',
+  bad:'不合格 不通过 未达标 不良 判退 仍有超差 超差 不达标 未通过 异常 漏检 未合格',
+  pack:'分为 分成 分别 分装 分作 分箱 分两 分组 合计 两筐 两箱 两组 两盘 两批',
+  total:'共 合计 总数 整批 全批 共计 总计'
+ };
+ const has=(s,k)=>groups[k].split(' ').some(w=>s.includes(w));
+ const idChar=c=>!!c&&('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_/.'.includes(c));
+ function ids(s){
+   const tokens=[];let word='';
+   for(const c of s+' '){
+     if(idChar(c)){word+=c;continue}
+     while(word.endsWith('.'))word=word.slice(0,-1);
+     if(word)tokens.push(word);
+     word=''
+   }
+   return tokens
+ }
+ const hits=(s,k)=>groups[k].split(' ').flatMap(w=>{
+    const out=[];let i=-1;
+    while((i=s.indexOf(w,i+1))>=0){
+      const left=s.slice(0,i);
+      if(!['尚未','从未','没有','并未','未曾','并非','不是','未','不','无','勿'].some(p=>left.endsWith(p)))out.push(w)
+    }
+    return out
+ });
+ const emit=(state,rule,quote,detail)=>({state,rule,quote,reason:detail});
+ const chunks=[];let t='';
+ for(const c of norm(n.text)+'。'){
+   if('。;!,?\n'.includes(c)){if(t.trim())chunks.push(t.trim()+(c==='?'?'?':''));t=''}else t+=c
+ }
+ let veto=null,unclear=null,active=false,certified=false,references=0;
+ const competing=chunks.filter(x=>x.includes('一份')).length>1||chunks.some(x=>x.includes('两份')||x.includes('多份'));
+ const linked=chunks.some(x=>has(x,'extent')||has(x,'here')||ids(x).includes(part));
+ const boundary=(s,token)=>s.indexOf(token)>=0&&s.lastIndexOf('外')>s.indexOf(token);
+
+ for(const c of chunks){
+   const words=ids(c),s=c.split(' ').join('');
+   const included=words.includes(part)||words.includes(lot)||has(s,'here');
+   const other=words.filter(w=>w!==part&&w!==lot&&([...w].some(c=>'0123456789'.includes(c))&&[...w].some(c=>'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(c))||w.startsWith(part.slice(0,2))||w.startsWith(lot.slice(0,2))));
+   const remote=groups.neighbor.split(' ').some(w=>s.startsWith(w))&&!included&&!has(s,'only');
+   const past=has(s,'past')&&!has(s,'current');
+   const current=!remote&&!past;
+   const doubt=has(s,'doubt'),negative=hits(s,'except').length>0||boundary(s,'除')||has(s,'cover')&&['未','没有','不再'].some(k=>groups.cover.split(' ').some(w=>s.includes(k+w))),restrict=has(s,'only');
+   const stopping=hits(s,'stop').length>0,change=has(s,'resume');
+   const obj=included?'当前批件':remote?'其他对象':past?'历史':other.length?'其他编号':'该原件';
+   const trace=(effect,desc)=>events.push({quote:c,object:obj,effect,reason:desc});
+   function stop(effect,rule,why){
+     trace(effect,why);
+     if(effect==='缺')veto=emit(effect,rule,c,why);else unclear=emit(effect,rule,c,why)
+   }
+   if(!current){trace('略','保留历史或其他对象，不作为本次批准');continue}
+   if(o.kind===3){
+     if(has(s,'permission')||grantText(s))references++;
+     function grantText(x){return has(x,'grant')&&!has(x,'stop')}
+     const scoped=included||other.length||has(s,'here')||has(s,'extent');
+     const grant=hits(s,'grant').length>0;
+     const limited=restrict&&!s.includes('不仅')&&!s.includes('不只')&&!s.includes('不限定')&&!s.includes('不限')&&!s.includes('只是');
+     const revoked=has(s,'stop')&&stopping;
+     if(competing&&revoked){stop('查','versions','存在多份相反意见，核查有效版本');continue}
+     if(limited&&!included&&!other.length&&(grant||has(s,'extent')||has(s,'neighbor')||s.includes('首')||s.includes('仅限')||s.includes('限于'))){
+       stop(doubt?'查':'缺','restricted','许可附有范围或前提限制，需补查本批许可');continue
+     }
+     const certainNegative=negative&&(scoped||has(s,'permission')||has(s,'cover'));
+     const suspended=stopping&&(included||has(s,'permission')||!other.length);
+     const bounded=other.length&&!included&&(restrict||has(s,'cover')||grant);
+     if(doubt&&(scoped||grant||stopping||change||has(s,'permission')||linked)||has(s,'extent')&&has(s,'absent')&&!s.includes('无附加条件')){
+       stop('查','extent','授权对象、范围或状态不明确，请核对客户原件');continue
+     }
+     if(change&&veto){stop('查','new-version','原件先失效后又有变更，需核对最新授权及范围');continue}
+     if(other.length&&!included&&negative&&!has(s,'here')){
+       trace('略','排除内容指向其他编号');continue
+     }
+     if(certainNegative||bounded||suspended||negative&&included){
+       stop('缺',suspended?'inactive':'excluded',suspended?'客户授权已停止执行，需补交当前有效许可':bounded?'许可指向其他编号，当前批件未被覆盖':'原文排除当前批件，禁止沿用整批批准');continue
+     }
+     if(negative&&(s.includes('除外')||s.includes('不适用')||s.includes('不在'))){
+       stop('查','unknown-scope','存在范围限制，需核对所指批件');continue
+     }
+     if(grant){trace('证','客户意见已定位，核查是否存在后续限制')}
+   }
+   if(o.kind===2&&doubt&&has(s,'bad')){stop('查','test-result','实际合格情况不明确，请核实复验结论');continue}
+   const qtyBefore=(word)=>{let i=s.indexOf(word)-1,digits='';while(i>=0&&'0123456789'.includes(s[i]))digits=s[i--]+digits;return digits?Number(digits):null};
+   if(o.kind===2&&qtyBefore('件不合格')!==0&&hits(s,'bad').length&&!['未见','未发现','没有发现','无异常','并无','零件号','无一','未出现','无不合格','未再','不存在','未检出','不合格数为0'].some(x=>s.includes(x))){
+     if(has(norm(n.current),'check')&&has(norm(n.current),'all')){
+       stop(doubt||has(norm(n.current),'resume')||has(s,'past')?'查':'缺','test-result','逐件检测只能证明覆盖范围，原件还有未通过的结果');continue
+     }
+   }
+   if(o.kind===0){
+     if(has(s,'physical'))active=true;
+     if(hits(s,'commingle').length&&!['不再','消除','已分开','防止','避免','无混','已纠正','未发现','并无','不存在'].some(x=>s.includes(x))){
+       stop(doubt?'查':'缺','physical','实物可能仍与正常品共存，核对隔离位置与见证记录');continue
+     }
+     if(has(s,'receipt')){
+       if(doubt){stop('查','ledger','台账是否落库不明，调取登记回执');continue}
+       if(has(s,'failed')){stop(has(s,'absent')?'查':'缺','ledger','保存未完成，封存实物不能代替登记回执');continue}
+       if(has(s,'success')){
+          if(veto?.rule==='ledger'&&!has(s,'current'))stop('查','ledger','登记记录互相矛盾，需核实最后一次回执');
+          else{if(veto?.rule==='ledger')veto=null;certified=true;trace('证','查到登记成功的说明')}
+       }
+     }
+   }
+ }
+ const relevant=n.current,detail={events,rule:'',support:false};
+ if(o.kind===2&&has(relevant,'total')&&has(relevant,'pack')&&has(relevant,'all')&&has(relevant,'check')){
+   let num='',ns=[];
+   for(const c of norm(relevant)){
+     if('0123456789'.includes(c)){num+=c;continue}
+     if(num&&'件根枚片只个套'.includes(c)&&num.length<=7)ns.push(Number(num));
+     if(c!==' ')num=''
+   }
+   if(ns.length>=3&&!has(relevant,'doubt')&&!has(relevant,'bad')&&has(relevant,'good')){
+     const largest=Math.max(...ns),sum=ns.reduce((a,b)=>a+b,0)-largest;
+     const known=ns.indexOf(largest)===0||ns.lastIndexOf(largest)===ns.length-1;
+     if(known){
+       events.push({quote:relevant,object:'分组复验',effect:sum===largest?'证':'查',reason:'各组相加 '+sum+' 件，声明总数 '+largest+' 件'});
+       if(sum!==largest)veto=emit(sum<largest?'缺':'查','quantity',relevant,'复验分组数量与申报总数不符');
+       else detail.support=true
+     }
+   }
+ }
+ if(o.kind===0&&active&&certified&&!has(relevant,'doubt')&&!['混放','在途','未隔离','仅系统','还在','未封存'].some(x=>relevant.includes(x)))detail.support=true;
+ if(o.kind===3&&references&&has(relevant,'stop')&&!hits(relevant,'stop').length&&n.positive&&!has(relevant,'doubt')&&!has(relevant,'except')&&!has(relevant,'only'))detail.support=true;
+ const block=unclear||veto;
+ if(block)detail.rule=block.rule;
+ n.analysis=detail;
+ if(block){n.block=block;n.state=block.state;n.reason=block.reason;n.negative=true}
+}
+
 function inspect(o){
  if(!o||!Array.isArray(o.rows)||!Array.isArray(o.notes)||!o.rows.length||o.rows.length>50000||o.notes.length>5000)throw Error('请核对测量行和证据数量');
  for(const f of ['id','product','lot','part','station','rev'])if(typeof o[f]!=='string'||!o[f].trim())throw Error('工单标识缺失 '+f);
@@ -244,6 +400,7 @@ function inspect(o){
  let state=!selected||ambiguous||!selected.source||notes.filter(n=>n.source===selected.source).length>1?'查':selected.state;
  if(selected&&state==='齐'&&(selected.form!=='原件'||o.kind===1&&selected.role!=='质量主管'||o.kind===3&&selected.role!=='客户'))state='查';
  if(selected&&selected.form==='撤回')state='缺';
+ if(selected)obligation(o,selected);
  const forced=clearance({selected,notes,ambiguous});
  if(forced)state=forced.state;
  // The offline word classifier only sorts, it cannot certify free prose.
@@ -461,6 +618,8 @@ function compare(a,b){
    if(!x||!y)diff('范围',x?.scope,y?.scope,[0,1,2]);
    else{
      for(let k of ['id','rev','station','product'])diff('工单.'+k,a.doc[k],b.doc[k],[0,1,2]);
+     diff('跟踪状态',x.scope,y.scope,[0,1,2]);
+     diff('移出原因',x.held?x.anomaly:null,y.held?y.anomaly:null,[0,1,2]);
      diff('原件',a.doc.notes.filter(n=>key(n)===id),b.doc.notes.filter(n=>key(n)===id),[2]);
      const project=(u,p)=>p.events.map(e=>({...u.doc.rows[e.i-1],calibration:e.cal.map(({id,gauge,version})=>[id,gauge,version]).sort(),reason:e.why})).sort((i,j)=>String(i.source).localeCompare(String(j.source)));
      const before=project(a,x),after=project(b,y);
@@ -489,6 +648,7 @@ function mark(s,id,k,ref,mode='已补证'){
  const t=s.tasks.get(id),p=s.a.items.find(p=>p.id===id);
  ref=text(ref);
  if(!p||!Number.isInteger(k)||!t[k]?.owner||ref.length<2||ref.length>120||!['已补证','已退回'].includes(mode))throw Error('先分派，填写凭证编号或退回原因');
+ if(p.held&&mode==='已补证')throw Error('移出待确认，不得用普通补证消除，请补回测量行或由主管核对移出依据');
  if(mode==='已补证'){
    if(t[k].status===mode||s.used.has(ref))throw Error('任务已补证或引用重复');
    if(k===3&&(p.blocked||t.slice(0,3).some(a=>a.status!=='已补证')))throw Error('先消除追溯疑点、核齐上游与签批');
@@ -498,10 +658,39 @@ function mark(s,id,k,ref,mode='已补证'){
  if(k!==3&&t[3].status==='已补证')Object.assign(t[3],{status:'重开',ref:''});
  s.log.push({op:'mark',id,k,ref,mode})
 }
+
+// A revision is a new observation, never implicit evidence of disposition.
+function retain(a,b){
+ const live=new Set(b.items.map(x=>x.id)),outside=new Map(b.excluded.map(x=>[x.id,x]));
+ const held=new Set();
+ for(const x of a.items){
+   if(live.has(x.id))continue;
+   const y=outside.get(x.id),why=y?'不再命中追查条件，需复核移出依据':'本版测量记录缺失，需补回原件或登记移出依据';
+   b.items.push({id:x.id,part:x.part,lot:x.lot,scope:'移出待确认',held:true,blocked:true,place:'去向不明',
+     anomaly:why,events:[],focus:[],history:[],sign:'未确认',priorPlace:x.priorPlace||x.place});
+   held.add(x.id);b.counts['去向不明']++;
+ }
+ if(held.size)b.excluded=b.excluded.filter(x=>!held.has(x.id));
+ return b
+}
+function retire(s,id,owner,ref){
+ const p=s.a.items.find(x=>x.id===id),who=s.tasks.get(id)?.[3];
+ ref=text(ref);owner=text(owner);
+ if(!p?.held||!owner||owner!==who?.owner||!who.due||ref.length<4||ref.length>120||s.used.has(ref))throw Error('仅限已分派主管登记移出，请核对代号、期限和独立依据编号');
+ const counts={...s.a.counts};counts[p.place]--;
+ const next={...s,a:{...s.a,items:s.a.items.filter(x=>x.id!==id),counts},tasks:new Map(s.tasks),
+   used:new Set(s.used),log:[...s.log,{op:'retire',id,owner,ref,due:who.due}]};
+ next.tasks.delete(id);next.used.add(ref);
+ packet(next);Object.assign(s,next)
+}
+function exits(s){
+ return [...s.series.flatMap(x=>x.log),...s.log].filter(x=>x.op==='retire')
+}
+
 function revise(s,data,restoring=false){
  if(s.series.length>=50)throw Error('已到 50 次变更上限。请保存交接包，另存当前七表作为新工单重新核对。');
  if(!restoring&&data.doc.rows.length===s.data.doc.rows.length)data=expandFrame(s.data,compactFrame(s.data,data));
- const b=analyze(data),diff=compare(s.a,b),tasks=new Map();
+ const b=retain(s.a,analyze(data)),diff=compare(s.a,b),tasks=new Map();
  for(let p of b.items)tasks.set(p.id,clone(s.tasks.get(p.id)||blank()));
  let reopened=0;
  for(let z of diff)if(tasks.has(z.id))for(let k of z.jobs){
@@ -560,7 +749,8 @@ function restore(file){
    const data=legacy?step.data:expandFrame(s?.data,step.data);
    if(!s)s=initial(data);else revise(s,data,true);
    for(let x of step.log){
-     if(x.op==='mark')mark(s,x.id,x.k,x.ref,x.mode);
+     if(x.op==='retire')retire(s,x.id,x.owner,x.ref);
+     else if(x.op==='mark')mark(s,x.id,x.k,x.ref,x.mode);
      else if(x.op==='assign')assign(s,x.ids,x.k,x.owner,x.due);else throw Error('未知操作')
    }
  }
@@ -582,7 +772,7 @@ function csv(s){
 }
 function report(s){
  let t=tasks(s),a=s.a;
- return ['8D 协作草稿 · '+a.doc.id+' · 第 '+(s.series.length+1)+' 版','D1 责任分工见任务表，已分派 '+t.filter(a=>a.owner).length+'/'+t.length,'D2 问题界定：'+a.hits.length+' 行关联，另有 '+a.unresolved.length+' 行不能排除（含单位待核 '+a.unitRows.length+' 行），'+a.exception.length+' 行无批件，'+a.orphan.length+' 组孤立凭证','D3 遏制：'+Object.entries(a.counts).map(([l,n])=>l+' '+n).join('，')+'。追查 '+a.items.length+' 件，隔离执行需另核。','D4 追查量具和工位，根因待验证','D5 纠正措施待工艺确认','D6 已补证 '+t.filter(z=>z.status==='已补证').length+'/'+t.length+'，重开 '+t.filter(z=>z.status==='重开').length+'，逾期 '+t.filter(z=>z.late).length,'D7 本次范围变化 '+s.last.length+' 件，移出仍需人工确认','D8 仅记录，不放行、不结案。'].join('\n\n')
+ return ['8D 协作草稿 · '+a.doc.id+' · 第 '+(s.series.length+1)+' 版','D1 责任分工见任务表，已分派 '+t.filter(a=>a.owner).length+'/'+t.length,'D2 问题界定：'+a.hits.length+' 行关联，另有 '+a.unresolved.length+' 行不能排除（含单位待核 '+a.unitRows.length+' 行），'+a.exception.length+' 行无批件，'+a.orphan.length+' 组孤立凭证','移出待确认 '+a.items.filter(p=>p.held).length+' 件。'+a.items.filter(p=>p.held).map(p=>p.lot+'/'+p.part+' · '+(s.tasks.get(p.id)[3].owner||'未派')+' '+s.tasks.get(p.id)[3].due).join('，')+' 已记录移出 '+exits(s).map(x=>x.id+' '+x.owner+' '+x.ref).join('，'),'D3 遏制：'+Object.entries(a.counts).map(([l,n])=>l+' '+n).join('，')+'。追查 '+a.items.length+' 件，隔离执行需另核。','D4 追查量具和工位，根因待验证','D5 纠正措施待工艺确认','D6 已补证 '+t.filter(z=>z.status==='已补证').length+'/'+t.length+'，重开 '+t.filter(z=>z.status==='重开').length+'，逾期 '+t.filter(z=>z.late).length,'D7 本次范围变化 '+s.last.length+' 件，移出仍需人工确认','D8 仅记录，不放行、不结案。'].join('\n\n')
 }
 function demo(base){
  let s=initial(fixture(base));
@@ -592,7 +782,7 @@ function demo(base){
  }
  return s
 }
-return {change,analyze,roles,locations,fixture,demo,initial,assign,mark,revise,compare,packet,restore,tasks,csv,report}
+return {retain,retire,exits,change,analyze,roles,locations,fixture,demo,initial,assign,mark,revise,compare,packet,restore,tasks,csv,report}
 })();
 if(typeof module!=='undefined')module.exports=Chain;
 

@@ -90,6 +90,8 @@ function compare(a,b){
    if(!x||!y)diff('范围',x?.scope,y?.scope,[0,1,2]);
    else{
      for(let k of ['id','rev','station','product'])diff('工单.'+k,a.doc[k],b.doc[k],[0,1,2]);
+     diff('跟踪状态',x.scope,y.scope,[0,1,2]);
+     diff('移出原因',x.held?x.anomaly:null,y.held?y.anomaly:null,[0,1,2]);
      diff('原件',a.doc.notes.filter(n=>key(n)===id),b.doc.notes.filter(n=>key(n)===id),[2]);
      const project=(u,p)=>p.events.map(e=>({...u.doc.rows[e.i-1],calibration:e.cal.map(({id,gauge,version})=>[id,gauge,version]).sort(),reason:e.why})).sort((i,j)=>String(i.source).localeCompare(String(j.source)));
      const before=project(a,x),after=project(b,y);
@@ -118,6 +120,7 @@ function mark(s,id,k,ref,mode='已补证'){
  const t=s.tasks.get(id),p=s.a.items.find(p=>p.id===id);
  ref=text(ref);
  if(!p||!Number.isInteger(k)||!t[k]?.owner||ref.length<2||ref.length>120||!['已补证','已退回'].includes(mode))throw Error('先分派，填写凭证编号或退回原因');
+ if(p.held&&mode==='已补证')throw Error('移出待确认，不得用普通补证消除，请补回测量行或由主管核对移出依据');
  if(mode==='已补证'){
    if(t[k].status===mode||s.used.has(ref))throw Error('任务已补证或引用重复');
    if(k===3&&(p.blocked||t.slice(0,3).some(a=>a.status!=='已补证')))throw Error('先消除追溯疑点、核齐上游与签批');
@@ -127,10 +130,39 @@ function mark(s,id,k,ref,mode='已补证'){
  if(k!==3&&t[3].status==='已补证')Object.assign(t[3],{status:'重开',ref:''});
  s.log.push({op:'mark',id,k,ref,mode})
 }
+
+// A revision is a new observation, never implicit evidence of disposition.
+function retain(a,b){
+ const live=new Set(b.items.map(x=>x.id)),outside=new Map(b.excluded.map(x=>[x.id,x]));
+ const held=new Set();
+ for(const x of a.items){
+   if(live.has(x.id))continue;
+   const y=outside.get(x.id),why=y?'不再命中追查条件，需复核移出依据':'本版测量记录缺失，需补回原件或登记移出依据';
+   b.items.push({id:x.id,part:x.part,lot:x.lot,scope:'移出待确认',held:true,blocked:true,place:'去向不明',
+     anomaly:why,events:[],focus:[],history:[],sign:'未确认',priorPlace:x.priorPlace||x.place});
+   held.add(x.id);b.counts['去向不明']++;
+ }
+ if(held.size)b.excluded=b.excluded.filter(x=>!held.has(x.id));
+ return b
+}
+function retire(s,id,owner,ref){
+ const p=s.a.items.find(x=>x.id===id),who=s.tasks.get(id)?.[3];
+ ref=text(ref);owner=text(owner);
+ if(!p?.held||!owner||owner!==who?.owner||!who.due||ref.length<4||ref.length>120||s.used.has(ref))throw Error('仅限已分派主管登记移出，请核对代号、期限和独立依据编号');
+ const counts={...s.a.counts};counts[p.place]--;
+ const next={...s,a:{...s.a,items:s.a.items.filter(x=>x.id!==id),counts},tasks:new Map(s.tasks),
+   used:new Set(s.used),log:[...s.log,{op:'retire',id,owner,ref,due:who.due}]};
+ next.tasks.delete(id);next.used.add(ref);
+ packet(next);Object.assign(s,next)
+}
+function exits(s){
+ return [...s.series.flatMap(x=>x.log),...s.log].filter(x=>x.op==='retire')
+}
+
 function revise(s,data,restoring=false){
  if(s.series.length>=50)throw Error('已到 50 次变更上限。请保存交接包，另存当前七表作为新工单重新核对。');
  if(!restoring&&data.doc.rows.length===s.data.doc.rows.length)data=expandFrame(s.data,compactFrame(s.data,data));
- const b=analyze(data),diff=compare(s.a,b),tasks=new Map();
+ const b=retain(s.a,analyze(data)),diff=compare(s.a,b),tasks=new Map();
  for(let p of b.items)tasks.set(p.id,clone(s.tasks.get(p.id)||blank()));
  let reopened=0;
  for(let z of diff)if(tasks.has(z.id))for(let k of z.jobs){
@@ -189,7 +221,8 @@ function restore(file){
    const data=legacy?step.data:expandFrame(s?.data,step.data);
    if(!s)s=initial(data);else revise(s,data,true);
    for(let x of step.log){
-     if(x.op==='mark')mark(s,x.id,x.k,x.ref,x.mode);
+     if(x.op==='retire')retire(s,x.id,x.owner,x.ref);
+     else if(x.op==='mark')mark(s,x.id,x.k,x.ref,x.mode);
      else if(x.op==='assign')assign(s,x.ids,x.k,x.owner,x.due);else throw Error('未知操作')
    }
  }
@@ -211,7 +244,7 @@ function csv(s){
 }
 function report(s){
  let t=tasks(s),a=s.a;
- return ['8D 协作草稿 · '+a.doc.id+' · 第 '+(s.series.length+1)+' 版','D1 责任分工见任务表，已分派 '+t.filter(a=>a.owner).length+'/'+t.length,'D2 问题界定：'+a.hits.length+' 行关联，另有 '+a.unresolved.length+' 行不能排除（含单位待核 '+a.unitRows.length+' 行），'+a.exception.length+' 行无批件，'+a.orphan.length+' 组孤立凭证','D3 遏制：'+Object.entries(a.counts).map(([l,n])=>l+' '+n).join('，')+'。追查 '+a.items.length+' 件，隔离执行需另核。','D4 追查量具和工位，根因待验证','D5 纠正措施待工艺确认','D6 已补证 '+t.filter(z=>z.status==='已补证').length+'/'+t.length+'，重开 '+t.filter(z=>z.status==='重开').length+'，逾期 '+t.filter(z=>z.late).length,'D7 本次范围变化 '+s.last.length+' 件，移出仍需人工确认','D8 仅记录，不放行、不结案。'].join('\n\n')
+ return ['8D 协作草稿 · '+a.doc.id+' · 第 '+(s.series.length+1)+' 版','D1 责任分工见任务表，已分派 '+t.filter(a=>a.owner).length+'/'+t.length,'D2 问题界定：'+a.hits.length+' 行关联，另有 '+a.unresolved.length+' 行不能排除（含单位待核 '+a.unitRows.length+' 行），'+a.exception.length+' 行无批件，'+a.orphan.length+' 组孤立凭证','移出待确认 '+a.items.filter(p=>p.held).length+' 件。'+a.items.filter(p=>p.held).map(p=>p.lot+'/'+p.part+' · '+(s.tasks.get(p.id)[3].owner||'未派')+' '+s.tasks.get(p.id)[3].due).join('，')+' 已记录移出 '+exits(s).map(x=>x.id+' '+x.owner+' '+x.ref).join('，'),'D3 遏制：'+Object.entries(a.counts).map(([l,n])=>l+' '+n).join('，')+'。追查 '+a.items.length+' 件，隔离执行需另核。','D4 追查量具和工位，根因待验证','D5 纠正措施待工艺确认','D6 已补证 '+t.filter(z=>z.status==='已补证').length+'/'+t.length+'，重开 '+t.filter(z=>z.status==='重开').length+'，逾期 '+t.filter(z=>z.late).length,'D7 本次范围变化 '+s.last.length+' 件，移出仍需人工确认','D8 仅记录，不放行、不结案。'].join('\n\n')
 }
 function demo(base){
  let s=initial(fixture(base));
@@ -221,6 +254,6 @@ function demo(base){
  }
  return s
 }
-return {change,analyze,roles,locations,fixture,demo,initial,assign,mark,revise,compare,packet,restore,tasks,csv,report}
+return {retain,retire,exits,change,analyze,roles,locations,fixture,demo,initial,assign,mark,revise,compare,packet,restore,tasks,csv,report}
 })();
 if(typeof module!=='undefined')module.exports=Chain;

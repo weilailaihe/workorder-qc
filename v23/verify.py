@@ -58,6 +58,9 @@ def flow():
             assert [int(sheets[0].find(".//{*}c[@r='"+a+"']/{*}v").text)for a in ['D4','E4','F4']]==[126,42,0]
         print('Verified workbook, five sheets, cached totals and 40303 formulas')
 if __name__=='__main__':
+    if len(sys.argv)==1 or '--field' in sys.argv or '--fresh' in sys.argv:
+        subprocess.run([sys.executable,'-B','-X','utf8',str(H/'field/run31.py'),'fresh','guardtests','fieldops','contrast','play'],check=True)
+        if '--fresh'in sys.argv:raise SystemExit(0)
     if '--wide' in sys.argv or len(sys.argv)==1:
         for n in ['testlink.cjs','compare23.py','cohort.py','compare_meter.py','wide_build.py']:launch(H,n)
         if '--wide' in sys.argv:raise SystemExit(0)

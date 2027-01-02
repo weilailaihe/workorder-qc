@@ -63,13 +63,15 @@ function evidence(){
   let active=q===n;
   html+='<div class="note '+(active?'active':'')+'"><div class="row between"><b>第 '+q.i+' 行　'+esc(q.source)+'</b><small>序 '+esc(q.seq)+' · '+esc(q.role)+' · '+esc(q.form)+'</small></div><p class="action">'+q.parts.map(a=>active&&q.kept.includes(a)?'<mark>'+esc(a.quote)+'</mark>':esc(a.quote)).join('。')+'</p><p><small>'+esc(active?q.reason:q.mismatch.length?'不属于本次范围，差异字段 '+q.mismatch.join(' / '):'早期记录或登记序冲突')+'</small></p><details><summary>查看原始逐字引用与位置</summary><p>'+esc(q.text)+'</p>'+q.parts.map(a=>'<small>'+a.tag+' ['+a.start+', '+a.end+')　'+esc(a.quote)+'</small>').join('<br>')+'</details></div>'
  }
+ if(n?.analysis?.events.length)html+='<h3>原文如何影响本件</h3>'+table(['对象','原文片段','处理依据'],n.analysis.events.map(z=>[z.object,z.quote,z.reason]));
+ if(mode==='offline'&&n)html+='<details '+(index>=11?'open':'')+'><summary>修改选中原文，比较核对结果</summary><p>只在本机切换。将从待办起点重算，请先保存已有记录。</p><textarea id="editProof" maxlength="1500" aria-label="修改当前候选原文">'+esc(n.text)+'</textarea><div class="row"><button class="primary" id="judgeAgain">重新核对</button><button data-go="5">查看交接</button></div></details>';
  return html+'<small>字符位置采用 UTF-16，从 0 开始，右端不含。亮色文字仅供定位，其他段落可展开回查。</small></div>'
 }
 function draft(){
  const pin=r.selected,missing=r.flags.length,actions=r.jobs.slice();
  if(result?.task&&!actions.includes(result.task))actions.push('复查 '+result.task);
  if(result&&(!result.valid||result.code[2]!==r.code[2]))actions.push('交叉复审原文与模型意见');
- return [['D1　责任分工','质量主管牵头，检验岗回查原件，工艺岗验证整改。'],['D2　问题描述',order.product+' · '+order.lot+'，'+r.lines.length+' 行中 '+r.trace.priority+' 行需优先复核，含 '+missing+' 项数值或来源提示。'],['D3　临时控制',r.batches.length?'回查批次 '+r.batches.join('、')+'，记录实物位置和隔离凭证。':'核对受影响产品和流转去向，实物处置由责任人确认。'],['D4　原因分析','对照初始读数、抄录路径与量具校期。根因待验证。'],['D5　纠正措施',actions.join('。')],['D6　有效性复验',r.kind+' · '+noteTitle()+'。'+(pin?'第 '+pin.i+' 行 '+pin.source+'「'+pin.text+'」':'未能定位唯一凭证。')+' 本条凭证仅适用于 '+order.lot+' / '+order.part+'。让步不能替代整改验证，需另查连续三批与同类复发。'],['D7　预防复发','保留独立事件号与初测记录，更新受控版并核实工位签收。'],['D8　结案','未批准。补证完成后由授权人员签字。']]
+ return [['D1　责任分工','质量主管牵头，检验岗回查原件，工艺岗验证整改。'],['D2　问题描述',order.product+' · '+order.lot+'，'+r.lines.length+' 行中 '+r.trace.priority+' 行需优先复核，含 '+missing+' 项数值或来源提示。'],['D3　临时控制',r.batches.length?'回查批次 '+r.batches.join('、')+'，记录实物位置和隔离凭证。':'核对受影响产品和流转去向，实物处置由责任人确认。'],['D4　原因分析','对照初始读数、抄录路径与量具校期。根因待验证。'],['D5　纠正措施',actions.join('。')],['D6　有效性复验',r.kind+' · '+noteTitle()+'。'+(pin?'第 '+pin.i+' 行 '+pin.source+'「'+pin.text+'」':'未能定位唯一凭证。')+' 核对对象为 '+order.lot+' / '+order.part+'。'+(pin?.block?pin.block.reason+'。':'')+'让步不能替代整改验证，需另查连续三批与同类复发。'],['D7　预防复发','保留独立事件号与初测记录，更新受控版并核实工位签收。'],['D8　结案','未批准。补证完成后由授权人员签字。']]
 }
 function report(){return '<div class="body stack"><div class="row between"><h2>8D 复核单</h2><span class="tag">草稿 · 不能放行</span></div>'+draft().map(([d,t])=>'<div><h3>'+d+'</h3><p>'+esc(t)+'</p></div>').join('')+'<div class="row"><button id="md" class="primary">导出 8D 草稿</button><button id="packet">导出证据包</button><button id="print">打印</button></div><small>导出含本机原文和凭证编号。外发前请脱敏。</small></div>'}
 function economics(){
@@ -126,6 +128,7 @@ function sidebar(){
  return b
 }
 function paint(){
+ if(result&&(!result.valid||result.code[2]!=='齐'))Flow.attach(queue,order,r,true);
  $('origin').textContent=(mode==='replay'?'历史实测 · 不发请求':mode==='live'?session?.enabled?'本地服务 · 发送前需确认':'实时入口 · 当前仅本地':'本机离线 · 不发请求')+'　/　'+(imported?'导入数据':'模拟数据')+'　/　'+order.id;
  $('headline').textContent=imported?'核对新工单':titles[index];$('sub').textContent=order.product+'　·　'+order.lot+'　·　'+order.station+'　·　'+order.part;
  $('cases').innerHTML=(imported?'<option value="-1">当前导入工单</option>':'')+labels.map((t,i)=>mode==='replay'&&!REPLAYS[i]?'':'<option value="'+i+'">'+t+'</option>').join('');
@@ -165,6 +168,12 @@ document.addEventListener('click',e=>{
  case 'earlier':cloud=REPLAYS[3];result=Q.fuse(r,cloud.claim,cloud.ref);paint();break;
  
  case 'ask':ask();break;
+ case 'judgeAgain':{
+    if(!r.selected||!$('editProof')||mode!=='offline')return;
+    if(queue.log.length&&!window.confirm('重算会清空现有交接记录，确定已保存吗？'))return;
+    const next=structuredClone(order);next.notes[r.selected.i-1].text=$('editProof').value;
+    imported=true;current(next);tab=2;paint();msg('已核对修改后的原文，未发送请求');break
+ }
  case 'getJSON':download('sample.json',JSON.stringify(SAMPLES[0],null,2));break;
  case 'getCSV':download('sample.csv','\ufeff'+Flow.csv(SAMPLES[1]),'text/csv');break;
  case 'study':download('study.csv','\ufeff匿名代号,岗位,专业背景,任务序号,组别A到D,工具版本,数据摘要,批次工件,接单秒,核算秒,复查秒,交接秒,返工秒,中断秒,错判,遗漏,危险误齐,错误沿用,结论,备注\r\n','text/csv');break;
@@ -189,6 +198,11 @@ if(REPLAYS[6]){SAMPLES[6]=REPLAYS[6].order;titles.push('更改单推翻初审，
 if(REPLAYS[7]){SAMPLES[7]=REPLAYS[7].order;titles.push('全检和全合格，差在哪一步？');labels.push('08  全检未全过')}
 if(REPLAYS[8]&&REPLAYS[9]){for(let n of [8,9])SAMPLES[n]=REPLAYS[n].order;titles.push('实物已锁，隔离登记成功了吗？','分箱数量不同，需要重做复验吗？');labels.push('09  隔离登记失败','10  分箱合计核算')}
 if(REPLAYS[10]){SAMPLES[10]=REPLAYS[10].order;titles.push('签了字，就等于验证通过吗？');labels.push('11  有签字，未通过')}
+{
+ const base=structuredClone(SAMPLES[3]);base.id='QC-A17';base.notes=[base.notes.at(-1)];
+ base.notes[0].text='客户书面无条件批准全批让步。但'+base.part+'不在本批批准范围内。';
+ SAMPLES.push(base);titles.push('整批获批，为什么这一件仍要补证？');labels.push('12  本件被排除');
+}
 const query=new URLSearchParams(location.search);
 choose(SAMPLES[+query.get('case')]?+query.get('case'):0);
 if(query.get('mode')==='replay'&&REPLAYS[index]){mode='replay';choose(index)}
@@ -202,7 +216,7 @@ async function exportPage(){
  style.textContent=css.replace(/:root/g,'.pageRoot')+' .pageRoot *{animation:none!important;transition:none!important} .pageRoot footer{display:none} .pageRoot header{position:static} .pageRoot button{font-size:15px}';
  root.style.cssText+=';--red:#a51f32;--line:#e2e1df;--dim:#67686b;--soft:#fff4f1';root.className='pageRoot';root.append(style);
  for(let el of document.querySelectorAll('body>header,body>main'))root.append(el.cloneNode(true));
- root.querySelectorAll('select').forEach(el=>{const s=document.createElement('span');s.className='tag';s.textContent=imported?'导入工单':labels[index];el.replaceWith(s)});
+ root.querySelectorAll('select').forEach(el=>{const s=document.createElement('span');s.className='tag';s.textContent=el.options[el.selectedIndex]?.text||'当前工单';el.replaceWith(s)});
  root.querySelectorAll('input').forEach(el=>{const s=document.createElement('span');s.textContent=el.getAttribute('data-cost')!=null?cfg[+el.dataset.cost]:' ';el.replaceWith(s)});
  const s=new XMLSerializer().serializeToString(root);
  const uri='<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1600"><foreignObject width="1280" height="1600">'+s+'</foreignObject></svg>';

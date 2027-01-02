@@ -10,14 +10,15 @@ const Handoff=(()=>{
    const rows=[];
    for(const item of diff){
      const tasks=s.tasks.get(item.id);
-     if(!tasks||item.type==='移出待确认')continue;
+     if(!tasks)continue;
+     if(item.type==='移出待确认')rows.push([item.lot,item.part,'主管',tasks[3].owner,tasks[3].ref,'移出待确认','保留主管待办和期限 '+tasks[3].due]);
      for(const [k,job]of tasks.entries()){
        if(job.status!=='已补证')continue;
        rows.push([item.lot,item.part,chain.roles[k],job.owner,job.ref,item.jobs.includes(k)?'重开':'保留',item.changes.map(x=>x.name).join('、')])
      }
    }
    const redo=rows.filter(x=>x[5]==='重开').length;
-   return {rows,redo,retained:rows.length-redo}
+   return {rows,redo,retained:rows.filter(x=>x[5]==='保留').length}
  }
  function csv(view){
   return [['批次','件号','岗位','原责任人','原凭证','更正后','变更依据'],...view.rows].map(r=>r.map(v=>'"'+String(v).replace(/^\s*[+=@-]/,"'$&").replace(/"/g,'""')+'"').join(',')).join('\r\n')

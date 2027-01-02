@@ -15,7 +15,7 @@ function swap(next,sim){
 window.addEventListener('beforeunload',ev=>{if(dirty){ev.preventDefault();ev.returnValue=''}});
 function compareText(view){
  if(!view.rows.length)return '<p>本次没有可对比的既有补证任务。新增和移出工件请另行确认。</p>';
- return '<h3>整件重开 '+view.rows.length+' 项，按岗位重开 '+view.redo+' 项</h3><p>变更件保留 '+view.retained+' 项已补证记录。能按岗位处理的脚本也可做到。仅计任务，不折算工时。</p>'+table('批次 件号 岗位 原责任人 原凭证 处理 变更依据',view.rows.slice(0,8))+'<small>仅比较仍在追查范围内的变更件，列出前 8 项。实际签认需回查原件。</small>'
+ return '<h3>整件重开 '+(view.redo+view.retained)+' 项，按岗位重开 '+view.redo+' 项</h3><p>变更件保留 '+view.retained+' 项已补证记录。能按岗位处理的脚本也可做到。仅计任务，不折算工时。</p>'+table('批次 件号 岗位 原责任人 原凭证 处理 变更依据',view.rows.slice(0,8))+'<small>移出待确认的主管待办另列。显示前 8 项。实际签认需回查原件。</small>'
 }
 async function download(){
  const token=epoch;el('json').disabled=true;
@@ -39,6 +39,8 @@ function draw(){
  el('bands').innerHTML=Object.values(a.counts).map((n,i)=>n?'<i style="flex:'+n+';background:'+palette[i]+'"></i>':'').join('');
  const pending=a.items.filter(x=>x.blocked),late=t.filter(x=>x.late);
  el('attention').innerHTML='<div class="'+(pending.length?'urgent':'ticket')+'">主管补证受阻 '+pending.length+' 件 · 逾期 '+late.length+' 项　'+(pending.length?'<button id="focus" class="compact">查看第一件受阻工件</button>':'仍需由授权人员签认')+'</div>';
+ const held=pending.filter(p=>p.held);
+ if(held.length)el('attention').innerHTML+='<div class="urgent">移出待确认 '+held.length+' 件 · 保留责任人和期限，禁止普通补证。'+(simulation?'<button id="restoreRows">试补回漏导行</button>':'')+'</div>';
  el('places').innerHTML=Object.entries(a.counts).map(([l,n],i)=>'<button data-loc="'+i+'" style="--place-color:'+palette[i]+'" class="'+(l===place?'primary':'')+'">'+l+'　<b>'+n+'</b></button>').join('');
  el('status').textContent=a.doc.rows.length+' 行中 '+a.unresolved.length+' 行不能排除，其中单位待核 '+a.unitRows.length+' 行。缺批件号 '+a.exception.length+' 行，孤立凭证组 '+a.orphan.length+'。未触发追查 '+a.excluded.length+' 件。';
  el('summary').innerHTML=rev?'<b>本次变更涉及 '+state.last.length+' 件，重开 '+state.series.at(-1).reopened+' 项</b>　其余记录按依赖保留。移出追查仍需人工确认。<details open><summary>查看新旧值和岗位</summary>'+diffText(state.last)+'</details>':'用右上角「试改一处原件」预览影响。去向不明的工件暂缓主管补证。';
@@ -64,24 +66,42 @@ function detail(){
  const a=state.a,p=a.items[active];
  shownId=p?.id??null;if(!p){el('detail').innerHTML='没有对应工件';return}
  let t=state.tasks.get(p.id);
- el('detail').innerHTML='<div class="row between"><h2>'+e(p.lot+' / '+p.part)+'</h2><span class="tag">'+p.scope+' · '+p.place+'</span></div><p>'+e(p.anomaly||p.sign)+'　'+['核对封存登记','请核实承运和拦截凭证','请核对签收及客户反馈','调回复验记录','先追查实物，暂缓主管补证'][Chain.locations.indexOf(p.place)]+'</p>'+table('原行 工位 采集值 原因',p.events.slice(0,20).map(x=>{const r=a.doc.rows[x.i-1];return [x.i,r.station,String(r.event)+' '+(x.unitMissing?'单位待核':r.eventUnit||r.unit),x.why]}))+'<h3>原件时间线</h3>'+table('序 表 状态 原件',p.history.slice(-24).map(y=>[y.seq,({stock:'库存',ship:'发运',return:'退货',repair:'返工',sign:'签批'})[y.table],y.state,y.id]))+'<h3>岗位与凭证</h3><select id="who">'+t.map((q,k)=>'<option value="'+k+'" '+(k===choice?'selected':shown.some(x=>x.id===p.id&&x.k===k)?'':'disabled')+'>'+Chain.roles[k]+' · '+e(q.status)+' · '+e(q.ref||'尚无引用')+'</option>').join('')+'</select><input id="receipt" placeholder="凭证编号或退回原因"><div class="row"><button id="done" class="primary">登记补证</button><button id="back">退回</button><button id="single">单件分派</button></div><small>分派使用左侧责任代号和期限。仅作本机记录，不代表授权签字。</small>';
+ el('detail').innerHTML='<div class="row between"><h2>'+e(p.lot+' / '+p.part)+'</h2><span class="tag">'+p.scope+' · '+p.place+'</span></div><p>'+e(p.anomaly||p.sign)+'　'+['核对封存登记','请核实承运和拦截凭证','请核对签收及客户反馈','调回复验记录','先追查实物，暂缓主管补证'][Chain.locations.indexOf(p.place)]+'</p>'+table('原行 工位 采集值 原因',p.events.slice(0,20).map(x=>{const r=a.doc.rows[x.i-1];return [x.i,r.station,String(r.event)+' '+(x.unitMissing?'单位待核':r.eventUnit||r.unit),x.why]}))+'<h3>原件时间线</h3>'+table('序 表 状态 原件',p.history.slice(-24).map(y=>[y.seq,({stock:'库存',ship:'发运',return:'退货',repair:'返工',sign:'签批'})[y.table],y.state,y.id]))+'<h3>岗位与凭证</h3><select id="who">'+t.map((q,k)=>'<option value="'+k+'" '+(k===choice?'selected':shown.some(x=>x.id===p.id&&x.k===k)?'':'disabled')+'>'+Chain.roles[k]+' · '+e(q.status)+' · '+e(q.ref||'尚无引用')+'</option>').join('')+'</select><input id="receipt" placeholder="凭证编号或退回原因"><div class="row"><button id="done" class="primary">登记补证</button><button id="back">退回</button><button id="single">单件分派</button>'+(p.held?'<button id="retire">主管记录移出</button>':'')+'</div>'+(p.held?'<p>先从主管岗位核对责任人。用左侧代号和本页独立凭证编号记录移出。若为漏导，请补回原件。</p>':'')+'<small>分派使用左侧责任代号和期限。仅作本机记录，不代表授权签字。</small>';
  el('who').onchange=ev=>{choice=Number(ev.target.value);el('receipt').value=''}
 }
 function preview(data){
- if(state.series.length>=50)throw Error('已达到 50 次变更，请导出后分段归档');const next=Chain.analyze(data);if(data.doc.id!==state.data.doc.id)throw Error('工单编号不同，请单独导入');
+ if(state.series.length>=50)throw Error('已达到 50 次变更，请导出后分段归档');const next=Chain.retain(state.a,Chain.analyze(data));if(data.doc.id!==state.data.doc.id)throw Error('工单编号不同，请单独导入');
  const dif=Chain.compare(state.a,next);if(!dif.length&&JSON.stringify(state.data.alarms)===JSON.stringify(data.alarms))throw Error('本次未发现任务影响，可作为独立文件导入');
  staged=data;
  el('compare').innerHTML=compareText(Handoff.impact(state,dif));
- el('diff').innerHTML='<h2>影响 '+dif.length+' 件 · 确认后生效</h2><p>新增 '+dif.filter(x=>x.type==='新增').length+'，移出 '+dif.filter(x=>x.type==='移出待确认').length+'。变更不代表放行。</p>'+diffText(dif);el('confirm').showModal()
+ el('diff').innerHTML='<h2>影响 '+dif.length+' 件 · 确认后生效</h2><p>新增 '+dif.filter(x=>x.type==='新增').length+'，移出待确认 '+dif.filter(x=>x.type==='移出待确认').length+'。变更不代表放行。</p>'+diffText(dif);el('confirm').showModal()
 }
 for(const [id,fn]of [['where',x=>place=x],['position',x=>role=x],['progress',x=>progress=x]])el(id).onchange=x=>{fn(x.target.value);pageNo=0;draw()};
 document.addEventListener('click',ev=>run(()=>{
  const btn=ev.target.closest('button');if(!btn)return;
  const u=btn.dataset,p=state.a.items[active],owner=el('owner').value,due=el('due').value;
- if(['back','done','single'].includes(btn.id))Handoff.assertTarget(shown,p,choice,shownId);
+ if(['back','done','single','retire'].includes(btn.id))Handoff.assertTarget(shown,p,choice,shownId);
  if(u.pick!=null){const x=shown[+u.pick];active=state.a.items.findIndex(p=>p.id===x.id);choice=x.k;detail();el('detail').scrollIntoView({block:'nearest'});return}
  if(u.loc!=null){el('queryPart').value='';place=Chain.locations[+u.loc];pageNo=0;progress='全部进度';role='全部岗位';active=state.a.items.findIndex(p=>p.place===place);draw();return}
  switch(btn.id){
+   case 'omit':{
+     if(!simulation)return;
+     const x=structuredClone(state.data),lost=new Set(state.a.items.filter(p=>p.blocked&&!p.held).map(p=>p.id));
+     if(!lost.size)throw Error('无可模拟的受阻工件，请先重置示例');
+     x.doc.rows=x.doc.rows.filter(r=>!lost.has(JSON.stringify([r.lot,r.part])));return preview(x)
+   }
+   case 'restoreRows':{
+     if(!simulation||!state.series.length)return;
+     const x=structuredClone(state.data),missing=new Set(state.a.items.filter(z=>z.held).map(z=>z.id));
+     if(!missing.size)throw Error('没有等待补回的记录');
+     const rows=state.series[0].data.doc.rows.filter(z=>missing.has(JSON.stringify([z.lot,z.part])));
+     x.doc.rows.push(...rows);return preview(x)
+   }
+   case 'retire':{
+     if(choice!==3)throw Error('请选择主管岗位');
+     if(!window.confirm('仅在台账确认移出且取得独立依据后登记。记录会保留在交班包和 8D 中，继续吗？'))return;
+     Chain.retire(state,p.id,owner,el('receipt').value);touch();el('queryPart').value='';role='全部岗位';progress='全部进度';place='所有去向';active=0;pageNo=0;break
+   }
    case 'focus':active=state.a.items.findIndex(x=>x.blocked);place=state.a.items[active].place;role='全部岗位';progress='全部进度';el('queryPart').value=state.a.items[active].part;pageNo=0;choice=3;break;
    case 'found':case 'more':case 'conflict':case 'revoke':{
      if(!simulation)return;

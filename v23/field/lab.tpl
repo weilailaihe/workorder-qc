@@ -1,0 +1,18 @@
+<!doctype html><html lang="zh-CN"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>工单智检 · 双班对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#202934;background:#f5f6f7;font:16px/1.65 "Microsoft YaHei",sans-serif}header{background:#fff;border-top:5px solid #a6212e;border-bottom:1px solid #dde2e6}header div,main{width:min(1050px,94%);margin:auto}header div,.line{display:flex;align-items:center;gap:15px;flex-wrap:wrap}header div{padding:12px 0}b,a,h3{color:#92232b}header b{margin-right:auto}a{text-decoration:none}a:hover{text-decoration:underline}h1{font-size:clamp(25px,3vw,37px);margin:.6em 0 .1em}h2{margin:0 0 .5em;font-size:21px}h3{margin:.35em 0;font-size:17px}p{margin:.45em 0 1em}section,details{margin:15px 0;background:white;padding:clamp(13px,2vw,24px);border:1px solid #dedfe1;border-radius:7px}small{color:#57616c}label{display:inline-grid;gap:4px;color:#454f5c;margin-bottom:10px}input,select,button{border:1px solid #c4cbd3;border-radius:5px;background:#fff;color:#202934;font:inherit;padding:8px 13px;max-width:100%}button,summary{cursor:pointer;font-weight:bold}button{background:#982532;color:#fff;border:none}button:hover{background:#711925}table{width:100%;text-align:left;border-collapse:collapse;font-variant-numeric:tabular-nums}td,th{padding:7px;border-bottom:1px solid #e4e8ec}th{background:#f5f6f7}blockquote{border-left:4px solid #ab2731;background:#fff5f4;padding:12px 16px;margin:14px 0}#trial{border-top:3px solid #9f2931}#clock{margin-left:auto}#trial input{max-width:165px}#calc input{width:112px}#notice{color:#9e2a2f;font-weight:600}.scroll{overflow:auto}.dim{font-weight:normal;background:#e6ebef;color:#24313d}.dim:hover{background:#d8dfe5}button:disabled{opacity:.65}footer{padding:12px 0 38px;color:#485360;font-size:14px}</style>
+<header><div><b>工单智检　/　双班对照</b><a href="#cases">为什么会判错</a><a href="index.html">单据核验</a><a href="trace.html">七表追溯</a><a href="review.html">冻结原件</a></div></header>
+<main><h1>用现有脚本和工作台各办一单</h1><p>两边都能筛选最新原件、核算读数和查找重开岗位。比较阅读授权、登记变更和接班复核的用时。模拟操作仅保存在当前页面。</p>
+<section id="trial"><div class="line"><b id="stage">尚未计时</b><span id="clock"></span></div><div id="content"></div><div id="notice" aria-live="polite"></div></section>
+<section id="calc"><h2>有多少工单受益，才值得付费？</h2><p>每月 300 单，工时 80 元/小时。订阅与实施摊销合计每月 1,049 元，另计模型费。输入假设后即可重算。</p><div class="line">
+<label>受益比例 %<input id="share" type="number" min="0" max="100" value="20"></label>
+<label>受益单省时 / 秒<input id="save" type="number" min="0" value="300"></label>
+<label>其余单增加 / 秒<input id="extra" type="number" min="0" value="15"></label>
+<label>每月固定增支 / 元<input id="fixed" type="number" min="0" value="1049"></label>
+<label>每单模型增支 / 元<input id="fee" type="number" min="0" value="0.015" step=".001"></label>
+</div><blockquote id="econ"></blockquote><small>仅为测算。若已有脚本能同样处理，节时和维护费均不变，就保留已有脚本。一次模拟计时不能用来承诺采购回报。</small></section>
+<section id="cases"><h2>同是隔离登记，为什么会得出相反结论？</h2><p>三条原文来自冻结验收。选择一单，查看当时的两种判断，再用当前版本复算。</p><div class="line" id="choices"></div><div id="comparison"></div><small>旧题的更正不能计入盲测。原冻结为 48 组情景，协作相对离线独对的 261 单都在其中 3 组。离线独对 33 单，其中 27 单涉及台账未保存。<a href="review.html">查看全部冻结记录</a></small></section>
+<details><summary>对照方法和局限</summary><p>先选顺序和任务组，使用两张等难度、不同编号的工单，两次都从加载记录开始计时。脚本按四个键查找最大登记序；工作台使用同样的测量数据和本机语义核验。两者的测量、原件位置和应重开岗位均可复算。测试数据均为正数三位小数，脚本仅支持本页样例。</p><p>计时包含页面阅读、确认、更正、交接、接班核对和退回。计时不中断，误选会增加返工记录。真实试点还要测量导出源系统数据及格式转换所需时间。每轮交换操作人和顺序，禁止复用同题。出现漏件或错误放行先中止试点。未对接任何真实企业系统。</p></details>
+<footer>内部模拟 · 无云端请求 · 不具备签批权限 · 建议用独立交班记录核对最新版本</footer>
+<script>/*SOURCES*/</script><script>/*PLAY*/</script></main></html>

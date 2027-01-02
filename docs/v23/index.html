@@ -1,7 +1,7 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>工单智检 · 质量复核工作台</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f6f6f4;font:15px/1.65 "Microsoft YaHei UI","PingFang SC",sans-serif;color:#252628;--red:#a51f32;--line:#e2e1df;--dim:#67686b;--soft:#fff4f1}button,input,select,textarea{font:inherit;color:inherit}button,select,input,textarea{background:#fff;border:1px solid #cccac8;border-radius:7px;padding:8px 13px;max-width:100%}button,a{cursor:pointer}button:hover,a:hover{color:var(--red);border-color:var(--red)}button:disabled{opacity:.52;cursor:default}.primary,.primary:hover{color:white;background:var(--red);border-color:var(--red)}button:focus-visible,a:focus-visible,input:focus,textarea:focus{outline:3px solid #eaa3ac;outline-offset:2px}header{background:#fff;border-bottom:1px solid var(--line)}.wrap{max-width:1370px;padding:0 4%;margin:auto}.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.between{justify-content:space-between}.logo{font-size:22px;font-weight:750;letter-spacing:.07em}.mark{color:white;background:var(--red);display:grid;place-items:center;width:38px;height:38px;border-radius:11px}.brand{height:78px}.tag{font-size:12px;color:var(--red);background:#f9e9e9;padding:3px 9px;border-radius:5px;letter-spacing:.04em}.muted,small{color:var(--dim)}small{font-size:13px}a{color:var(--red);text-decoration:none}h1,h2,h3,p{margin:0}h1{font-size:clamp(25px,2.5vw,37px);line-height:1.35;letter-spacing:-.025em}h2{font-size:20px;line-height:1.4}h3{font-size:16px}p{overflow-wrap:anywhere}main{padding-top:26px!important}.modes{display:flex;gap:4px;background:#f4f3f1;border-radius:9px;padding:4px}.modes button{font-size:14px;padding:6px 15px;border:none;background:transparent;color:#555}.modes button.on{background:white;color:var(--red);font-weight:650;box-shadow:0 1px 4px #0002}.lead{margin:22px 0 17px}.layout{display:grid;grid-template-columns:minmax(0,1.68fr) minmax(330px,1fr);gap:20px;align-items:start}section,.sheet{background:#fff;border:1px solid #deddda;border-radius:13px;overflow:hidden}.bar{padding:20px 23px 16px}.body{padding:20px 23px}.tint{background:#fbfaf8;border-block:1px solid var(--line)}.ref{font-size:12px;font-weight:700;letter-spacing:.11em;color:#8e3340}.steps{display:flex;gap:12px;justify-content:space-between;border-bottom:1px solid var(--line);margin:0 0 19px;overflow:auto}.steps button{font-weight:600;white-space:nowrap;background:transparent;padding:9px 4px 13px;border:0;border-bottom:3px solid transparent;border-radius:0;color:#686565}.steps button.on{color:var(--red);border-color:var(--red)}.action{margin-top:16px}.chart{width:100%;display:block;min-height:175px}.numeral{font:600 clamp(23px,2.2vw,34px)/1.3 Consolas,monospace;letter-spacing:-.045em}.split{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.warn{color:var(--red)}.callout{background:var(--soft);border-left:3px solid #b22539;padding:13px 16px;line-height:1.75;margin:13px 0}.good{color:#15604b}.stack>*+*,.stepsList>*+*{margin-top:15px}.note{padding:13px 15px;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}.note.active{border-color:#cf8c92;background:#fffafa}mark{background:#ffe5ae;padding:2px 0}.trace{display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;padding:13px 0;border-top:1px solid var(--line)}.trace summary{cursor:pointer;font-weight:bold}.trace p{margin-top:7px;font-size:14px;color:var(--dim)}.disc{display:grid;place-items:center;width:27px;height:27px;background:#f6eee8;color:#8b2a24;font:bold 14px Consolas;border-radius:50%}.trace:last-child{padding-bottom:0}.panelTitle{padding-bottom:18px}.compact{font-size:13px;padding:5px 10px}.big{display:block;width:100%;margin:12px 0 0}.scroll{overflow:auto;max-height:435px}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}td,th{padding:11px 12px;text-align:left;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}th{background:#f6f6f4;position:sticky;top:0;z-index:1;color:#5b5c60;font-weight:500}.bad{background:#fff4f1;color:#9c1d2a}dialog{width:min(720px,96%);border:0;border-radius:16px;padding:26px;box-shadow:0 20px 80px #0003}dialog::backdrop{background:#12131880}textarea{width:100%;min-height:180px;resize:vertical}label{display:grid;gap:6px;font-size:14px}input{min-width:0;width:100%}input[type=checkbox]{width:16px;height:16px}footer{font-size:13px;color:#727171;margin:28px 0 35px}footer a{margin-left:12px}.hidden,[hidden]{display:none!important}#msg{margin:12px 0;color:var(--red);font-weight:bold}.num{font-family:Consolas,monospace}.log{font-size:13px;line-height:1.8;word-break:break-word;margin-top:12px}.d{background:#efece8;border-radius:8px;padding:8px 11px}.tabhead{padding:18px 0;display:flex;gap:10px;flex-wrap:wrap}#art{margin-top:5px}ol{padding-left:20px}.muted a{font-size:14px}.body .row+.row{margin-top:10px}@media(max-width:960px){.layout{grid-template-columns:1fr}.brand{height:auto;padding:12px 0}.modes button{padding:6px 10px}.lead{align-items:start}.body,.bar{padding:17px}.chart{min-height:auto}}@media(max-width:560px){.wrap{padding-inline:14px}.row{gap:8px}.split{grid-template-columns:1fr}.steps{gap:19px}.brand>.row>small{display:none}.chart{min-height:132px}.grid3{font-size:12px}.numeral{font-size:21px}h2{font-size:18px}.tag{font-size:11px}.body,.bar{padding:14px}.lead select{max-width:100%}.logo{font-size:20px}}@media print{header,.steps,button,select,footer,#msg{display:none}.layout{display:block}.body{padding:12px}section{overflow:visible}.scroll{max-height:none}body{background:#fff}aside{display:none}}
-.steps{display:flex;overflow:auto}.steps button{white-space:nowrap;flex:1}#left input{max-width:100%}select{max-width:100%}</style></head><body><header><div class="wrap row between brand"><div class="row"><span class="mark"><svg width="29" height="29" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="13" cy="13" r="9"/><path d="m20 20 7 7M8 13l4 4 7-8"/></svg></span><span class="logo">工单智检</span><span class="tag">v23.0</span><small>质量异常复核工作台</small></div><div id="modes" class="modes"><button data-mode="offline">离线核验</button><button data-mode="live">实时模型</button><button data-mode="replay">实测回放</button></div></div></header>
-<main class="wrap"><div class="row between"><small id="origin"></small><div class="row"><a href="trace.html" class="primary" style="padding:7px 14px;border-radius:6px">七表追溯与变更</a><a href="inspect.html">看错例</a><a href="wide.html">批量实测</a><a href="review.html">验收与错例 ↗</a><a href="video.html">90 秒演示</a><button class="compact" id="many">万行追溯</button><button id="load" class="compact">导入新工单</button></div></div>
+.steps{display:flex;overflow:auto}.steps button{white-space:nowrap;flex:1}#left input{max-width:100%}select{max-width:100%}</style></head><body><header><div class="wrap row between brand"><div class="row"><span class="mark"><svg width="29" height="29" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="13" cy="13" r="9"/><path d="m20 20 7 7M8 13l4 4 7-8"/></svg></span><span class="logo">工单智检</span><span class="tag">v23.1</span><small>质量异常复核工作台</small></div><div id="modes" class="modes"><button data-mode="offline">离线核验</button><button data-mode="live">实时模型</button><button data-mode="replay">实测回放</button></div></div></header>
+<main class="wrap"><div class="row between"><small id="origin"></small><div class="row"><a href="trace.html" class="primary" style="padding:7px 14px;border-radius:6px">七表追溯与变更</a><a href="lab.html">双班对照</a><a href="inspect.html">看错例</a><a href="wide.html">批量实测</a><a href="review.html">验收与错例 ↗</a><a href="video.html">90 秒演示</a><button class="compact" id="many">万行追溯</button><button id="load" class="compact">导入新工单</button></div></div>
 <div class="row between lead"><div><h1 id="headline"></h1><p id="sub" class="muted"></p></div><select aria-label="选择演示任务" id="cases"></select></div>
 <div class="steps" id="nav"></div><div id="msg" role="status" aria-live="polite"></div><div class="layout"><section id="left"></section><aside class="sheet body" id="side"></aside></div>
 <footer class="row between"><span>仅生成核对与补证建议。最终处置由授权人员签认。</span><span><button class="compact" id="snapshot">保存当前视图</button><a href="ledger.html">历史复算</a><a href="audit.html">历史测试</a><a href="demo.mp4">90 秒演示</a><a href="pitch.pptx">路演 PPT</a><a href="https://github.com/weilailaihe/workorder-qc">项目源码</a></span></footer></main>
@@ -136,6 +136,162 @@ function um(x,u='mm'){
  if(num%den)return null;
  return (f[1]==='-'?-1:1)*Number(num/den)
 }
+
+// Scope calculus. Split speech into events, identify referents, bind polarity,
+// then apply a non-overridable decision to this order only. No case IDs or labels.
+function obligation(o,n){
+ const norm=x=>String(x??'').normalize('NFKC').toUpperCase().trim();
+ const part=norm(o.part),lot=norm(o.lot),events=[];
+ const groups={
+  past:'历史 以前 旧版 原先 旧函 原函 前次 上版 上一版 首次 昨日 曾经',
+  current:'本次 当前 现行 最终 最新 更正 本函 现已 重新 复核后',
+  neighbor:'相邻 邻批 其他批 其他件 另批 另一批 上批 另件 另一件 下批 对照组',
+  here:'本件 该件 本批 该批 本工件 此件 本单 当前件 本零件 本产品',
+  doubt:'有无 不可知 不能核实 无从 不能确认 不能确定 需确认 需要确认 待定 未定 仍需 存异 是否 能否 不确定 存疑 不详 不明 无法 不清 模糊 难辨 待核 待确认 疑似 或许 可能 考虑 拟定 计划 传闻 若 如果 假如 一旦 未知 未核实 将于 将要 即将 明日 下月 预计 ?',
+  except:'除外 除去 排除 剔除 不含 不包括 不包含 不涵盖 不属于 不在 不适用 不得 不覆盖 例外 排在范围外 不予 未获准 不涉及 不允许 以外 不适合 未涵盖 未包含 未获批 不享受 未覆盖 未包括 不再适用 排出 移除 删除 排斥 不纳入 剔出 禁止 豁除 不批准 不同意 不准',
+  only:'仅 限于 只限 只 对象为 专供 适用范围为',
+  stop:'中止 暂停 冻结 撤销 撤回 作废 终止 收回 暂缓 撤消 取消 吊销 停止 叫停 失去效力 失去效用 暂停执行 失效 注销 暂不生效 不再生效',
+  grant:'批准 同意 准许 准予 许可 允许 放行 认可 核准 批复',
+  permission:'授权 让步 许可 批准 函 批复 文件 决定 放行 特采 豁免',
+  cover:'包含 适用 包括 覆盖 涵盖 纳入 列入',
+  resume:'恢复 重新生效 再次生效 重签 重新批准 换发 补发 重新签发',
+  absent:'缺失 遗失 缺少 缺页 缺漏 未附 没有 找不到 丢失 未提供 缺件',
+  extent:'范围 数量 件数 清单 名单 附件 明细 对象 适用 效力 编号 批次 修订',
+  receipt:'登记 台账 入账 入库 写入 落库 存档 保存 录入 系统 记录',
+  commingle:'混放 混入 混在 同放 共用货位 混装 混存 混堆 混摆 未隔开 未分开',
+  failed:'失败 不成功 未完成 未成功 退回 回滚 未保存 未登记 未录入 未落库 未入账 丢失 未写入 没有保存 没有登记 未提交 未入库 未存档 未记账 未生效',
+  success:'成功 记录完整 已保存 已落库 已登记 已入账 已录入 已提交 已存档 已写入',
+  physical:'隔离 封存 锁存 隔离柜 隔离区 分开存放',
+  check:'复验 重检 复查 复测 检测 复检 检查',
+  all:'全部 全数 所有 逐一 逐件 一一 每件 逐个 逐只',
+  good:'合格 达标 通过',
+  bad:'不合格 不通过 未达标 不良 判退 仍有超差 超差 不达标 未通过 异常 漏检 未合格',
+  pack:'分为 分成 分别 分装 分作 分箱 分两 分组 合计 两筐 两箱 两组 两盘 两批',
+  total:'共 合计 总数 整批 全批 共计 总计'
+ };
+ const has=(s,k)=>groups[k].split(' ').some(w=>s.includes(w));
+ const idChar=c=>!!c&&('ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_/.'.includes(c));
+ function ids(s){
+   const tokens=[];let word='';
+   for(const c of s+' '){
+     if(idChar(c)){word+=c;continue}
+     while(word.endsWith('.'))word=word.slice(0,-1);
+     if(word)tokens.push(word);
+     word=''
+   }
+   return tokens
+ }
+ const hits=(s,k)=>groups[k].split(' ').flatMap(w=>{
+    const out=[];let i=-1;
+    while((i=s.indexOf(w,i+1))>=0){
+      const left=s.slice(0,i);
+      if(!['尚未','从未','没有','并未','未曾','并非','不是','未','不','无','勿'].some(p=>left.endsWith(p)))out.push(w)
+    }
+    return out
+ });
+ const emit=(state,rule,quote,detail)=>({state,rule,quote,reason:detail});
+ const chunks=[];let t='';
+ for(const c of norm(n.text)+'。'){
+   if('。;!,?\n'.includes(c)){if(t.trim())chunks.push(t.trim()+(c==='?'?'?':''));t=''}else t+=c
+ }
+ let veto=null,unclear=null,active=false,certified=false,references=0;
+ const competing=chunks.filter(x=>x.includes('一份')).length>1||chunks.some(x=>x.includes('两份')||x.includes('多份'));
+ const linked=chunks.some(x=>has(x,'extent')||has(x,'here')||ids(x).includes(part));
+ const boundary=(s,token)=>s.indexOf(token)>=0&&s.lastIndexOf('外')>s.indexOf(token);
+
+ for(const c of chunks){
+   const words=ids(c),s=c.split(' ').join('');
+   const included=words.includes(part)||words.includes(lot)||has(s,'here');
+   const other=words.filter(w=>w!==part&&w!==lot&&([...w].some(c=>'0123456789'.includes(c))&&[...w].some(c=>'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(c))||w.startsWith(part.slice(0,2))||w.startsWith(lot.slice(0,2))));
+   const remote=groups.neighbor.split(' ').some(w=>s.startsWith(w))&&!included&&!has(s,'only');
+   const past=has(s,'past')&&!has(s,'current');
+   const current=!remote&&!past;
+   const doubt=has(s,'doubt'),negative=hits(s,'except').length>0||boundary(s,'除')||has(s,'cover')&&['未','没有','不再'].some(k=>groups.cover.split(' ').some(w=>s.includes(k+w))),restrict=has(s,'only');
+   const stopping=hits(s,'stop').length>0,change=has(s,'resume');
+   const obj=included?'当前批件':remote?'其他对象':past?'历史':other.length?'其他编号':'该原件';
+   const trace=(effect,desc)=>events.push({quote:c,object:obj,effect,reason:desc});
+   function stop(effect,rule,why){
+     trace(effect,why);
+     if(effect==='缺')veto=emit(effect,rule,c,why);else unclear=emit(effect,rule,c,why)
+   }
+   if(!current){trace('略','保留历史或其他对象，不作为本次批准');continue}
+   if(o.kind===3){
+     if(has(s,'permission')||grantText(s))references++;
+     function grantText(x){return has(x,'grant')&&!has(x,'stop')}
+     const scoped=included||other.length||has(s,'here')||has(s,'extent');
+     const grant=hits(s,'grant').length>0;
+     const limited=restrict&&!s.includes('不仅')&&!s.includes('不只')&&!s.includes('不限定')&&!s.includes('不限')&&!s.includes('只是');
+     const revoked=has(s,'stop')&&stopping;
+     if(competing&&revoked){stop('查','versions','存在多份相反意见，核查有效版本');continue}
+     if(limited&&!included&&!other.length&&(grant||has(s,'extent')||has(s,'neighbor')||s.includes('首')||s.includes('仅限')||s.includes('限于'))){
+       stop(doubt?'查':'缺','restricted','许可附有范围或前提限制，需补查本批许可');continue
+     }
+     const certainNegative=negative&&(scoped||has(s,'permission')||has(s,'cover'));
+     const suspended=stopping&&(included||has(s,'permission')||!other.length);
+     const bounded=other.length&&!included&&(restrict||has(s,'cover')||grant);
+     if(doubt&&(scoped||grant||stopping||change||has(s,'permission')||linked)||has(s,'extent')&&has(s,'absent')&&!s.includes('无附加条件')){
+       stop('查','extent','授权对象、范围或状态不明确，请核对客户原件');continue
+     }
+     if(change&&veto){stop('查','new-version','原件先失效后又有变更，需核对最新授权及范围');continue}
+     if(other.length&&!included&&negative&&!has(s,'here')){
+       trace('略','排除内容指向其他编号');continue
+     }
+     if(certainNegative||bounded||suspended||negative&&included){
+       stop('缺',suspended?'inactive':'excluded',suspended?'客户授权已停止执行，需补交当前有效许可':bounded?'许可指向其他编号，当前批件未被覆盖':'原文排除当前批件，禁止沿用整批批准');continue
+     }
+     if(negative&&(s.includes('除外')||s.includes('不适用')||s.includes('不在'))){
+       stop('查','unknown-scope','存在范围限制，需核对所指批件');continue
+     }
+     if(grant){trace('证','客户意见已定位，核查是否存在后续限制')}
+   }
+   if(o.kind===2&&doubt&&has(s,'bad')){stop('查','test-result','实际合格情况不明确，请核实复验结论');continue}
+   const qtyBefore=(word)=>{let i=s.indexOf(word)-1,digits='';while(i>=0&&'0123456789'.includes(s[i]))digits=s[i--]+digits;return digits?Number(digits):null};
+   if(o.kind===2&&qtyBefore('件不合格')!==0&&hits(s,'bad').length&&!['未见','未发现','没有发现','无异常','并无','零件号','无一','未出现','无不合格','未再','不存在','未检出','不合格数为0'].some(x=>s.includes(x))){
+     if(has(norm(n.current),'check')&&has(norm(n.current),'all')){
+       stop(doubt||has(norm(n.current),'resume')||has(s,'past')?'查':'缺','test-result','逐件检测只能证明覆盖范围，原件还有未通过的结果');continue
+     }
+   }
+   if(o.kind===0){
+     if(has(s,'physical'))active=true;
+     if(hits(s,'commingle').length&&!['不再','消除','已分开','防止','避免','无混','已纠正','未发现','并无','不存在'].some(x=>s.includes(x))){
+       stop(doubt?'查':'缺','physical','实物可能仍与正常品共存，核对隔离位置与见证记录');continue
+     }
+     if(has(s,'receipt')){
+       if(doubt){stop('查','ledger','台账是否落库不明，调取登记回执');continue}
+       if(has(s,'failed')){stop(has(s,'absent')?'查':'缺','ledger','保存未完成，封存实物不能代替登记回执');continue}
+       if(has(s,'success')){
+          if(veto?.rule==='ledger'&&!has(s,'current'))stop('查','ledger','登记记录互相矛盾，需核实最后一次回执');
+          else{if(veto?.rule==='ledger')veto=null;certified=true;trace('证','查到登记成功的说明')}
+       }
+     }
+   }
+ }
+ const relevant=n.current,detail={events,rule:'',support:false};
+ if(o.kind===2&&has(relevant,'total')&&has(relevant,'pack')&&has(relevant,'all')&&has(relevant,'check')){
+   let num='',ns=[];
+   for(const c of norm(relevant)){
+     if('0123456789'.includes(c)){num+=c;continue}
+     if(num&&'件根枚片只个套'.includes(c)&&num.length<=7)ns.push(Number(num));
+     if(c!==' ')num=''
+   }
+   if(ns.length>=3&&!has(relevant,'doubt')&&!has(relevant,'bad')&&has(relevant,'good')){
+     const largest=Math.max(...ns),sum=ns.reduce((a,b)=>a+b,0)-largest;
+     const known=ns.indexOf(largest)===0||ns.lastIndexOf(largest)===ns.length-1;
+     if(known){
+       events.push({quote:relevant,object:'分组复验',effect:sum===largest?'证':'查',reason:'各组相加 '+sum+' 件，声明总数 '+largest+' 件'});
+       if(sum!==largest)veto=emit(sum<largest?'缺':'查','quantity',relevant,'复验分组数量与申报总数不符');
+       else detail.support=true
+     }
+   }
+ }
+ if(o.kind===0&&active&&certified&&!has(relevant,'doubt')&&!['混放','在途','未隔离','仅系统','还在','未封存'].some(x=>relevant.includes(x)))detail.support=true;
+ if(o.kind===3&&references&&has(relevant,'stop')&&!hits(relevant,'stop').length&&n.positive&&!has(relevant,'doubt')&&!has(relevant,'except')&&!has(relevant,'only'))detail.support=true;
+ const block=unclear||veto;
+ if(block)detail.rule=block.rule;
+ n.analysis=detail;
+ if(block){n.block=block;n.state=block.state;n.reason=block.reason;n.negative=true}
+}
+
 function inspect(o){
  if(!o||!Array.isArray(o.rows)||!Array.isArray(o.notes)||!o.rows.length||o.rows.length>50000||o.notes.length>5000)throw Error('请核对测量行和证据数量');
  for(const f of ['id','product','lot','part','station','rev'])if(typeof o[f]!=='string'||!o[f].trim())throw Error('工单标识缺失 '+f);
@@ -169,6 +325,7 @@ function inspect(o){
  let state=!selected||ambiguous||!selected.source||notes.filter(n=>n.source===selected.source).length>1?'查':selected.state;
  if(selected&&state==='齐'&&(selected.form!=='原件'||o.kind===1&&selected.role!=='质量主管'||o.kind===3&&selected.role!=='客户'))state='查';
  if(selected&&selected.form==='撤回')state='缺';
+ if(selected)obligation(o,selected);
  const forced=clearance({selected,notes,ambiguous});
  if(forced)state=forced.state;
  // The offline word classifier only sorts, it cannot certify free prose.
@@ -339,6 +496,7 @@ const Language23=(()=>{
    else if(a.missing&&y==='齐')y='查';
    else if(a.positive&&!bad&&!a.missing&&!r.counter&&val.prob[2]<.25&&val.prob[0]>=.31)y='齐';
    else if(!a.positive&&val.pred==='齐'&&val.score<.90)y='查';
+   if(n.analysis?.support&&!bad&&!r.counter&&!a.doubt&&!a.veto&&!n.block&&!n.outside&&val.prob[2]<.5)y='齐';
    r.localReason=y!==val.pred?'存在反证线索、数量疑点或表达超出训练支持范围':'本地语义分类，仅作人工核查顺序建议';
    r.code[2]=y;
    r.jobs=r.jobs.filter(x=>x!=='调取'+Q.want[n.kind]);r.jobs.push(y==='齐'?'请授权人员核实原件后签认':'调取'+Q.want[n.kind]);return r
@@ -488,14 +646,30 @@ const Flow=(()=>{
       if(!map.has(key))map.set(key,{lot,part,lines:[],events:[],states:jobs.map(()=> '待核')});
       const item=map.get(key);item.lines.push(i);item.events.push(row.source||'待查')
    }
-   return {id:o.id,input:snapshot(o),items:[...map.values()],unknown,log:[],approved:false}
+   const book={id:o.id,input:snapshot(o),items:[...map.values()],unknown,log:[],approved:false};
+   if(!o.measurementOnly&&r.code[2]!=='齐'&&Number.isInteger(o.kind))attach(book,o,r,false);
+   return book
+ }
+ function attach(book,o,r,model){
+   const lot=trim(o.lot),part=trim(o.part),n=r.selected;
+   let entry=book.items.find(t=>t.lot===lot&&t.part===part);
+   if(entry?.certificate)return;
+   if(!entry){
+     entry={lot,part,lines:[],events:[],states:['不涉及','不涉及','不涉及','待核']};
+     entry.states[[1,2,0,2][o.kind]]='待核';book.items.push(entry)
+   }
+   const state=model?'查':r.code[2];
+   entry.certificate={kind:r.kind,source:n?.source||'未定位',state,reason:model?'模型曾报告分歧，请重新核对原件':r.localReason||n?.reason||'需核对凭证',rev:o.rev};
+   entry.events.push('凭证 '+entry.certificate.source+' · '+r.kind+' · '+state);
+   if(model)book.modelCheck=true;
  }
  function change(book,i,k,status,operator,evidence,deadline,time=new Date().toISOString()){
    const item=book.items[i];
-   if(!item||!Number.isInteger(i)||!Number.isInteger(k)||!jobs[k]||!['已补证','退回','重开'].includes(status))throw Error('任务不存在');
+   if(!item||!Number.isInteger(i)||!Number.isInteger(k)||!jobs[k]||!['已补证','退回','重开','待补证'].includes(status)||item.states[k]==='不涉及')throw Error('任务不存在');
    operator=trim(operator);evidence=trim(evidence);
    if(!operator||operator.length>40||evidence.length<2||evidence.length>180||!/^\d{4}-\d\d-\d\d$/.test(deadline)||!Number.isFinite(Date.parse(deadline))||new Date(deadline).toISOString().slice(0,10)!==deadline)throw Error('请填写岗位代号、期限和凭证编号或原因');
-   if(status==='已补证'&&k===3&&(book.unknown.length||item.states.slice(0,3).some(x=>x!=='已补证')))throw Error('先处理待查行，核对检验、仓库和工艺凭证');
+   if(status==='已补证'&&item.certificate&&evidence===item.certificate.source)throw Error('不能复用原缺口凭证，请提供新引用');
+   if(status==='已补证'&&k===3&&(book.unknown.length||item.states.slice(0,3).some(x=>x!=='已补证'&&x!=='不涉及')))throw Error('先处理待查行，核对检验、仓库和工艺凭证');
    if(status==='重开'&&item.states[k]!=='已补证')throw Error('仅可重开已补证任务');
    if(status==='已补证'&&book.log.some(x=>x.evidence===evidence&&x.status==='已补证'))throw Error('凭证号已使用，请提供带行号的独立引用');
    function log(k,status,reason){
@@ -507,12 +681,16 @@ const Flow=(()=>{
  }
  function sheet(book){
    const quote=x=>'"'+String(x??'').replace(/^[\s]*[=+@-]/,"'$&").replace(/"/g,'""')+'"';
-   return [['批次','件号','测量行号','采集编号',...jobs,'处置权限'],...book.items.map(x=>[x.lot,x.part,x.lines.join(' / '),x.events.join(' / '),...x.states,'仅补证']),...book.unknown.map(i=>['待查','待查',i,'信息不全',...jobs.map(()=>'待核'),'不能排除'])].map(row=>row.map(quote).join(',')).join('\r\n')
+   const ledger=new Map();
+   for(const z of book.log)ledger.set(JSON.stringify([z.lot,z.part,z.job]),z);
+   const detail=x=>jobs.flatMap(job=>{const z=ledger.get(JSON.stringify([x.lot,x.part,job]));return [z?.operator,z?.deadline,z?.evidence]});
+   return [['批次','件号','测量行号','采集编号与凭证',...jobs,'处置权限','原件版本','补证要求',...jobs.flatMap((n,i)=>['代号','期限','引用'].map(k=>n.slice(0,2)+k))],...book.items.map(x=>[x.lot,x.part,x.lines.join(' / '),x.events.join(' / '),...x.states,'仅补证',x.certificate?.rev,x.certificate?.reason,...detail(x)]),...book.unknown.map(i=>['待查','待查',i,'信息不全',...jobs.map(()=>'待核'),'不能排除',...Array(14).fill('')])].map(row=>row.map(quote).join(',')).join('\r\n')
  }
  function restore(o,r,saved){
    const book=create(o,r);
    if(!saved||o.id!==saved.id||!Array.isArray(saved.log)||saved.log.length>10000)throw Error('记录与工单不匹配');
    if(saved.input!==book.input)throw Error("读数、版本或原件有变动，不能沿用交接记录。请单独导入新工单。");
+   if(saved.modelCheck===true)attach(book,o,r,true);
    const lookup=new Map(book.items.map((x,i)=>[JSON.stringify([x.lot,x.part]),i]));
    let j=0;
    while(j<saved.log.length){
@@ -529,7 +707,7 @@ const Flow=(()=>{
    if(snapshot(order)!==handoff.input)throw Error('检测到工单变化，需重新核验');
    return JSON.stringify({version:'23.0',order,handoff,approved:false})
  }
- return {prepare,parseCSV,csv,create,restore,change,sheet,jobs,packet}
+ return {attach,prepare,parseCSV,csv,create,restore,change,sheet,jobs,packet}
 })();
 if(typeof module!=='undefined')module.exports=Flow;
 
@@ -539,9 +717,10 @@ function handoff(){
  let s='<div class="body stack"><div class="row between"><h2>逐件交接</h2><span class="tag">人工记录 · 不放行</span></div><p>按批号和件号合并，共 <b>'+items.length+' 件</b>，关联 '+items.reduce((n,x)=>n+x.lines.length,0)+' 行。另有 '+unknown.length+' 行待查。每件单独补证，不沿用其他件的签批。</p><div class="row"><button class="primary" id="parts">导出逐件清单 CSV</button><button id="packet">保存记录 JSON</button><button id="fullcsv">导出测量表</button></div><small>先保存 JSON，再导入可恢复交接历史。记录可编辑，不作身份认证。当前记录仅在本机内存中，未执行真实派单。</small>';
  if(unknown.length)s+='<div class="callout">待查行 '+unknown.slice(0,12).join('、')+(unknown.length>12?' 等':'')+'。先核对量具、时间和批件号。全部行号可下载。</div>';
  if(item){
-   s+='<label>选择批次和件号<select id="pickItem">'+items.map((x,i)=>'<option value="'+i+'" '+(i===itemNo?'selected':'')+'>'+esc(x.lot+' / '+x.part)+'　·　'+x.lines.length+' 行　·　'+x.states.filter(a=>a==='已补证').length+'/4 已补证</option>').join('')+'</select></label>';
+   s+='<label>选择批次和件号<select id="pickItem">'+items.map((x,i)=>'<option value="'+i+'" '+(i===itemNo?'selected':'')+'>'+esc(x.lot+' / '+x.part)+'　·　'+x.lines.length+' 行　·　'+x.states.filter(a=>a==='已补证').length+'/'+x.states.filter(a=>a!=='不涉及').length+' 已补证</option>').join('')+'</select></label>';
+   if(item.certificate)s+='<div class="callout"><b>待核凭证　'+esc(item.certificate.source)+' · '+esc(item.certificate.kind)+'</b><br>'+esc(item.certificate.reason)+'。请登记新凭证及岗位代号。原记录完整保留。</div>';
    s+='<div class="row">原始测量行 '+item.lines.slice(0,120).map(n=>'<button class="compact" data-row="'+n+'">#'+n+' · '+esc(order.rows[n-1].point)+'</button>').join('')+'</div><p>'+item.events.slice(0,12).map(esc).join('　')+'</p>';
-   s+='<div class="split"><label>岗位与任务<select id="job">'+Flow.jobs.map((x,k)=>'<option value="'+k+'">'+x+' / '+item.states[k]+'</option>').join('')+'</select></label><label>处理人代号<input id="actor" maxlength="40" placeholder="例如 Q07"></label><label>补证期限<input id="due" type="date"></label><label>原件编号或退回原因<input id="refNo" maxlength="180" placeholder="逐件引用，含原件行号"></label></div><div class="row"><button class="primary" data-mark="已补证">登记补证</button><button data-mark="退回">退回</button><button data-mark="重开">重开</button></div><p id="notice" class="warn" role="status"></p>';
+   s+='<div class="split"><label>岗位与任务<select id="job">'+Flow.jobs.map((x,k)=>'<option value="'+k+'" '+(item.states[k]==='不涉及'?'disabled':'')+'>'+x+' / '+item.states[k]+'</option>').join('')+'</select></label><label>处理人代号<input id="actor" maxlength="40" placeholder="例如 Q07"></label><label>补证期限<input id="due" type="date"></label><label>原件编号或退回原因<input id="refNo" maxlength="180" placeholder="逐件引用，含原件行号"></label></div><div class="row"><button data-mark="待补证">分派待办</button><button class="primary" data-mark="已补证">登记补证</button><button data-mark="退回">退回</button><button data-mark="重开">重开</button></div><p id="notice" class="warn" role="status"></p>';
    s+='<small>上游变更会重开主管复核。客户让步无法代替整改验证。此处填写的代号不代表身份认证。</small>';
  }
  if(queue.log.length)s+='<h3>交接历史 · 最近 30 条</h3>'+table(['序','件号','岗位','代号','变更','依据','期限'],queue.log.slice(-30).reverse().map(x=>[x.seq,x.lot+'/'+x.part,x.job,x.operator,x.from+' → '+x.status,x.evidence,x.deadline]));
@@ -550,7 +729,7 @@ function handoff(){
 document.addEventListener('change',e=>{if(e.target.id==='pickItem'){itemNo=+e.target.value;paint()}});
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
- if(b.id==='parts')download('QC22-handoff.csv','\ufeff'+Flow.sheet(queue),'text/csv');
+ if(b.id==='parts')download('QC23-handoff.csv','\ufeff'+Flow.sheet(queue),'text/csv');
  if(b.dataset.mark){
    try{Flow.change(queue,itemNo,+$('job').value,b.dataset.mark,$('actor').value,$('refNo').value,$('due').value);paint();$('notice').textContent='已记录第 '+queue.log.length+' 条变更，请及时导出保存。'}
    catch(x){$('notice').textContent=x.message}
@@ -638,13 +817,15 @@ function evidence(){
   let active=q===n;
   html+='<div class="note '+(active?'active':'')+'"><div class="row between"><b>第 '+q.i+' 行　'+esc(q.source)+'</b><small>序 '+esc(q.seq)+' · '+esc(q.role)+' · '+esc(q.form)+'</small></div><p class="action">'+q.parts.map(a=>active&&q.kept.includes(a)?'<mark>'+esc(a.quote)+'</mark>':esc(a.quote)).join('。')+'</p><p><small>'+esc(active?q.reason:q.mismatch.length?'不属于本次范围，差异字段 '+q.mismatch.join(' / '):'早期记录或登记序冲突')+'</small></p><details><summary>查看原始逐字引用与位置</summary><p>'+esc(q.text)+'</p>'+q.parts.map(a=>'<small>'+a.tag+' ['+a.start+', '+a.end+')　'+esc(a.quote)+'</small>').join('<br>')+'</details></div>'
  }
+ if(n?.analysis?.events.length)html+='<h3>原文如何影响本件</h3>'+table(['对象','原文片段','处理依据'],n.analysis.events.map(z=>[z.object,z.quote,z.reason]));
+ if(mode==='offline'&&n)html+='<details '+(index>=11?'open':'')+'><summary>修改选中原文，比较核对结果</summary><p>只在本机切换。将从待办起点重算，请先保存已有记录。</p><textarea id="editProof" maxlength="1500" aria-label="修改当前候选原文">'+esc(n.text)+'</textarea><div class="row"><button class="primary" id="judgeAgain">重新核对</button><button data-go="5">查看交接</button></div></details>';
  return html+'<small>字符位置采用 UTF-16，从 0 开始，右端不含。亮色文字仅供定位，其他段落可展开回查。</small></div>'
 }
 function draft(){
  const pin=r.selected,missing=r.flags.length,actions=r.jobs.slice();
  if(result?.task&&!actions.includes(result.task))actions.push('复查 '+result.task);
  if(result&&(!result.valid||result.code[2]!==r.code[2]))actions.push('交叉复审原文与模型意见');
- return [['D1　责任分工','质量主管牵头，检验岗回查原件，工艺岗验证整改。'],['D2　问题描述',order.product+' · '+order.lot+'，'+r.lines.length+' 行中 '+r.trace.priority+' 行需优先复核，含 '+missing+' 项数值或来源提示。'],['D3　临时控制',r.batches.length?'回查批次 '+r.batches.join('、')+'，记录实物位置和隔离凭证。':'核对受影响产品和流转去向，实物处置由责任人确认。'],['D4　原因分析','对照初始读数、抄录路径与量具校期。根因待验证。'],['D5　纠正措施',actions.join('。')],['D6　有效性复验',r.kind+' · '+noteTitle()+'。'+(pin?'第 '+pin.i+' 行 '+pin.source+'「'+pin.text+'」':'未能定位唯一凭证。')+' 本条凭证仅适用于 '+order.lot+' / '+order.part+'。让步不能替代整改验证，需另查连续三批与同类复发。'],['D7　预防复发','保留独立事件号与初测记录，更新受控版并核实工位签收。'],['D8　结案','未批准。补证完成后由授权人员签字。']]
+ return [['D1　责任分工','质量主管牵头，检验岗回查原件，工艺岗验证整改。'],['D2　问题描述',order.product+' · '+order.lot+'，'+r.lines.length+' 行中 '+r.trace.priority+' 行需优先复核，含 '+missing+' 项数值或来源提示。'],['D3　临时控制',r.batches.length?'回查批次 '+r.batches.join('、')+'，记录实物位置和隔离凭证。':'核对受影响产品和流转去向，实物处置由责任人确认。'],['D4　原因分析','对照初始读数、抄录路径与量具校期。根因待验证。'],['D5　纠正措施',actions.join('。')],['D6　有效性复验',r.kind+' · '+noteTitle()+'。'+(pin?'第 '+pin.i+' 行 '+pin.source+'「'+pin.text+'」':'未能定位唯一凭证。')+' 核对对象为 '+order.lot+' / '+order.part+'。'+(pin?.block?pin.block.reason+'。':'')+'让步不能替代整改验证，需另查连续三批与同类复发。'],['D7　预防复发','保留独立事件号与初测记录，更新受控版并核实工位签收。'],['D8　结案','未批准。补证完成后由授权人员签字。']]
 }
 function report(){return '<div class="body stack"><div class="row between"><h2>8D 复核单</h2><span class="tag">草稿 · 不能放行</span></div>'+draft().map(([d,t])=>'<div><h3>'+d+'</h3><p>'+esc(t)+'</p></div>').join('')+'<div class="row"><button id="md" class="primary">导出 8D 草稿</button><button id="packet">导出证据包</button><button id="print">打印</button></div><small>导出含本机原文和凭证编号。外发前请脱敏。</small></div>'}
 function economics(){
@@ -701,6 +882,7 @@ function sidebar(){
  return b
 }
 function paint(){
+ if(result&&(!result.valid||result.code[2]!=='齐'))Flow.attach(queue,order,r,true);
  $('origin').textContent=(mode==='replay'?'历史实测 · 不发请求':mode==='live'?session?.enabled?'本地服务 · 发送前需确认':'实时入口 · 当前仅本地':'本机离线 · 不发请求')+'　/　'+(imported?'导入数据':'模拟数据')+'　/　'+order.id;
  $('headline').textContent=imported?'核对新工单':titles[index];$('sub').textContent=order.product+'　·　'+order.lot+'　·　'+order.station+'　·　'+order.part;
  $('cases').innerHTML=(imported?'<option value="-1">当前导入工单</option>':'')+labels.map((t,i)=>mode==='replay'&&!REPLAYS[i]?'':'<option value="'+i+'">'+t+'</option>').join('');
@@ -740,6 +922,12 @@ document.addEventListener('click',e=>{
  case 'earlier':cloud=REPLAYS[3];result=Q.fuse(r,cloud.claim,cloud.ref);paint();break;
  
  case 'ask':ask();break;
+ case 'judgeAgain':{
+    if(!r.selected||!$('editProof')||mode!=='offline')return;
+    if(queue.log.length&&!window.confirm('重算会清空现有交接记录，确定已保存吗？'))return;
+    const next=structuredClone(order);next.notes[r.selected.i-1].text=$('editProof').value;
+    imported=true;current(next);tab=2;paint();msg('已核对修改后的原文，未发送请求');break
+ }
  case 'getJSON':download('sample.json',JSON.stringify(SAMPLES[0],null,2));break;
  case 'getCSV':download('sample.csv','\ufeff'+Flow.csv(SAMPLES[1]),'text/csv');break;
  case 'study':download('study.csv','\ufeff匿名代号,岗位,专业背景,任务序号,组别A到D,工具版本,数据摘要,批次工件,接单秒,核算秒,复查秒,交接秒,返工秒,中断秒,错判,遗漏,危险误齐,错误沿用,结论,备注\r\n','text/csv');break;
@@ -764,6 +952,11 @@ if(REPLAYS[6]){SAMPLES[6]=REPLAYS[6].order;titles.push('更改单推翻初审，
 if(REPLAYS[7]){SAMPLES[7]=REPLAYS[7].order;titles.push('全检和全合格，差在哪一步？');labels.push('08  全检未全过')}
 if(REPLAYS[8]&&REPLAYS[9]){for(let n of [8,9])SAMPLES[n]=REPLAYS[n].order;titles.push('实物已锁，隔离登记成功了吗？','分箱数量不同，需要重做复验吗？');labels.push('09  隔离登记失败','10  分箱合计核算')}
 if(REPLAYS[10]){SAMPLES[10]=REPLAYS[10].order;titles.push('签了字，就等于验证通过吗？');labels.push('11  有签字，未通过')}
+{
+ const base=structuredClone(SAMPLES[3]);base.id='QC-A17';base.notes=[base.notes.at(-1)];
+ base.notes[0].text='客户书面无条件批准全批让步。但'+base.part+'不在本批批准范围内。';
+ SAMPLES.push(base);titles.push('整批获批，为什么这一件仍要补证？');labels.push('12  本件被排除');
+}
 const query=new URLSearchParams(location.search);
 choose(SAMPLES[+query.get('case')]?+query.get('case'):0);
 if(query.get('mode')==='replay'&&REPLAYS[index]){mode='replay';choose(index)}
@@ -777,7 +970,7 @@ async function exportPage(){
  style.textContent=css.replace(/:root/g,'.pageRoot')+' .pageRoot *{animation:none!important;transition:none!important} .pageRoot footer{display:none} .pageRoot header{position:static} .pageRoot button{font-size:15px}';
  root.style.cssText+=';--red:#a51f32;--line:#e2e1df;--dim:#67686b;--soft:#fff4f1';root.className='pageRoot';root.append(style);
  for(let el of document.querySelectorAll('body>header,body>main'))root.append(el.cloneNode(true));
- root.querySelectorAll('select').forEach(el=>{const s=document.createElement('span');s.className='tag';s.textContent=imported?'导入工单':labels[index];el.replaceWith(s)});
+ root.querySelectorAll('select').forEach(el=>{const s=document.createElement('span');s.className='tag';s.textContent=el.options[el.selectedIndex]?.text||'当前工单';el.replaceWith(s)});
  root.querySelectorAll('input').forEach(el=>{const s=document.createElement('span');s.textContent=el.getAttribute('data-cost')!=null?cfg[+el.dataset.cost]:' ';el.replaceWith(s)});
  const s=new XMLSerializer().serializeToString(root);
  const uri='<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="1600"><foreignObject width="1280" height="1600">'+s+'</foreignObject></svg>';
