@@ -58,6 +58,10 @@ def flow():
             assert [int(sheets[0].find(".//{*}c[@r='"+a+"']/{*}v").text)for a in ['D4','E4','F4']]==[126,42,0]
         print('Verified workbook, five sheets, cached totals and 40303 formulas')
 if __name__=='__main__':
+    if '--field' in sys.argv or len(sys.argv)==1:
+        launch(H/'field','build.py')
+        launch(H/'field','check.py')
+    if '--field' in sys.argv:raise SystemExit(0)
     if '--flow'not in sys.argv:facts()
     if '--scores'not in sys.argv:flow()
     print('Verified offline.')

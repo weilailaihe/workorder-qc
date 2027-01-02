@@ -113,8 +113,10 @@ function inspect(o){
  let breach=0,conflict=0,remaining=0;
  function add(i,msg){flags.push({row:i,reason:msg})}
  for(let [ix,r] of o.rows.entries()){
-    const i=ix+1,u=r.unit||'mm',lo=um(r.min,u),hi=um(r.max,u),readings=[r.value,r.copy,r.report].map(x=>um(x,u)),e=um(r.event,r.eventUnit||u);
-    const bad=[...readings,lo,hi,e].includes(null)||lo>=hi||!r.source||!r.point||r.independent!==true||seen.has(r.source)||r.cal!==true;
+    const i=ix+1,u=typeof r.unit==='string'?r.unit.trim():'',lo=um(r.min,u),hi=um(r.max,u),readings=[r.value,r.copy,r.report].map(x=>um(x,u)),e=um(r.event,r.eventUnit===undefined?u:typeof r.eventUnit==="string"?r.eventUnit.trim():"");
+    const unitMissing=um('0',u)===null||r.eventUnit!==undefined&&(typeof r.eventUnit!=='string'||um('0',r.eventUnit.trim())===null)||r.repeat!=null&&r.repeat!==''&&r.repeatUnit!==undefined&&(typeof r.repeatUnit!=='string'||um('0',r.repeatUnit.trim())===null);
+    if(unitMissing)add(i,'单位缺失或无法识别，暂停判定并核对原件');
+    const bad=unitMissing||[...readings,lo,hi,e].includes(null)||lo>=hi||!r.source||!r.point||r.independent!==true||seen.has(r.source)||r.cal!==true;
     if(r.source)seen.add(r.source);
     let error=bad||readings.some(x=>x!==e);
     const limit=lo!==null&&hi!==null&&lo<hi&&[...readings,e].some(x=>x!==null&&(x<=lo||x>=hi));
@@ -122,7 +124,7 @@ function inspect(o){
     if(error){conflict=1;add(i,bad?'来源、量具、单位精度或测点待查':new Set(readings).size===1?'三份登记一致，但与采集原件不符':'读数与原件不一致')}
     if(limit||error)remaining++;
     if(o.alert && o.alert.gauge===r.gauge&&Number.isFinite(r.time)&&r.time>=o.alert.from&&r.time<=o.alert.to)batches.add(r.lot||o.lot);
-    lines.push({i,lo,hi,readings,e,limit,error})
+    lines.push({i,lo,hi,readings,e,limit,error,unitMissing})
  }
  const notes=o.notes.map((n,i)=>{
     if(typeof n.text!=='string'||n.text.length>1500)throw Error('证据内容缺失或过长');
@@ -225,7 +227,7 @@ function applyScope(o,x,Q){
       x.lines[src.get(id.trim())-1].error=true;line.error=true;flag(k,'重复采集编号，回查全部同源行')
     }else src.set(id.trim(),k);
     if(r.repeat!=null&&r.repeat!==''){
-      const a=Q.um(r.repeat,r.repeatUnit||r.unit||'mm');
+      const a=Q.um(r.repeat,r.repeatUnit||r.unit||'');
       if(a===null||a<=line.lo||a>=line.hi){line.repeatBad=true;flag(k,'复测值精度不足或触限越限，调回复测原件')}
     }
     if(!alarm)continue;
