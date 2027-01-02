@@ -1,0 +1,27 @@
+name: Verify v23 frozen trials and handoff
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'v23/**'
+      - 'docs/v23/**'
+      - '.github/workflows/v23.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    timeout-minutes: 10
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Rebuild four views, check all three frozen trials, replay handoff offline
+        run: python -B -X utf8 v23/verify.py
